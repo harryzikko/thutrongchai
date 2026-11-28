@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { authorDevice, text, topic, mood, allowShare, mode } = body;
+    const { authorDevice, text, topic, mood, allowShare, mode, durationDays } = body;
 
     if (!authorDevice || !text || !topic || !mood) {
       return NextResponse.json(
@@ -70,7 +70,8 @@ export async function POST(req: NextRequest) {
       topic: topic as TopicType,
       mood: mood as MoodType,
       allowShare: !!allowShare,
-      mode: mode || 'normal'
+      mode: mode || 'normal',
+      durationDays: durationDays ? Number(durationDays) : undefined
     });
 
     // Check if bottle was held under Tier 1 (High risk suicide/self-harm)

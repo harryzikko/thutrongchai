@@ -12,6 +12,7 @@ import { SosModal } from '@/components/SosModal';
 import { AppealModal } from '@/components/AppealModal';
 import { SafetySupportModal } from '@/components/SafetySupportModal';
 import { AdminQueueModal } from '@/components/AdminQueueModal';
+import { TimedBottlesModal } from '@/components/TimedBottlesModal';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -25,6 +26,7 @@ export default function HomePage() {
   // Modals state
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishOpen, setIsFishOpen] = useState(false);
+  const [isTimedOpen, setIsTimedOpen] = useState(false);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [isSafetySupportOpen, setIsSafetySupportOpen] = useState(false);
   const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
@@ -326,21 +328,20 @@ export default function HomePage() {
               <span>Vớt một chai trôi dạt</span>
             </button>
 
-            {/* Time-Capsule Discreet Link */}
-            <button
-              onClick={() => setIsWriteOpen(true)}
-              className="inline-flex items-center gap-space-xs py-2 px-3 text-on-surface-variant hover:text-secondary transition-colors duration-200 group"
-            >
-              <span className="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-45">
-                schedule
-              </span>
-              <span className="font-label-md text-label-md underline underline-offset-4 decoration-outline-variant group-hover:decoration-secondary">
-                Gửi chai hẹn giờ cho tương lai
-              </span>
-              <span className="material-symbols-outlined text-[14px] opacity-70">
-                arrow_forward
-              </span>
-            </button>
+            {/* Time-Capsule Discreet Links */}
+            <div className="flex items-center justify-center gap-3 pt-1">
+              <button
+                onClick={() => setIsTimedOpen(true)}
+                className="inline-flex items-center gap-space-xs py-2 px-3 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs"
+              >
+                <span className="material-symbols-outlined text-[16px] text-primary transition-transform group-hover:rotate-45">
+                  hourglass_top
+                </span>
+                <span className="font-label-md text-label-md">
+                  Chai hẹn giờ của bạn
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </main>
@@ -432,6 +433,12 @@ export default function HomePage() {
       <AdminQueueModal
         isOpen={isAdminQueueOpen}
         onClose={() => setIsAdminQueueOpen(false)}
+      />
+
+      <TimedBottlesModal
+        isOpen={isTimedOpen}
+        onClose={() => setIsTimedOpen(false)}
+        deviceId={deviceId}
       />
 
       <AppealModal

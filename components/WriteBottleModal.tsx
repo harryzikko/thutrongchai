@@ -28,6 +28,8 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   const [timedDuration, setTimedDuration] = useState('100');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdRecoveryCode, setCreatedRecoveryCode] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   if (!isOpen) return null;
 
@@ -51,7 +53,8 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           topic: selectedTopic,
           mood: selectedMood,
           allowShare,
-          mode: mode === 'drift' ? 'normal' : 'timed'
+          mode: mode === 'drift' ? 'normal' : 'timed',
+          durationDays: mode === 'timed' ? Number(timedDuration) : undefined
         })
       });
 
@@ -71,6 +74,13 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
         throw new Error(data.error || 'Không thể thả chai lúc này');
       }
 
+      if (mode === 'timed' && data.bottle?.recoveryCode) {
+        setCreatedRecoveryCode(data.bottle.recoveryCode);
+        setMessage('');
+        onSuccess();
+        return;
+      }
+
       setMessage('');
       onSuccess();
       onClose();
@@ -79,6 +89,13 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleCopyCode = () => {
+    if (!createdRecoveryCode) return;
+    navigator.clipboard?.writeText(createdRecoveryCode);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
   };
 
   return (
@@ -370,7 +387,13 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
             <span className="material-symbols-outlined text-[22px] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
               send
             </span>
-            <span>{isSubmitting ? 'Đang thả xuống biển...' : 'Thả xuống biển'}</span>
+            <span>
+              {isSubmitting
+                ? 'Đang niêm phong...'
+                : mode === 'timed'
+                ? `Niêm phong chai (${timedDuration} ngày)`
+                : 'Thả xuống biển'}
+            </span>
           </button>
           <button
             type="button"
@@ -381,6 +404,48 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Timed Bottle Recovery Code Confirmation Modal */}
+      {createdRecoveryCode && (
+        <div className="fixed inset-0 z-60 bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-surface-container border border-outline-variant/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4 text-center">
+            <div className="w-14 h-14 rounded-full bg-primary/20 text-primary mx-auto flex items-center justify-center">
+              <span className="material-symbols-outlined text-[32px]">lock_clock</span>
+            </div>
+            <h3 className="font-headline-sm text-headline-sm text-secondary-fixed font-semibold">
+              Đã niêm phong chai hẹn giờ!
+            </h3>
+            <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Chai sẽ mở lại sau {timedDuration} ngày. Hãy lưu lại mã khôi phục 8 ký tự này để mở lại trên thiết bị khác:
+            </p>
+            <div className="p-4 rounded-xl bg-surface-container-lowest border border-primary/40 flex items-center justify-between">
+              <span className="font-headline-sm text-headline-sm text-primary font-mono font-bold tracking-widest">
+                {createdRecoveryCode}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-sm font-semibold flex items-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {copiedCode ? 'check' : 'content_copy'}
+                </span>
+                <span>{copiedCode ? 'Đã chép' : 'Sao chép'}</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCreatedRecoveryCode(null);
+                onClose();
+              }}
+              className="w-full py-3 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-lg font-semibold hover:opacity-90 transition-all mt-2"
+            >
+              Tôi đã lưu mã này
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

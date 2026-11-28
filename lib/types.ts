@@ -64,6 +64,9 @@ export interface Bottle {
   matchedSafetyPhrase?: string;
   recoveryCode?: string | null;
   openAt?: string | null;
+  durationDays?: number;
+  openedResponse?: string | null;
+  isOpened?: boolean;
   expiresAt: string;
   createdAt: string;
   heartsCount?: number;

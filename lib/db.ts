@@ -4,6 +4,19 @@ import { Bottle, Device, MoodLog, SeenBottle, Report, Appeal, SafetyFlag, MoodTy
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
 
+export function generateRecoveryCode(): string {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code.slice(0, 4) + '-' + code.slice(4);
+}
+
+export function normalizeRecoveryCode(code: string): string {
+  return code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
 interface DatabaseSchema {
   devices: Device[];
   bottles: Bottle[];
@@ -153,6 +166,7 @@ class Database {
     mood: MoodType;
     allowShare: boolean;
     mode?: 'normal' | 'journey' | 'timed';
+    durationDays?: number;
   }): Bottle {
     const { isLocked, reason } = this.checkDeviceLock(params.authorDevice);
     if (isLocked) {
@@ -186,6 +200,13 @@ class Database {
     // Published with sensitive flag, shown only to users who opted in to read heavy bottles.
     const isTier2 = safety.tier === 2;
 
+    const isTimed = params.mode === 'timed';
+    const duration = isTimed ? (params.durationDays || 100) : undefined;
+    const openAt = isTimed && duration
+      ? new Date(Date.now() + duration * 86400000).toISOString()
+      : undefined;
+    const recoveryCode = isTimed ? generateRecoveryCode() : undefined;
+
     const bottle: Bottle = {
       id: bottleId,
       authorDevice: params.authorDevice,
@@ -193,13 +214,19 @@ class Database {
       topic: params.topic,
       mood: params.mood,
       mode: params.mode || 'normal',
-      status: isTier1 ? 'held' : 'drifting',
+      status: isTier1 ? 'held' : isTimed ? 'docked' : 'drifting',
       hopsCount: 0,
-      allowShare: !!params.allowShare,
+      allowShare: isTimed ? false : !!params.allowShare,
       isSensitive: isTier2,
       safetyTier: safety.tier || undefined,
       matchedSafetyPhrase: safety.matchedPhrase,
-      expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+      recoveryCode: recoveryCode || null,
+      openAt: openAt || null,
+      durationDays: duration,
+      isOpened: false,
+      expiresAt: isTimed
+        ? new Date(Date.now() + (duration! + 365) * 86400000).toISOString()
+        : new Date(Date.now() + 7 * 86400000).toISOString(),
       createdAt: now,
       heartsCount: 0
     };
@@ -225,6 +252,64 @@ class Database {
     return this.data.bottles.find(b => b.id === id);
   }
 
+  // --- Timed Bottles Operations (P3) ---
+  public getTimedBottles(deviceId: string): Bottle[] {
+    return this.data.bottles
+      .filter(b => b.authorDevice === deviceId && b.mode === 'timed')
+      .sort((a, b) => new Date(a.openAt || '').getTime() - new Date(b.openAt || '').getTime());
+  }
+
+  public restoreTimedBottle(deviceId: string, recoveryCode: string): Bottle {
+    const cleanInput = normalizeRecoveryCode(recoveryCode);
+    if (!cleanInput) {
+      throw new Error('Mã khôi phục không hợp lệ');
+    }
+
+    const bottle = this.data.bottles.find(
+      b => b.mode === 'timed' && normalizeRecoveryCode(b.recoveryCode || '') === cleanInput
+    );
+
+    if (!bottle) {
+      throw new Error('Không tìm thấy chai hẹn giờ tương ứng với mã khôi phục này.');
+    }
+
+    // Re-assign ownership to the current device
+    bottle.authorDevice = deviceId;
+    this.save();
+    return bottle;
+  }
+
+  public openTimedBottle(params: {
+    bottleId: string;
+    deviceId: string;
+    reflectionResponse?: string;
+  }): Bottle {
+    const bottle = this.data.bottles.find(b => b.id === params.bottleId);
+    if (!bottle) {
+      throw new Error('Không tìm thấy chai thư');
+    }
+    if (bottle.authorDevice !== params.deviceId) {
+      throw new Error('Bạn không có quyền mở chai thư của người khác');
+    }
+    if (bottle.mode !== 'timed') {
+      throw new Error('Chai thư không phải là chai hẹn giờ');
+    }
+
+    const now = new Date();
+    const openDate = new Date(bottle.openAt || '');
+    if (now < openDate) {
+      throw new Error('Chưa đến ngày mở chai hẹn giờ này');
+    }
+
+    bottle.isOpened = true;
+    if (params.reflectionResponse && params.reflectionResponse.trim()) {
+      bottle.openedResponse = params.reflectionResponse.trim();
+    }
+
+    this.save();
+    return bottle;
+  }
+
   public fishBottle(deviceId: string, topicFilter?: string, optInSensitive: boolean = false): Bottle | null {
     const { isLocked } = this.checkDeviceLock(deviceId);
     if (isLocked) return null;
@@ -237,14 +322,16 @@ class Database {
 
     // Candidates:
     // 1. status is 'drifting'
-    // 2. not authored by this device
-    // 3. not seen before by this device
-    // 4. not expired
-    // 5. matches topic filter (if specified and not 'all')
-    // 6. sensitive filter: if optInSensitive is false, exclude sensitive bottles
+    // 2. mode is NOT 'timed' (timed bottles are strictly private to author, never drift)
+    // 3. not authored by this device
+    // 4. not seen before by this device
+    // 5. not expired
+    // 6. matches topic filter (if specified and not 'all')
+    // 7. sensitive filter: if optInSensitive is false, exclude sensitive bottles
     const now = new Date().toISOString();
     let candidates = this.data.bottles.filter(b => {
       if (b.status !== 'drifting') return false;
+      if (b.mode === 'timed') return false;
       if (b.authorDevice === deviceId) return false;
       if (seenIds.has(b.id)) return false;
       if (b.expiresAt < now) return false;

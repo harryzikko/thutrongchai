@@ -60,7 +60,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[110] bg-[#02132c]/95 backdrop-blur-md flex items-center justify-center p-4">
       <div className="bg-surface-container-high rounded-2xl p-space-lg w-full max-w-sm flex flex-col shadow-2xl relative border border-surface-container-highest">
         <div className="flex items-center justify-between mb-3 text-primary">
           <div className="flex items-center gap-2">

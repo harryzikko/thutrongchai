@@ -209,7 +209,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#000814]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[110] bg-[#000814]/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
       <div className="relative w-full max-w-md my-auto flex flex-col items-center">
         {/* Header toolbar */}
         <div className="w-full flex items-center justify-between mb-3 text-on-surface">

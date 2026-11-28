@@ -158,9 +158,9 @@ export const JourneyModal: React.FC<JourneyModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-[#02132c] text-on-surface font-body-md text-body-md flex flex-col min-h-screen overflow-y-auto">
       {/* Top Header matching design/journey */}
-      <header className="fixed top-0 inset-x-0 z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.15)] border-b border-surface-container/60">
+      <header className="fixed top-0 inset-x-0 z-[100] pt-safe bg-[#02132c]/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.15)] border-b border-surface-container/60">
         <div className="h-16 px-gutter flex items-center justify-between max-w-lg mx-auto">
           <div className="flex items-center gap-space-sm">
             <button

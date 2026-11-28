@@ -105,7 +105,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl flex flex-col justify-between overflow-y-auto pt-safe pb-safe px-margin">
+    <div className="fixed inset-0 z-[100] bg-[#02132c]/98 backdrop-blur-2xl flex flex-col justify-between overflow-y-auto pt-safe pb-safe px-margin">
       {/* Header bar matching design/write */}
       <header className="h-16 flex items-center justify-between border-b border-surface-container/60 mb-2">
         <button

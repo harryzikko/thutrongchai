@@ -11,7 +11,7 @@ export const SosModal: React.FC<SosModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-md flex items-end sm:items-center justify-center p-gutter transition-all duration-300">
+    <div className="fixed inset-0 z-[110] bg-[#02132c]/95 backdrop-blur-md flex items-end sm:items-center justify-center p-gutter transition-all duration-300">
       <div className="bg-surface-container-high rounded-2xl p-space-lg w-full max-w-sm flex flex-col shadow-2xl relative border border-surface-container-highest">
         <div className="flex items-center justify-between mb-space-sm">
           <div className="flex items-center gap-space-xs text-primary">

@@ -111,9 +111,9 @@ export const JournalModal: React.FC<JournalModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-[#02132c] font-body-md text-body-md text-on-surface flex flex-col min-h-screen overflow-y-auto">
       {/* Fixed Header matching design/journal */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)] border-b border-surface-container/60">
+      <header className="fixed top-0 inset-x-0 z-[100] bg-[#02132c]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)] border-b border-surface-container/60">
         <div className="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
           <div className="flex items-center gap-space-sm">
             <button

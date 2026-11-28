@@ -29,7 +29,7 @@ export const SafetySupportModal: React.FC<SafetySupportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface/95 backdrop-blur-2xl flex flex-col overflow-y-auto pt-safe pb-safe px-margin">
+    <div className="fixed inset-0 z-[110] bg-[#02132c]/98 backdrop-blur-2xl flex flex-col overflow-y-auto pt-safe pb-safe px-margin">
       {/* Top Header */}
       <header className="h-16 flex items-center justify-between border-b border-surface-container/60 mb-2">
         <button

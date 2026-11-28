@@ -88,7 +88,7 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-60 bg-surface-container-lowest/85 backdrop-blur-xl flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[110] bg-[#02132c]/95 backdrop-blur-2xl flex items-center justify-center p-4">
       <div className="relative w-full max-w-md rounded-2xl bg-surface-container-low/95 border border-primary/20 p-6 shadow-2xl overflow-hidden animate-fade-in flex flex-col justify-between">
         {/* Subtle Ambient Bioluminescent Orbs */}
         <div className="absolute -top-16 -right-16 w-48 h-48 bg-primary/15 rounded-full blur-3xl pointer-events-none"></div>

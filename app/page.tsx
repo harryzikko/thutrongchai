@@ -108,11 +108,30 @@ export default function HomePage() {
     }
   };
 
+  const isAnyModalOpen =
+    isWriteOpen ||
+    isFishOpen ||
+    isJourneyOpen ||
+    isJournalOpen ||
+    isTimedOpen ||
+    isSosOpen ||
+    isSafetySupportOpen ||
+    isAdminQueueOpen ||
+    isBreathingOpen ||
+    isAppealOpen ||
+    isMoodSheetOpen ||
+    Boolean(shareBottle) ||
+    Boolean(reportBottleId);
+
   return (
     <>
       <div className="relative w-full min-h-[100dvh] h-screen overflow-hidden bg-[#091730] flex flex-col justify-between select-none">
       {/* Top Right Floating Actions Row matching mobile reference screenshot */}
-      <div className="fixed top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-1.5 sm:gap-2.5">
+      <div
+        className={`fixed top-3 right-3 sm:top-4 sm:right-6 z-40 flex items-center gap-1.5 sm:gap-2.5 transition-opacity duration-300 ${
+          isAnyModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+      >
         {/* 1. Chat bubble button with orange notification badge (Journey bottles) */}
         <button
           onClick={() => setIsJourneyOpen(true)}
@@ -264,6 +283,7 @@ export default function HomePage() {
         onOpenMoodSheet={() => setIsMoodSheetOpen(true)}
         selectedMoodLabel={selectedMood ? MOODS.find(m => m.id === selectedMood)?.label : null}
         isAudioPlaying={isAudioPlaying}
+        isModalOpen={isAnyModalOpen}
       />
 
       {/* P1(a): Slide-up Mood Check-in Sheet */}

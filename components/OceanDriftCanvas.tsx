@@ -9,6 +9,7 @@ interface OceanDriftCanvasProps {
   onOpenMoodSheet?: () => void;
   selectedMoodLabel?: string | null;
   isAudioPlaying?: boolean;
+  isModalOpen?: boolean;
 }
 
 interface BottleItem {
@@ -40,7 +41,8 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
   onWriteBottle,
   onOpenMoodSheet,
   selectedMoodLabel,
-  isAudioPlaying = false
+  isAudioPlaying = false,
+  isModalOpen = false
 }) => {
   const [hoveredBottleId, setHoveredBottleId] = useState<number | null>(null);
   const [clickRipples, setClickRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -196,25 +198,25 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
     }
   ];
 
-  // 12 colorful pastel fish swimming back and forth across wide paths
+  // 12 colorful pastel fish swimming naturally head-first across wide ocean paths
   const fishes: FishItem[] = [
-    // Upper school
-    { id: 1, xPercent: 12, yPercent: 43, color: '#00e5ff', finColor: '#00b0ff', scale: 1.1, direction: 'right', animClass: 'animate-fish-swim-1', delay: '0s' },
-    { id: 2, xPercent: 18, yPercent: 45, color: '#80deea', finColor: '#4dd0e1', scale: 0.85, direction: 'right', animClass: 'animate-fish-swim-2', delay: '1.2s' },
-    { id: 3, xPercent: 50, yPercent: 46, color: '#ffd54f', finColor: '#ffb300', scale: 1.15, direction: 'left', animClass: 'animate-fish-swim-3', delay: '2.5s' },
-    { id: 4, xPercent: 80, yPercent: 44, color: '#ff4081', finColor: '#f50057', scale: 1.05, direction: 'left', animClass: 'animate-fish-swim-1', delay: '3.8s' },
+    // Upper school (38% to 50%)
+    { id: 1, xPercent: 12, yPercent: 43, color: '#00e5ff', finColor: '#00b0ff', scale: 1.1, direction: 'right', animClass: 'animate-fish-patrol-r1', delay: '0s' },
+    { id: 2, xPercent: 22, yPercent: 45, color: '#80deea', finColor: '#4dd0e1', scale: 0.9, direction: 'right', animClass: 'animate-fish-patrol-r2', delay: '1.2s' },
+    { id: 3, xPercent: 54, yPercent: 46, color: '#ffd54f', finColor: '#ffb300', scale: 1.15, direction: 'left', animClass: 'animate-fish-patrol-l1', delay: '2.5s' },
+    { id: 4, xPercent: 82, yPercent: 44, color: '#ff4081', finColor: '#f50057', scale: 1.05, direction: 'left', animClass: 'animate-fish-patrol-l2', delay: '3.8s' },
 
-    // Mid school
-    { id: 5, xPercent: 24, yPercent: 55, color: '#e040fb', finColor: '#aa00ff', scale: 1.1, direction: 'left', animClass: 'animate-fish-swim-2', delay: '0.8s' },
-    { id: 6, xPercent: 60, yPercent: 56, color: '#00e676', finColor: '#00c853', scale: 1.0, direction: 'right', animClass: 'animate-fish-swim-3', delay: '1.9s' },
-    { id: 7, xPercent: 8, yPercent: 65, color: '#ff9100', finColor: '#ff6d00', scale: 1.2, direction: 'right', animClass: 'animate-fish-swim-1', delay: '2.7s' },
-    { id: 8, xPercent: 42, yPercent: 66, color: '#69f0ae', finColor: '#00e676', scale: 0.9, direction: 'left', animClass: 'animate-fish-swim-2', delay: '4.1s' },
-    { id: 9, xPercent: 84, yPercent: 64, color: '#ff80ab', finColor: '#ff4081', scale: 1.05, direction: 'left', animClass: 'animate-fish-swim-3', delay: '0.4s' },
+    // Mid school (52% to 68%)
+    { id: 5, xPercent: 22, yPercent: 55, color: '#e040fb', finColor: '#aa00ff', scale: 1.1, direction: 'left', animClass: 'animate-fish-patrol-l1', delay: '0.8s' },
+    { id: 6, xPercent: 62, yPercent: 56, color: '#00e676', finColor: '#00c853', scale: 1.0, direction: 'right', animClass: 'animate-fish-patrol-r1', delay: '1.9s' },
+    { id: 7, xPercent: 10, yPercent: 65, color: '#ff9100', finColor: '#ff6d00', scale: 1.2, direction: 'right', animClass: 'animate-fish-patrol-r2', delay: '2.7s' },
+    { id: 8, xPercent: 44, yPercent: 66, color: '#69f0ae', finColor: '#00e676', scale: 0.95, direction: 'left', animClass: 'animate-fish-patrol-l2', delay: '4.1s' },
+    { id: 9, xPercent: 86, yPercent: 64, color: '#ff80ab', finColor: '#ff4081', scale: 1.05, direction: 'left', animClass: 'animate-fish-patrol-l1', delay: '0.4s' },
 
-    // Deep ocean school
-    { id: 10, xPercent: 16, yPercent: 78, color: '#40c4ff', finColor: '#00b0ff', scale: 1.2, direction: 'right', animClass: 'animate-fish-swim-1', delay: '1.5s' },
-    { id: 11, xPercent: 56, yPercent: 80, color: '#ffd740', finColor: '#ffab00', scale: 1.15, direction: 'left', animClass: 'animate-fish-swim-2', delay: '3.1s' },
-    { id: 12, xPercent: 78, yPercent: 82, color: '#b388ff', finColor: '#7c4dff', scale: 1.25, direction: 'right', animClass: 'animate-fish-swim-3', delay: '2.2s' }
+    // Deep ocean school (72% to 84%)
+    { id: 10, xPercent: 18, yPercent: 78, color: '#40c4ff', finColor: '#00b0ff', scale: 1.2, direction: 'right', animClass: 'animate-fish-patrol-r1', delay: '1.5s' },
+    { id: 11, xPercent: 58, yPercent: 80, color: '#ffd740', finColor: '#ffab00', scale: 1.15, direction: 'left', animClass: 'animate-fish-patrol-l2', delay: '3.1s' },
+    { id: 12, xPercent: 76, yPercent: 82, color: '#b388ff', finColor: '#7c4dff', scale: 1.25, direction: 'right', animClass: 'animate-fish-patrol-r2', delay: '2.2s' }
   ];
 
   // Natural concentric water ripples with bioluminescent bloom
@@ -328,7 +330,12 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       {/* =========================================================================
           2. POETIC APP HEADER
          ========================================================================= */}
-      <div className="relative pt-8 sm:pt-12 px-4 flex flex-col items-center text-center pointer-events-none" style={{ zIndex: 60 }}>
+      <div
+        className={`relative pt-8 sm:pt-12 px-4 flex flex-col items-center text-center pointer-events-none transition-opacity duration-300 ${
+          isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+        style={{ zIndex: 20 }}
+      >
         <h1 className="font-serif text-2xl sm:text-3xl text-white font-normal tracking-wide drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
           Thư Trong Chai
         </h1>
@@ -522,7 +529,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       <div className="absolute top-[88%] left-[75%] w-1 h-1 bg-[#b2ebf2] rounded-full pointer-events-none" style={{ zIndex: 42 }}></div>
 
       {/* =========================================================================
-          7. 12 COLORFUL PASTEL FISH (Swimming Back and Forth across 100px+ Paths)
+          7. 12 COLORFUL PASTEL FISH (Swimming Head-First with Organic Heading Turns)
          ========================================================================= */}
       {fishes.map((fish) => (
         <div
@@ -536,23 +543,30 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           className={`absolute pointer-events-none filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] ${fish.animClass}`}
         >
           <svg
-            width="28"
-            height="16"
-            viewBox="0 0 28 16"
+            width="32"
+            height="18"
+            viewBox="0 0 32 18"
             fill="none"
             style={{
-              transform: `scale(${fish.scale}) ${fish.direction === 'left' ? 'scaleX(-1)' : 'scaleX(1)'}`
+              transform: `scale(${fish.scale})`
             }}
           >
-            {/* Main Fish Body */}
-            <path d="M22 8 C19 3, 9 3, 4 8 C9 13, 19 13, 22 8 Z" fill={fish.color} />
-            {/* Tail Fin */}
-            <polygon points="22,8 28,3 26,8 28,13" fill={fish.finColor} />
+            {/* Main Fish Body (Facing RIGHT: Snout at x=28, Tail at x=6) */}
+            <path d="M6 9 C11 3, 22 3, 28 9 C22 15, 11 15, 6 9 Z" fill={fish.color} />
+            {/* Animated Wiggling Tail Fin */}
+            <polygon
+              points="6,9 0,3 2.5,9 0,15"
+              fill={fish.finColor}
+              className="animate-fish-tail-wag"
+              style={{ transformOrigin: '6px 9px' }}
+            />
             {/* Dorsal Fin */}
-            <path d="M12 4 Q 15 1 18 4" stroke={fish.finColor} strokeWidth="1.5" fill="none" />
-            {/* Eye */}
-            <circle cx="8" cy="7" r="1.2" fill="#ffffff" />
-            <circle cx="7.8" cy="7" r="0.7" fill="#061324" />
+            <path d="M14 4 Q 18 1 22 4" stroke={fish.finColor} strokeWidth="1.6" fill="none" />
+            {/* Pectoral Fin */}
+            <path d="M16 10 Q 14 13 12 12" stroke={fish.finColor} strokeWidth="1.3" fill="none" />
+            {/* Eye (Front right: cx=23) */}
+            <circle cx="23" cy="7.5" r="1.3" fill="#ffffff" />
+            <circle cx="23.4" cy="7.5" r="0.75" fill="#061324" />
           </svg>
         </div>
       ))}
@@ -742,8 +756,10 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           10. BOTTOM ACTION BUTTONS
          ========================================================================= */}
       <div
-        className="relative mt-auto pb-7 pt-3 flex items-center justify-center gap-3 px-4"
-        style={{ zIndex: 60 }}
+        className={`relative mt-auto pb-7 pt-3 flex items-center justify-center gap-3 px-4 transition-opacity duration-300 ${
+          isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+        style={{ zIndex: 20 }}
       >
         {/* "Thả xuống biển" CTA */}
         <button
@@ -1082,65 +1098,152 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           }
         }
 
-        /* --- Fish Swimming Actively Back and Forth across 100px+ Paths --- */
-        .animate-fish-swim-1 {
-          animation: fishSwim1 14s ease-in-out infinite alternate;
+        /* --- Realistic Fish Patrol Swimming: ALWAYS Head-First with Natural Heading Turns --- */
+        .animate-fish-patrol-r1 {
+          animation: fishPatrolR1 16s ease-in-out infinite;
         }
-        .animate-fish-swim-2 {
-          animation: fishSwim2 17s ease-in-out infinite alternate;
+        .animate-fish-patrol-r2 {
+          animation: fishPatrolR2 19s ease-in-out infinite;
         }
-        .animate-fish-swim-3 {
-          animation: fishSwim3 15s ease-in-out infinite alternate;
+        .animate-fish-patrol-l1 {
+          animation: fishPatrolL1 17s ease-in-out infinite;
+        }
+        .animate-fish-patrol-l2 {
+          animation: fishPatrolL2 21s ease-in-out infinite;
         }
 
-        @keyframes fishSwim1 {
+        /* Continuous gentle tail flutter */
+        .animate-fish-tail-wag {
+          animation: fishTailWag 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes fishTailWag {
           0% {
-            transform: translateX(-40px) translateY(0px) rotate(-2deg);
+            transform: rotate(-10deg);
           }
-          25% {
-            transform: translateX(0px) translateY(-5px) rotate(2.5deg);
+          100% {
+            transform: rotate(10deg);
           }
-          50% {
-            transform: translateX(45px) translateY(3px) rotate(-2.5deg);
+        }
+
+        /* Fish starting moving Right (scaleX(1)), turns at right extremity and swims Left (scaleX(-1)) */
+        @keyframes fishPatrolR1 {
+          0% {
+            transform: translateX(-45px) translateY(0px) scaleX(1);
+          }
+          24% {
+            transform: translateX(15px) translateY(-5px) scaleX(1);
+          }
+          46% {
+            transform: translateX(65px) translateY(2px) scaleX(1);
+          }
+          49% {
+            transform: translateX(70px) translateY(0px) scaleX(1);
+          }
+          52% {
+            transform: translateX(68px) translateY(-1px) scaleX(-1);
           }
           75% {
-            transform: translateX(75px) translateY(-4px) rotate(2deg);
+            transform: translateX(10px) translateY(-4px) scaleX(-1);
+          }
+          96% {
+            transform: translateX(-40px) translateY(3px) scaleX(-1);
+          }
+          98% {
+            transform: translateX(-45px) translateY(1px) scaleX(-1);
           }
           100% {
-            transform: translateX(95px) translateY(1px) rotate(-1deg);
+            transform: translateX(-45px) translateY(0px) scaleX(1);
           }
         }
 
-        @keyframes fishSwim2 {
+        @keyframes fishPatrolR2 {
           0% {
-            transform: translateX(55px) translateY(0px) rotate(2deg);
+            transform: translateX(-35px) translateY(2px) scaleX(1);
           }
-          25% {
-            transform: translateX(18px) translateY(5px) rotate(-2.5deg);
+          24% {
+            transform: translateX(20px) translateY(-4px) scaleX(1);
           }
-          50% {
-            transform: translateX(-22px) translateY(-4px) rotate(2.5deg);
+          46% {
+            transform: translateX(75px) translateY(3px) scaleX(1);
+          }
+          49% {
+            transform: translateX(80px) translateY(1px) scaleX(1);
+          }
+          52% {
+            transform: translateX(78px) translateY(0px) scaleX(-1);
           }
           75% {
-            transform: translateX(-60px) translateY(3px) rotate(-2deg);
+            transform: translateX(18px) translateY(-3px) scaleX(-1);
+          }
+          96% {
+            transform: translateX(-30px) translateY(2px) scaleX(-1);
+          }
+          98% {
+            transform: translateX(-35px) translateY(1px) scaleX(-1);
           }
           100% {
-            transform: translateX(-85px) translateY(0px) rotate(1deg);
+            transform: translateX(-35px) translateY(2px) scaleX(1);
           }
         }
 
-        @keyframes fishSwim3 {
+        /* Fish starting moving Left (scaleX(-1)), turns at left extremity and swims Right (scaleX(1)) */
+        @keyframes fishPatrolL1 {
           0% {
-            transform: translateX(-35px) translateY(2px) rotate(-2.5deg);
+            transform: translateX(45px) translateY(0px) scaleX(-1);
           }
-          33% {
-            transform: translateX(15px) translateY(-5px) rotate(2.5deg);
+          24% {
+            transform: translateX(-5px) translateY(4px) scaleX(-1);
           }
-          66% {
-            transform: translateX(50px) translateY(4px) rotate(-2deg);
+          46% {
+            transform: translateX(-65px) translateY(-3px) scaleX(-1);
+          }
+          49% {
+            transform: translateX(-70px) translateY(-1px) scaleX(-1);
+          }
+          52% {
+            transform: translateX(-68px) translateY(0px) scaleX(1);
+          }
+          75% {
+            transform: translateX(-10px) translateY(3px) scaleX(1);
+          }
+          96% {
+            transform: translateX(40px) translateY(-2px) scaleX(1);
+          }
+          98% {
+            transform: translateX(45px) translateY(0px) scaleX(1);
           }
           100% {
-            transform: translateX(80px) translateY(-2px) rotate(2deg);
+            transform: translateX(45px) translateY(0px) scaleX(-1);
+          }
+        }
+
+        @keyframes fishPatrolL2 {
+          0% {
+            transform: translateX(55px) translateY(-2px) scaleX(-1);
+          }
+          24% {
+            transform: translateX(10px) translateY(5px) scaleX(-1);
+          }
+          46% {
+            transform: translateX(-70px) translateY(-2px) scaleX(-1);
+          }
+          49% {
+            transform: translateX(-75px) translateY(0px) scaleX(-1);
+          }
+          52% {
+            transform: translateX(-72px) translateY(1px) scaleX(1);
+          }
+          75% {
+            transform: translateX(-15px) translateY(4px) scaleX(1);
+          }
+          96% {
+            transform: translateX(50px) translateY(-3px) scaleX(1);
+          }
+          98% {
+            transform: translateX(55px) translateY(-1px) scaleX(1);
+          }
+          100% {
+            transform: translateX(55px) translateY(-2px) scaleX(-1);
           }
         }
 

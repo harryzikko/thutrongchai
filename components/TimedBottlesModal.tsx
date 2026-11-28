@@ -156,9 +156,9 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen overflow-y-auto selection:bg-primary-container selection:text-on-primary">
+    <div className="fixed inset-0 z-[100] bg-[#02132c] font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen overflow-y-auto selection:bg-primary-container selection:text-on-primary">
       {/* Header matching design/timed */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+      <header className="fixed top-0 inset-x-0 z-[100] bg-[#02132c]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
         <div className="h-16 px-margin flex items-center justify-between">
           <button
             onClick={onClose}

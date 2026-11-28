@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bottle, TopicType } from '@/lib/types';
-import { TOPICS } from '@/lib/constants';
+import { Bottle, TopicType, BottleReply } from '@/lib/types';
+import { TOPICS, COMFORT_REPLY_TEMPLATES } from '@/lib/constants';
 
 interface FishBottleModalProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ interface FishBottleModalProps {
   deviceId: string;
   onOpenShareCard: (bottle: Bottle) => void;
   onOpenReport: (bottleId: string) => void;
+  onSafetyHeld?: (bottleId?: string) => void;
 }
 
 export const FishBottleModal: React.FC<FishBottleModalProps> = ({
@@ -17,7 +18,8 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
   onClose,
   deviceId,
   onOpenShareCard,
-  onOpenReport
+  onOpenReport,
+  onSafetyHeld
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<string>('Tất cả');
   const [optInSensitive, setOptInSensitive] = useState<boolean>(false);
@@ -30,6 +32,8 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
   const [replyText, setReplyText] = useState('');
   const [isReplying, setIsReplying] = useState(false);
   const [replySent, setReplySent] = useState(false);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(300); // 5:00 countdown
 
   const fetchBottle = async (topic?: string, allowSensitive: boolean = optInSensitive) => {
@@ -107,19 +111,56 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
     }
   };
 
-  const handleSendReply = () => {
-    if (!replyText.trim()) return;
-    setReplySent(true);
-    setTimeout(() => {
-      setReplyText('');
-    }, 2000);
+  const handleSendReply = async () => {
+    if (!bottle || !replyText.trim() || isSubmittingReply) return;
+    setIsSubmittingReply(true);
+    setReplyError(null);
+
+    try {
+      const res = await fetch(`/api/bottles/${bottle.id}/replies`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          authorDevice: deviceId,
+          text: replyText.trim()
+        })
+      });
+      const data = await res.json();
+
+      if (data.caring && data.tier === 1) {
+        setIsReplying(false);
+        setReplyText('');
+        if (onSafetyHeld) {
+          onSafetyHeld(bottle.id);
+        }
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Không thể gửi lời nhắn lúc này');
+      }
+
+      setReplySent(true);
+      if (data.reply) {
+        setBottle(prev => prev ? {
+          ...prev,
+          hopsCount: (prev.hopsCount || 0) + 1,
+          replies: [...(prev.replies || []), data.reply]
+        } : null);
+      }
+      setTimeout(() => {
+        setIsReplying(false);
+        setReplyText('');
+        setReplySent(false);
+      }, 2000);
+    } catch (e: any) {
+      setReplyError(e.message || 'Lỗi khi gửi lời nhắn');
+    } finally {
+      setIsSubmittingReply(false);
+    }
   };
 
-  const comfortPrompts = [
-    'Mình hiểu cảm giác đó',
-    'Bạn đã cố gắng nhiều rồi',
-    'Điều từng giúp mình là…'
-  ];
+  const comfortPrompts = COMFORT_REPLY_TEMPLATES;
 
   return (
     <div className="fixed inset-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl flex flex-col justify-between overflow-y-auto pt-safe pb-safe px-margin">
@@ -305,6 +346,47 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                   “{bottle.text}”
                 </p>
 
+                {/* Journey Chain Progress (P4) */}
+                {(bottle.allowFar || bottle.mode === 'journey') && (
+                  <div className="mt-2 p-3 rounded-xl bg-surface-container/60 border border-primary/20 flex flex-col space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-label-sm text-primary flex items-center gap-1.5 font-medium">
+                        <span className="material-symbols-outlined text-[15px]">explore</span>
+                        Hải trình: Đã qua {bottle.hopsCount || bottle.replies?.length || 0}/5 chặng
+                      </span>
+                      <span className="text-secondary/70 font-mono text-[11px]">
+                        {bottle.distanceNauticalMiles || 3} hải lý
+                      </span>
+                    </div>
+
+                    {/* Past empathetic replies in chain */}
+                    {bottle.replies && bottle.replies.length > 0 && (
+                      <div className="space-y-2 pt-1 border-t border-surface-container/50">
+                        <span className="text-[11px] font-medium text-secondary-fixed/90">
+                          Những lời hồi đáp từ người qua biển trước:
+                        </span>
+                        <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                          {bottle.replies.map((rep, idx) => (
+                            <div
+                              key={rep.id || idx}
+                              className="p-2 rounded-lg bg-surface-container-low/90 text-xs text-on-surface leading-relaxed flex flex-col gap-0.5"
+                            >
+                              <div className="flex items-center justify-between text-[10px] text-on-surface-variant">
+                                <span className="text-primary font-medium flex items-center gap-1">
+                                  <span>{['🌊', '🐚', '⭐', '🏮', '⛵'][idx % 5]}</span>
+                                  <span>Người thứ {idx + 1}</span>
+                                </span>
+                                <span>{new Date(rep.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              </div>
+                              <p className="italic text-secondary-fixed font-normal pl-4">“{rep.text}”</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="pt-3 flex items-center justify-between border-t border-surface-container/60">
                   <div className="flex items-center space-x-2">
                     <div className="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-primary">
@@ -467,7 +549,10 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                     placeholder="Gửi gắm vài lời ủi an dịu dàng... (Tối đa 140 ký tự)"
                     className="w-full bg-transparent text-secondary-fixed font-body-md text-body-md placeholder:text-on-surface-variant/40 focus:outline-none resize-none leading-relaxed"
                   />
-                  <div className="flex justify-end pt-1">
+                  <div className="flex justify-between items-center pt-1">
+                    {replyError ? (
+                      <span className="font-label-sm text-xs text-error">{replyError}</span>
+                    ) : <span />}
                     <span className="font-label-sm text-label-sm text-on-surface-variant/70">
                       {replyText.length} / 140
                     </span>
@@ -481,10 +566,11 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                   </span>
                   <button
                     type="button"
+                    disabled={isSubmittingReply || !replyText.trim()}
                     onClick={handleSendReply}
-                    className="flex items-center space-x-1.5 px-4 py-2 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-semibold active:scale-95 transition-transform"
+                    className="flex items-center space-x-1.5 px-4 py-2 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-semibold active:scale-95 transition-transform disabled:opacity-50"
                   >
-                    <span>{replySent ? 'Đã gửi đi ✓' : 'Gửi lời nhắn'}</span>
+                    <span>{isSubmittingReply ? 'Đang gửi...' : replySent ? 'Đã gửi đi ✓' : 'Gửi lời nhắn'}</span>
                     <span className="material-symbols-outlined text-[16px]">send</span>
                   </button>
                 </div>

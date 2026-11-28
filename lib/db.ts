@@ -1,6 +1,19 @@
 import fs from 'fs';
 import path from 'path';
-import { Bottle, Device, MoodLog, SeenBottle, Report, Appeal, SafetyFlag, MoodType, TopicType, DecisionLog, SafetyTier } from './types';
+import {
+  Bottle,
+  Device,
+  MoodLog,
+  SeenBottle,
+  Report,
+  Appeal,
+  SafetyFlag,
+  MoodType,
+  TopicType,
+  DecisionLog,
+  SafetyTier,
+  BottleReply
+} from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
 
@@ -20,6 +33,7 @@ export function normalizeRecoveryCode(code: string): string {
 interface DatabaseSchema {
   devices: Device[];
   bottles: Bottle[];
+  replies: BottleReply[];
   seenBottles: SeenBottle[];
   moodLogs: MoodLog[];
   reports: Report[];
@@ -83,6 +97,7 @@ function getInitialData(): DatabaseSchema {
       }
     ],
     seenBottles: [],
+    replies: [],
     moodLogs: [],
     reports: [],
     appeals: [],
@@ -167,6 +182,7 @@ class Database {
     allowShare: boolean;
     mode?: 'normal' | 'journey' | 'timed';
     durationDays?: number;
+    allowFar?: boolean;
   }): Bottle {
     const { isLocked, reason } = this.checkDeviceLock(params.authorDevice);
     if (isLocked) {
@@ -201,6 +217,7 @@ class Database {
     const isTier2 = safety.tier === 2;
 
     const isTimed = params.mode === 'timed';
+    const isJourney = !isTimed && (params.mode === 'journey' || !!params.allowFar);
     const duration = isTimed ? (params.durationDays || 100) : undefined;
     const openAt = isTimed && duration
       ? new Date(Date.now() + duration * 86400000).toISOString()
@@ -213,9 +230,10 @@ class Database {
       text: trimmedText,
       topic: params.topic,
       mood: params.mood,
-      mode: params.mode || 'normal',
+      mode: isTimed ? 'timed' : isJourney ? 'journey' : (params.mode || 'normal'),
       status: isTier1 ? 'held' : isTimed ? 'docked' : 'drifting',
       hopsCount: 0,
+      allowFar: isTimed ? false : (params.allowFar ?? isJourney),
       allowShare: isTimed ? false : !!params.allowShare,
       isSensitive: isTier2,
       safetyTier: safety.tier || undefined,
@@ -224,6 +242,7 @@ class Database {
       openAt: openAt || null,
       durationDays: duration,
       isOpened: false,
+      distanceNauticalMiles: isJourney ? 3 : 0,
       expiresAt: isTimed
         ? new Date(Date.now() + (duration! + 365) * 86400000).toISOString()
         : new Date(Date.now() + 7 * 86400000).toISOString(),
@@ -248,8 +267,168 @@ class Database {
     return bottle;
   }
 
-  public getBottleById(id: string): Bottle | undefined {
-    return this.data.bottles.find(b => b.id === id);
+  public getBottleById(id: string, viewerDevice?: string): Bottle | undefined {
+    const bottle = this.data.bottles.find(b => b.id === id);
+    if (!bottle) return undefined;
+    return {
+      ...bottle,
+      replies: this.getBottleReplies(bottle.id, viewerDevice)
+    };
+  }
+
+  // --- Journey Bottle Reply Operations (P4) ---
+  public addReplyToBottle(params: {
+    bottleId: string;
+    authorDevice: string;
+    text: string;
+    templateId?: string;
+  }): {
+    success: boolean;
+    reply?: BottleReply;
+    bottle?: Bottle;
+    tier?: SafetyTier;
+    caring?: boolean;
+    error?: string;
+  } {
+    const { isLocked, reason } = this.checkDeviceLock(params.authorDevice);
+    if (isLocked) {
+      throw new Error(reason || 'Thiết bị đang bị khóa.');
+    }
+
+    const bottle = this.data.bottles.find(b => b.id === params.bottleId);
+    if (!bottle) {
+      throw new Error('Không tìm thấy chai thư');
+    }
+
+    if (bottle.status !== 'drifting') {
+      throw new Error('Chai thư đã cập bến hoặc không còn trôi dạt.');
+    }
+
+    if (bottle.authorDevice === params.authorDevice) {
+      throw new Error('Không thể thêm lời hồi đáp vào chai của chính mình.');
+    }
+
+    const replyText = params.text.trim();
+    if (!replyText) {
+      throw new Error('Vui lòng nhập nội dung lời nhắn');
+    }
+
+    if (replyText.length > 140) {
+      throw new Error('Lời nhắn tối đa 140 ký tự');
+    }
+
+    // Safety check on reply text (P2)
+    const safety = evaluateSafety(replyText);
+    if (safety.tier === 1) {
+      return {
+        success: false,
+        tier: 1,
+        caring: true,
+        error: 'Lời nhắn này được giữ lại vì bạn xứng đáng nhận được sự đồng hành tốt hơn.'
+      };
+    }
+
+    if (safety.tier === 3) {
+      const dev = this.getOrCreateDevice(params.authorDevice);
+      dev.warningScore += 1;
+      if (dev.warningScore >= 3) {
+        dev.isLocked = true;
+      }
+      this.save();
+      throw new Error('Nội dung phản hồi không phù hợp với tiêu chuẩn an toàn của cộng đồng.');
+    }
+
+    const reply: BottleReply = {
+      id: 'rep-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      bottleId: bottle.id,
+      authorDevice: params.authorDevice,
+      text: replyText,
+      templateId: params.templateId,
+      isHidden: false,
+      heartsCount: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    if (!this.data.replies) {
+      this.data.replies = [];
+    }
+    this.data.replies.push(reply);
+
+    // Increment hopsCount
+    bottle.hopsCount = (bottle.hopsCount || 0) + 1;
+    bottle.distanceNauticalMiles = (bottle.distanceNauticalMiles || 3) + Math.floor(Math.random() * 3) + 2;
+
+    // Check docking: docks after 5 replies
+    if (bottle.hopsCount >= 5) {
+      bottle.status = 'docked';
+    }
+
+    this.save();
+    return { success: true, reply, bottle };
+  }
+
+  public getBottleReplies(bottleId: string, viewerDevice?: string): BottleReply[] {
+    const bottle = this.data.bottles.find(b => b.id === bottleId);
+    const isAuthor = bottle && viewerDevice && bottle.authorDevice === viewerDevice;
+    const all = (this.data.replies || []).filter(r => r.bottleId === bottleId);
+
+    if (isAuthor) {
+      return all;
+    }
+    return all.filter(r => !r.isHidden);
+  }
+
+  public hideBottleReply(bottleId: string, replyId: string, authorDevice: string): boolean {
+    const bottle = this.data.bottles.find(b => b.id === bottleId);
+    if (!bottle || bottle.authorDevice !== authorDevice) {
+      throw new Error('Bạn không có quyền ẩn lời nhắn trong chai này');
+    }
+
+    const reply = (this.data.replies || []).find(r => r.id === replyId && r.bottleId === bottleId);
+    if (!reply) {
+      throw new Error('Không tìm thấy lời nhắn');
+    }
+
+    reply.isHidden = true;
+    this.save();
+    return true;
+  }
+
+  public unhideBottleReply(bottleId: string, replyId: string, authorDevice: string): boolean {
+    const bottle = this.data.bottles.find(b => b.id === bottleId);
+    if (!bottle || bottle.authorDevice !== authorDevice) {
+      throw new Error('Bạn không có quyền quản lý lời nhắn trong chai này');
+    }
+
+    const reply = (this.data.replies || []).find(r => r.id === replyId && r.bottleId === bottleId);
+    if (!reply) {
+      throw new Error('Không tìm thấy lời nhắn');
+    }
+
+    reply.isHidden = false;
+    this.save();
+    return true;
+  }
+
+  public heartReply(replyId: string): BottleReply | null {
+    const reply = (this.data.replies || []).find(r => r.id === replyId);
+    if (!reply) return null;
+    reply.heartsCount = (reply.heartsCount || 0) + 1;
+    this.save();
+    return reply;
+  }
+
+  public getDockedJourneyBottles(deviceId: string): Bottle[] {
+    const bottles = this.data.bottles.filter(
+      b => b.authorDevice === deviceId && (b.mode === 'journey' || b.allowFar)
+    );
+
+    return bottles.map(b => {
+      return {
+        ...b,
+        replies: this.getBottleReplies(b.id, deviceId)
+      };
+    });
   }
 
   // --- Timed Bottles Operations (P3) ---
@@ -320,20 +499,28 @@ class Database {
         .map(s => s.bottleId)
     );
 
+    const repliedBottleIds = new Set(
+      (this.data.replies || [])
+        .filter(r => r.authorDevice === deviceId)
+        .map(r => r.bottleId)
+    );
+
     // Candidates:
     // 1. status is 'drifting'
     // 2. mode is NOT 'timed' (timed bottles are strictly private to author, never drift)
     // 3. not authored by this device
     // 4. not seen before by this device
-    // 5. not expired
-    // 6. matches topic filter (if specified and not 'all')
-    // 7. sensitive filter: if optInSensitive is false, exclude sensitive bottles
+    // 5. not already replied to by this device
+    // 6. not expired
+    // 7. matches topic filter (if specified and not 'all')
+    // 8. sensitive filter: if optInSensitive is false, exclude sensitive bottles
     const now = new Date().toISOString();
     let candidates = this.data.bottles.filter(b => {
       if (b.status !== 'drifting') return false;
       if (b.mode === 'timed') return false;
       if (b.authorDevice === deviceId) return false;
       if (seenIds.has(b.id)) return false;
+      if (repliedBottleIds.has(b.id)) return false;
       if (b.expiresAt < now) return false;
       if (topicFilter && topicFilter !== 'Tất cả' && topicFilter !== 'all' && b.topic !== topicFilter) {
         return false;
@@ -360,7 +547,10 @@ class Database {
     });
     this.save();
 
-    return chosen;
+    return {
+      ...chosen,
+      replies: this.getBottleReplies(chosen.id, deviceId)
+    };
   }
 
   public heartBottle(bottleId: string): Bottle | null {
@@ -564,7 +754,11 @@ class Database {
 
     for (const b of this.data.bottles) {
       if (b.status === 'drifting' && b.expiresAt <= now) {
-        b.status = 'expired';
+        if (b.mode === 'journey' || b.allowFar) {
+          b.status = 'docked';
+        } else {
+          b.status = 'expired';
+        }
         expiredCount++;
       }
     }

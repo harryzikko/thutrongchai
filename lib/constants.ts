@@ -71,3 +71,10 @@ export const MOODS: {
 
 export const COMMUNITY_COUNT_THRESHOLD = 20;
 export const GENERIC_MOOD_SENTENCE = 'Còn nhiều người khác cũng như bạn';
+
+export const COMFORT_REPLY_TEMPLATES = [
+  'Mình hiểu cảm giác đó, bạn không một mình.',
+  'Điều từng giúp mình lúc như vậy là…',
+  'Bạn đã cố gắng nhiều rồi.',
+  'Mình không có lời khuyên, nhưng mình ở đây nghe bạn.'
+];

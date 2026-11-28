@@ -16,6 +16,14 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  if (action === 'docked' || action === 'journey') {
+    if (!deviceId) {
+      return NextResponse.json({ error: 'Thiếu deviceId' }, { status: 400 });
+    }
+    const bottles = db.getDockedJourneyBottles(deviceId);
+    return NextResponse.json({ bottles });
+  }
+
   if (action === 'fish') {
     if (!deviceId) {
       return NextResponse.json({ error: 'Thiếu deviceId' }, { status: 400 });
@@ -43,7 +51,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { authorDevice, text, topic, mood, allowShare, mode, durationDays } = body;
+    const { authorDevice, text, topic, mood, allowFar, allowShare, mode, durationDays } = body;
 
     if (!authorDevice || !text || !topic || !mood) {
       return NextResponse.json(
@@ -69,8 +77,9 @@ export async function POST(req: NextRequest) {
       text,
       topic: topic as TopicType,
       mood: mood as MoodType,
+      allowFar: !!allowFar,
       allowShare: !!allowShare,
-      mode: mode || 'normal',
+      mode: mode || (allowFar ? 'journey' : 'normal'),
       durationDays: durationDays ? Number(durationDays) : undefined
     });
 

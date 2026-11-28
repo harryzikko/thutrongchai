@@ -52,8 +52,9 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           text: message,
           topic: selectedTopic,
           mood: selectedMood,
+          allowFar: mode === 'drift' ? allowFar : false,
           allowShare,
-          mode: mode === 'drift' ? 'normal' : 'timed',
+          mode: mode === 'drift' ? (allowFar ? 'journey' : 'normal') : 'timed',
           durationDays: mode === 'timed' ? Number(timedDuration) : undefined
         })
       });

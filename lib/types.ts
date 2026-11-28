@@ -49,6 +49,17 @@ export interface DecisionLog {
   timestamp: string;
 }
 
+export interface BottleReply {
+  id: string;
+  bottleId: string;
+  authorDevice: string;
+  text: string;
+  templateId?: string;
+  isHidden: boolean;
+  heartsCount?: number;
+  createdAt: string;
+}
+
 export interface Bottle {
   id: string;
   authorDevice: string;
@@ -58,6 +69,7 @@ export interface Bottle {
   mode: BottleMode;
   status: BottleStatus;
   hopsCount: number;
+  allowFar?: boolean;
   allowShare: boolean;
   isSensitive: boolean;
   safetyTier?: SafetyTier;
@@ -70,6 +82,8 @@ export interface Bottle {
   expiresAt: string;
   createdAt: string;
   heartsCount?: number;
+  replies?: BottleReply[];
+  distanceNauticalMiles?: number;
 }
 
 export interface Device {

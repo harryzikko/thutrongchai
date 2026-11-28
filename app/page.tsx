@@ -13,6 +13,7 @@ import { AppealModal } from '@/components/AppealModal';
 import { SafetySupportModal } from '@/components/SafetySupportModal';
 import { AdminQueueModal } from '@/components/AdminQueueModal';
 import { TimedBottlesModal } from '@/components/TimedBottlesModal';
+import { JourneyModal } from '@/components/JourneyModal';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -27,6 +28,7 @@ export default function HomePage() {
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishOpen, setIsFishOpen] = useState(false);
   const [isTimedOpen, setIsTimedOpen] = useState(false);
+  const [isJourneyOpen, setIsJourneyOpen] = useState(false);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [isSafetySupportOpen, setIsSafetySupportOpen] = useState(false);
   const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
@@ -34,6 +36,7 @@ export default function HomePage() {
   const [reportBottleId, setReportBottleId] = useState<string | null>(null);
   const [isAppealOpen, setIsAppealOpen] = useState(false);
   const [deviceLockStatus, setDeviceLockStatus] = useState<{ isLocked: boolean; reason?: string }>({ isLocked: false });
+  const [dockedCount, setDockedCount] = useState<number>(0);
 
   useEffect(() => {
     const id = getOrCreateDeviceId();
@@ -52,6 +55,17 @@ export default function HomePage() {
       .then(data => {
         if (data.isLocked) {
           setDeviceLockStatus({ isLocked: true, reason: data.reason });
+        }
+      })
+      .catch(() => {});
+
+    // Check docked journey bottles
+    fetch(`/api/bottles?action=docked&deviceId=${id}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.bottles) {
+          const docked = data.bottles.filter((b: Bottle) => b.status === 'docked');
+          setDockedCount(docked.length);
         }
       })
       .catch(() => {});
@@ -328,8 +342,8 @@ export default function HomePage() {
               <span>Vớt một chai trôi dạt</span>
             </button>
 
-            {/* Time-Capsule Discreet Links */}
-            <div className="flex items-center justify-center gap-3 pt-1">
+            {/* Time-Capsule & Journey Links */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
               <button
                 onClick={() => setIsTimedOpen(true)}
                 className="inline-flex items-center gap-space-xs py-2 px-3 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs"
@@ -338,8 +352,26 @@ export default function HomePage() {
                   hourglass_top
                 </span>
                 <span className="font-label-md text-label-md">
-                  Chai hẹn giờ của bạn
+                  Chai hẹn giờ
                 </span>
+              </button>
+
+              <button
+                onClick={() => setIsJourneyOpen(true)}
+                className="inline-flex items-center gap-space-xs py-2 px-3.5 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs relative"
+              >
+                <span className="material-symbols-outlined text-[16px] text-primary">
+                  explore
+                </span>
+                <span className="font-label-md text-label-md">
+                  Nhật ký hải trình
+                </span>
+                {dockedCount > 0 && (
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -360,11 +392,14 @@ export default function HomePage() {
           </button>
           <button
             type="button"
-            onClick={() => setIsFishOpen(true)}
-            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300"
+            onClick={() => setIsJourneyOpen(true)}
+            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300 relative"
           >
             <span className="material-symbols-outlined text-[24px]">history_edu</span>
             <span className="font-label-sm text-label-sm mt-space-xs">Nhật ký</span>
+            {dockedCount > 0 && (
+              <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-primary"></span>
+            )}
           </button>
           <button
             type="button"
@@ -398,6 +433,7 @@ export default function HomePage() {
         deviceId={deviceId}
         onOpenShareCard={(bottle) => setShareBottle(bottle)}
         onOpenReport={(id) => setReportBottleId(id)}
+        onSafetyHeld={() => setIsSafetySupportOpen(true)}
       />
 
       {shareBottle && (
@@ -433,6 +469,13 @@ export default function HomePage() {
       <AdminQueueModal
         isOpen={isAdminQueueOpen}
         onClose={() => setIsAdminQueueOpen(false)}
+      />
+
+      <JourneyModal
+        isOpen={isJourneyOpen}
+        onClose={() => setIsJourneyOpen(false)}
+        deviceId={deviceId}
+        onOpenShareCard={(b) => setShareBottle(b)}
       />
 
       <TimedBottlesModal

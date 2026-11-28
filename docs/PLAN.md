@@ -298,4 +298,22 @@ CREATE TABLE appeals (
 3. **Về luồng duyệt Admin:** He muốn admin truy cập qua giao diện web bí mật (được bảo vệ bằng Secret Token qua URL/Cookie) hay xử lý qua Telegram Bot / webhook nội bộ?
 
 ---
-*Tài liệu đã sẵn sàng. Chờ phê duyệt từ He trước khi bắt đầu.*
+
+## 5. Tiến độ thực hiện & Bàn giao (Implementation Status)
+
+Tất cả 5 giai đoạn (P1 – P5) đã hoàn thành đầy đủ, bám sát bộ giao diện `/design`, bảo toàn 100% các tính năng hiện hữu và nguyên tắc ẩn danh tuyệt đối:
+
+| Giai đoạn | Nội dung chính đã hoàn thành | Trạng thái | Commit | Unit Tests |
+|---|---|---|---|---|
+| **Phase 1** | Check-in tâm trạng hàng ngày (ngưỡng $\ge 20$ người), 8 nhãn chủ đề & bộ lọc khi vớt, xuất thẻ chia sẻ 1080×1920 Story và 1080×1080 Square (tự che SĐT, email, URL). | **Hoàn thành** | `264c633` | 13/13 passing |
+| **Phase 2** | Bộ lọc an toàn 3 tầng (Tier 1/2/3), chuẩn hóa teencode và khử dấu, màn hình chăm sóc `/design/safety`, hotline đã kiểm chứng (111, 096 306 1414, 1800 1567, 115), hàng chờ admin ưu tiên và nhật ký quyết định. | **Hoàn thành** | `63427c9` | 23/23 passing |
+| **Phase 3** | Chai hẹn giờ (30/100/365 ngày), mã khôi phục 8 ký tự `XXXX-XXXX`, giao diện đếm ngược đồng hồ cát, bảo mật tuyệt đối không trôi ra biển, luồng mở lại kèm câu hỏi chiêm nghiệm và nút Bỏ qua. | **Hoàn thành** | `60075a3` | 9/9 passing |
+| **Phase 4** | Chai hải trình (chế độ `journey` / `allowFar`), trôi qua tối đa 5 thiết bị lạ, hồi âm 140 ký tự kèm 4 khung câu gợi ý, kiểm duyệt an toàn lời hồi âm, tự động cập bến sau 5 chặng hoặc 7 ngày, tác giả có quyền ẩn lời nhắn. | **Hoàn thành** | `b9fec12` | 11/11 passing |
+| **Phase 5** | Biểu đồ sóng tâm trạng 7 ngày (curved spline SVG + faint water guides + nhãn ngày T2..CN), thẻ "Lời ấm áp từ biển xa" (những lời hồi đáp nhận được kèm nút Cảm ơn), bài tập thở 1 phút thu phóng vòng sóng có nút Bỏ qua. | **Hoàn thành** | `7f5bd51` | 7/7 passing |
+
+- **Tổng số Unit Tests:** 63/63 passing (toàn bộ 9 test suites).
+- **Production Build:** `next build` hoàn tất sạch sẽ (mã thoát 0, 14 routes tĩnh và động).
+- **Preview Environment:** Sẵn sàng trên cổng `http://localhost:3000`. Chưa deploy lên môi trường production.
+
+---
+*Cập nhật lần cuối: 28/11/2026.*

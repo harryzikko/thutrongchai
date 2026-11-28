@@ -217,20 +217,21 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
     { id: 12, xPercent: 78, yPercent: 82, color: '#b388ff', finColor: '#7c4dff', scale: 1.25, direction: 'right', animClass: 'animate-fish-swim-3', delay: '2.2s' }
   ];
 
+  // Natural concentric water ripples with bioluminescent bloom
   const handleOceanClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
     const newRipple = { id: Date.now() + Math.random(), x, y };
-    setClickRipples((prev) => [...prev.slice(-3), newRipple]);
+    setClickRipples((prev) => [...prev.slice(-4), newRipple]);
 
     setTimeout(() => {
       setClickRipples((prev) => prev.filter((r) => r.id !== newRipple.id));
-    }, 1400);
+    }, 1800);
   };
 
-  // Interactive fishing animation when tapping a bottle
+  // Silky-smooth interactive fishing animation
   const handleBottleClick = (e: React.MouseEvent, bottle: BottleItem) => {
     e.stopPropagation();
     if (fishingBottleId) return;
@@ -243,7 +244,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       onFishBottle();
       setFishingBottleId(null);
       setFishingSplashPos(null);
-    }, 850);
+    }, 900);
   };
 
   // Bottom "Vớt một chai" CTA animation
@@ -251,7 +252,6 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
     e.stopPropagation();
     if (fishingBottleId) return;
 
-    // Pick bottle #6 or #7 near the center
     const target = bottles[5] || bottles[0];
     setFishingBottleId(target.id);
     setFishingSplashPos({ x: target.xPercent, y: target.yPercent });
@@ -260,7 +260,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       onFishBottle();
       setFishingBottleId(null);
       setFishingSplashPos(null);
-    }, 850);
+    }, 900);
   };
 
   return (
@@ -272,7 +272,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       }}
     >
       {/* =========================================================================
-          1. SKY, MOONLIGHT, 24 TWINKLING STARS & SHOOTING STARS (Sao Băng)
+          1. SKY, MOONLIGHT, 24 TWINKLING STARS & 3 DOWNWARD SHOOTING STARS
          ========================================================================= */}
       {/* Moonlight Radial Aura */}
       <div className="hidden sm:block absolute top-0 right-[12%] w-88 h-88 rounded-full bg-[#fde5b4]/12 blur-3xl pointer-events-none" style={{ zIndex: 4 }}></div>
@@ -296,7 +296,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
         style={{ zIndex: 5 }}
       ></div>
 
-      {/* --- 24 Twinkling Sky Stars (Scattered Abundantly Across Deep Night) --- */}
+      {/* --- 24 Twinkling Sky Stars --- */}
       <div className="absolute top-8 left-[6%] w-1.5 h-1.5 rounded-full bg-white/80 blur-[0.3px] animate-gentle-star-1" style={{ zIndex: 5 }}></div>
       <div className="absolute top-16 left-[14%] w-1 h-1 rounded-full bg-white/60 animate-gentle-star-2" style={{ zIndex: 5 }}></div>
       <div className="absolute top-11 left-[22%] w-2 h-2 rounded-full bg-white/85 blur-[0.5px] animate-gentle-star-3" style={{ zIndex: 5 }}></div>
@@ -311,20 +311,19 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       <div className="absolute top-25 left-[81%] w-1 h-1 rounded-full bg-white/60 animate-gentle-star-3" style={{ zIndex: 5 }}></div>
       <div className="absolute top-10 left-[89%] w-2 h-2 rounded-full bg-white/85 blur-[0.4px] animate-gentle-star-1" style={{ zIndex: 5 }}></div>
       <div className="absolute top-22 left-[95%] w-1 h-1 rounded-full bg-white/55 animate-gentle-star-2" style={{ zIndex: 5 }}></div>
-      {/* Lower sky stars near horizon */}
       <div className="absolute top-[32%] left-[10%] w-1 h-1 rounded-full bg-white/50 animate-gentle-star-3" style={{ zIndex: 5 }}></div>
       <div className="absolute top-[34%] left-[25%] w-1.5 h-1.5 rounded-full bg-white/65 blur-[0.3px] animate-gentle-star-1" style={{ zIndex: 5 }}></div>
       <div className="absolute top-[33%] left-[45%] w-1 h-1 rounded-full bg-white/45 animate-gentle-star-2" style={{ zIndex: 5 }}></div>
       <div className="absolute top-[35%] left-[65%] w-1.5 h-1.5 rounded-full bg-white/70 blur-[0.3px] animate-gentle-star-3" style={{ zIndex: 5 }}></div>
       <div className="absolute top-[33%] left-[84%] w-1 h-1 rounded-full bg-white/50 animate-gentle-star-1" style={{ zIndex: 5 }}></div>
 
-      {/* --- 3 Graceful Shooting Stars Streaking Across the Sky (Sao Băng) --- */}
-      {/* Shooting Star 1 (Streaks diagonally every 7.5s) */}
-      <div className="shooting-star shooting-star-1 pointer-events-none" style={{ top: '6%', left: '18%', zIndex: 8 }}></div>
-      {/* Shooting Star 2 (Streaks across center sky every 9.2s) */}
-      <div className="shooting-star shooting-star-2 pointer-events-none" style={{ top: '12%', left: '46%', zIndex: 8 }}></div>
-      {/* Shooting Star 3 (Streaks near upper right sky every 8.4s) */}
-      <div className="shooting-star shooting-star-3 pointer-events-none" style={{ top: '4%', left: '68%', zIndex: 8 }}></div>
+      {/* --- 3 DOWNWARD PLUNGING SHOOTING STARS (Sao Băng Bay Chéo Xuống) --- */}
+      {/* Meteor 1: Plunges diagonally DOWN and LEFT (145deg) every 7.5s */}
+      <div className="meteor-down meteor-down-1 pointer-events-none" style={{ top: '6%', left: '55%', zIndex: 8 }}></div>
+      {/* Meteor 2: Plunges diagonally DOWN and LEFT (142deg) every 9.2s */}
+      <div className="meteor-down meteor-down-2 pointer-events-none" style={{ top: '10%', left: '80%', zIndex: 8 }}></div>
+      {/* Meteor 3: Plunges diagonally DOWN and RIGHT (35deg) every 8.4s */}
+      <div className="meteor-down-right pointer-events-none" style={{ top: '4%', left: '22%', zIndex: 8 }}></div>
 
       {/* =========================================================================
           2. POETIC APP HEADER
@@ -559,7 +558,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       ))}
 
       {/* =========================================================================
-          8. 14 GLOWING MESSAGE BOTTLES (Drifting Waves + Fishing Animation)
+          8. 14 GLOWING MESSAGE BOTTLES (Smooth Drift + Non-Jarring Fluid Lift)
          ========================================================================= */}
       {bottles.map((b) => {
         const isHovered = hoveredBottleId === b.id;
@@ -577,112 +576,123 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
               animationDelay: b.delay,
               zIndex: isBeingFished ? 70 : 50
             }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group/bottle ${
-              isBeingFished ? 'animate-fishing-lift' : b.animClass
-            }`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group/bottle ${b.animClass}`}
             aria-label={`Vớt chai: ${b.title}`}
           >
-            {/* Glowing Water Ripple Wake under bottle */}
-            <div className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-16 h-5 rounded-full bg-cyan-400/35 blur-[2px] pointer-events-none ${
-              isBeingFished ? 'scale-150 bg-cyan-300/80 animate-ping' : 'animate-pulse'
-            }`}></div>
-
-            {/* Glowing Bottle Artwork Wrapper */}
+            {/* Inner fluid lifting wrapper to guarantee zero snap/stutter */}
             <div
               style={{
-                transform: `rotate(${b.rotation}deg) scale(${isHovered ? b.scale * 1.25 : b.scale})`
+                transition: isBeingFished
+                  ? 'transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.7s ease-out'
+                  : 'none',
+                transform: isBeingFished ? 'translateY(-110px) scale(1.55)' : 'none',
+                filter: isBeingFished
+                  ? 'drop-shadow(0 0 35px #00e5ff) drop-shadow(0 0 70px #ffe082)'
+                  : undefined
               }}
-              className="relative transition-transform duration-300 filter drop-shadow-[0_4px_14px_rgba(0,18,40,0.95)]"
             >
-              {/* Vibrant Cyan / Turquoise Halo Glow */}
+              {/* Glowing Water Ripple Wake under bottle */}
               <div
-                className={`absolute -inset-2.5 rounded-full blur-md transition-all duration-300 pointer-events-none ${
-                  isBeingFished
-                    ? 'bg-cyan-300/90 scale-160 blur-lg animate-pulse'
-                    : isHovered
-                    ? 'bg-cyan-300/60 scale-140'
-                    : 'bg-cyan-400/30 animate-pulse'
+                className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-16 h-5 rounded-full blur-[2px] pointer-events-none transition-all duration-500 ${
+                  isBeingFished ? 'scale-175 bg-cyan-300/80 animate-ping' : 'bg-cyan-400/35 animate-pulse'
                 }`}
               ></div>
 
-              {/* Handcrafted Glass Message Bottle SVG (54x32) */}
-              <svg
-                width="54"
-                height="32"
-                viewBox="0 0 54 32"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient id={`p_glass_${b.id}`} x1="0" y1="6" x2="54" y2="26" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.75" />
-                    <stop offset="35%" stopColor="#0891b2" stopOpacity="0.85" />
-                    <stop offset="70%" stopColor="#0e7490" stopOpacity="0.8" />
-                    <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.75" />
-                  </linearGradient>
-
-                  <linearGradient id={`p_scroll_${b.id}`} x1="16" y1="10" x2="42" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#fffdfa" />
-                    <stop offset="50%" stopColor="#fef3c7" />
-                    <stop offset="100%" stopColor="#fde68a" />
-                  </linearGradient>
-
-                  <linearGradient id={`p_cork_${b.id}`} x1="0" y1="11" x2="8" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#f5deb3" />
-                    <stop offset="100%" stopColor="#a0522d" />
-                  </linearGradient>
-                </defs>
-
-                {/* 1. Cork Stopper (Left) */}
-                <rect x="2" y="11.5" width="6.5" height="9" rx="1.5" fill={`url(#p_cork_${b.id})`} stroke="#5c2e0b" strokeWidth="1" />
-
-                {/* 2. Bottle Neck & Lip */}
-                <path d="M7 11 C7 10, 14 9, 16 10 L17 22 C15 23, 7 22, 7 21 Z" fill={`url(#p_glass_${b.id})`} stroke="#a5f3fc" strokeWidth="1.2" />
-
-                {/* 3. Main Glass Body (Horizontal Cylinder) */}
-                <path
-                  d="M16 9 C19 7, 23 7, 28 7 L45 7 C50 7, 52 10, 52 16 C52 22, 50 25, 45 25 L28 25 C23 25, 19 25, 16 23 Z"
-                  fill={`url(#p_glass_${b.id})`}
-                  stroke="#a5f3fc"
-                  strokeWidth="1.4"
-                />
-
-                {/* 4. Rolled Parchment Scroll with Red Ribbon Tied Inside */}
-                <g>
-                  <rect x="20" y="10.5" width="25" height="11" rx="2" fill={`url(#p_scroll_${b.id})`} stroke="#b45309" strokeWidth="0.8" />
-                  {/* Red Wax Ribbon */}
-                  <line x1="31" y1="10.5" x2="31" y2="21.5" stroke="#ef4444" strokeWidth="2" />
-                  {/* Poetic Ink writing lines */}
-                  <line x1="22" y1="13.5" x2="29" y2="13.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
-                  <line x1="22" y1="17.5" x2="28" y2="17.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
-                  <line x1="33" y1="13.5" x2="42" y2="13.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
-                  <line x1="33" y1="17.5" x2="40" y2="17.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
-                </g>
-
-                {/* 5. Glass Curved Specular Glare Highlights */}
-                <path d="M18 9 C25 8, 40 8, 48 9" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.95" />
-                <path d="M20 24 C27 24.5, 40 24.5, 47 24" stroke="#a5f3fc" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
-              </svg>
-            </div>
-
-            {/* Hover Tooltip Pill */}
-            {!isBeingFished && (
+              {/* Glowing Bottle Artwork Wrapper */}
               <div
-                className={`absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full bg-[#0a2039]/95 border border-cyan-300 text-[11px] text-cyan-100 font-medium shadow-[0_4px_16px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 pointer-events-none flex items-center gap-1.5 ${
-                  isHovered ? 'opacity-100 -translate-y-1 scale-100' : 'opacity-0 scale-90 pointer-events-none'
-                }`}
-                style={{ zIndex: 65 }}
+                style={{
+                  transform: `rotate(${isBeingFished ? 0 : b.rotation}deg) scale(${isHovered ? b.scale * 1.25 : b.scale})`
+                }}
+                className="relative transition-transform duration-300 filter drop-shadow-[0_4px_14px_rgba(0,18,40,0.95)]"
               >
-                <span className="material-symbols-outlined text-[13px] text-cyan-300 animate-pulse">sailing</span>
-                <span>{b.title}</span>
-                <span className="text-[10px] text-cyan-300 bg-cyan-950/80 px-1.5 py-0.2 rounded-full font-bold">Vớt chai</span>
+                {/* Vibrant Cyan / Turquoise Halo Glow */}
+                <div
+                  className={`absolute -inset-2.5 rounded-full blur-md transition-all duration-300 pointer-events-none ${
+                    isBeingFished
+                      ? 'bg-cyan-300/90 scale-160 blur-lg animate-pulse'
+                      : isHovered
+                      ? 'bg-cyan-300/60 scale-140'
+                      : 'bg-cyan-400/30 animate-pulse'
+                  }`}
+                ></div>
+
+                {/* Handcrafted Glass Message Bottle SVG (54x32) */}
+                <svg
+                  width="54"
+                  height="32"
+                  viewBox="0 0 54 32"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <defs>
+                    <linearGradient id={`p_glass_${b.id}`} x1="0" y1="6" x2="54" y2="26" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.75" />
+                      <stop offset="35%" stopColor="#0891b2" stopOpacity="0.85" />
+                      <stop offset="70%" stopColor="#0e7490" stopOpacity="0.8" />
+                      <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.75" />
+                    </linearGradient>
+
+                    <linearGradient id={`p_scroll_${b.id}`} x1="16" y1="10" x2="42" y2="22" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#fffdfa" />
+                      <stop offset="50%" stopColor="#fef3c7" />
+                      <stop offset="100%" stopColor="#fde68a" />
+                    </linearGradient>
+
+                    <linearGradient id={`p_cork_${b.id}`} x1="0" y1="11" x2="8" y2="21" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#f5deb3" />
+                      <stop offset="100%" stopColor="#a0522d" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* 1. Cork Stopper (Left) */}
+                  <rect x="2" y="11.5" width="6.5" height="9" rx="1.5" fill={`url(#p_cork_${b.id})`} stroke="#5c2e0b" strokeWidth="1" />
+
+                  {/* 2. Bottle Neck & Lip */}
+                  <path d="M7 11 C7 10, 14 9, 16 10 L17 22 C15 23, 7 22, 7 21 Z" fill={`url(#p_glass_${b.id})`} stroke="#a5f3fc" strokeWidth="1.2" />
+
+                  {/* 3. Main Glass Body (Horizontal Cylinder) */}
+                  <path
+                    d="M16 9 C19 7, 23 7, 28 7 L45 7 C50 7, 52 10, 52 16 C52 22, 50 25, 45 25 L28 25 C23 25, 19 25, 16 23 Z"
+                    fill={`url(#p_glass_${b.id})`}
+                    stroke="#a5f3fc"
+                    strokeWidth="1.4"
+                  />
+
+                  {/* 4. Rolled Parchment Scroll with Red Ribbon Tied Inside */}
+                  <g>
+                    <rect x="20" y="10.5" width="25" height="11" rx="2" fill={`url(#p_scroll_${b.id})`} stroke="#b45309" strokeWidth="0.8" />
+                    <line x1="31" y1="10.5" x2="31" y2="21.5" stroke="#ef4444" strokeWidth="2" />
+                    <line x1="22" y1="13.5" x2="29" y2="13.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
+                    <line x1="22" y1="17.5" x2="28" y2="17.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
+                    <line x1="33" y1="13.5" x2="42" y2="13.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
+                    <line x1="33" y1="17.5" x2="40" y2="17.5" stroke="#78350f" strokeWidth="0.9" strokeOpacity="0.6" strokeLinecap="round" />
+                  </g>
+
+                  {/* 5. Glass Curved Specular Glare Highlights */}
+                  <path d="M18 9 C25 8, 40 8, 48 9" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.95" />
+                  <path d="M20 24 C27 24.5, 40 24.5, 47 24" stroke="#a5f3fc" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
+                </svg>
               </div>
-            )}
+
+              {/* Hover Tooltip Pill */}
+              {!isBeingFished && (
+                <div
+                  className={`absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full bg-[#0a2039]/95 border border-cyan-300 text-[11px] text-cyan-100 font-medium shadow-[0_4px_16px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 pointer-events-none flex items-center gap-1.5 ${
+                    isHovered ? 'opacity-100 -translate-y-1 scale-100' : 'opacity-0 scale-90 pointer-events-none'
+                  }`}
+                  style={{ zIndex: 65 }}
+                >
+                  <span className="material-symbols-outlined text-[13px] text-cyan-300 animate-pulse">sailing</span>
+                  <span>{b.title}</span>
+                  <span className="text-[10px] text-cyan-300 bg-cyan-950/80 px-1.5 py-0.2 rounded-full font-bold">Vớt chai</span>
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
 
-      {/* Splash burst effect during fishing */}
+      {/* Floating Ethereal Water Bubbles & Splash Burst when a bottle is fished */}
       {fishingSplashPos && (
         <div
           className="absolute pointer-events-none"
@@ -692,28 +702,40 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
             zIndex: 65
           }}
         >
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-10 rounded-full border-2 border-cyan-300 animate-ping"></span>
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-32 h-14 rounded-full border border-teal-200/80 animate-ping" style={{ animationDelay: '0.15s' }}></span>
-          <div className="absolute -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-cyan-400/40 blur-xl animate-pulse"></div>
+          {/* Water rings expanding at surface */}
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-9 rounded-full border-2 border-cyan-300 animate-ping"></span>
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-36 h-12 rounded-full border border-teal-200/80 animate-ping" style={{ animationDelay: '0.15s' }}></span>
+          {/* Luminous water spray pearls */}
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#67e8f9] animate-droplet-rise-1"></div>
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-cyan-200 shadow-[0_0_10px_#67e8f9] animate-droplet-rise-2"></div>
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-teal-100 shadow-[0_0_8px_#67e8f9] animate-droplet-rise-3"></div>
         </div>
       )}
 
       {/* =========================================================================
-          9. TOUCH / CLICK WATER RIPPLE SHOCKWAVES
+          9. REALISTIC BIOLUMINESCENT WATER RIPPLES ON CLICK
          ========================================================================= */}
       {clickRipples.map((r) => (
-        <span
+        <div
           key={r.id}
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cyan-300/70 animate-ping pointer-events-none"
+          className="water-ripple-container pointer-events-none"
           style={{
             left: r.x,
             top: r.y,
-            width: '58px',
-            height: '26px',
-            animationDuration: '1.2s',
             zIndex: 55
           }}
-        ></span>
+        >
+          {/* 1. Central Droplet Pop & Splash Spark */}
+          <div className="water-droplet-pop"></div>
+
+          {/* 2. Bioluminescent Plankton Flare Bloom */}
+          <div className="water-bio-bloom"></div>
+
+          {/* 3. Three Perspective Concentric Wave Rings */}
+          <div className="water-ring water-ring-1"></div>
+          <div className="water-ring water-ring-2"></div>
+          <div className="water-ring water-ring-3"></div>
+        </div>
       ))}
 
       {/* =========================================================================
@@ -744,7 +766,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
       </div>
 
       {/* =========================================================================
-          11. CSS KEYFRAMES (Gliding Boats, Swimming Fish, Drifting Bottles, Shooting Stars)
+          11. CSS KEYFRAMES (Downward Meteors, Gliding Ships, Multi-Ring Ripples)
          ========================================================================= */}
       <style jsx>{`
         /* Slow, Majestic Wave Shift */
@@ -809,107 +831,129 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           }
         }
 
-        /* --- Shooting Stars (Sao Băng) --- */
-        .shooting-star {
+        /* =========================================================================
+           DOWNWARD PLUNGING SHOOTING STARS (Sao Băng Bay Chéo Xuống)
+           ========================================================================= */
+        /* Shooting Star Plunging Down-Left */
+        .meteor-down {
           position: absolute;
-          width: 90px;
-          height: 1.5px;
-          background: linear-gradient(90deg, #ffffff 0%, rgba(125, 237, 226, 0.7) 40%, transparent 100%);
-          transform: rotate(-32deg);
+          width: 95px;
+          height: 1.6px;
+          background: linear-gradient(90deg, transparent 0%, rgba(125, 237, 226, 0.6) 60%, #ffffff 100%);
           border-radius: 9999px;
           opacity: 0;
-          box-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 16px rgba(125, 237, 226, 0.5);
+          box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 16px rgba(125, 237, 226, 0.6);
         }
-        .shooting-star::before {
+        .meteor-down::after {
           content: '';
           position: absolute;
-          left: 0;
-          top: -1px;
-          width: 3.5px;
-          height: 3.5px;
+          right: -2px;
+          top: -1.5px;
+          width: 4.5px;
+          height: 4.5px;
           border-radius: 50%;
           background: #ffffff;
-          box-shadow: 0 0 6px #ffffff, 0 0 12px #67e8f9;
+          box-shadow: 0 0 8px #ffffff, 0 0 16px #67e8f9;
         }
 
-        .shooting-star-1 {
-          animation: shootingStarAnim1 7.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+        /* Meteor 1: 145deg (Plunges DOWN and LEFT) */
+        .meteor-down-1 {
+          animation: meteorPlungeDown1 7.5s cubic-bezier(0.15, 0.85, 0.25, 1) infinite;
           animation-delay: 1.2s;
         }
-        .shooting-star-2 {
-          animation: shootingStarAnim2 9.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-          animation-delay: 4.8s;
-        }
-        .shooting-star-3 {
-          animation: shootingStarAnim3 8.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-          animation-delay: 6.5s;
-        }
-
-        @keyframes shootingStarAnim1 {
+        @keyframes meteorPlungeDown1 {
           0% {
-            transform: rotate(-32deg) translateX(0) scale(0);
+            transform: rotate(145deg) translateX(0) scale(0);
             opacity: 0;
           }
-          5% {
-            transform: rotate(-32deg) translateX(20px) scale(1);
-            opacity: 1;
-          }
-          20% {
-            transform: rotate(-32deg) translateX(240px) scale(0.9);
-            opacity: 0.9;
-          }
-          30% {
-            transform: rotate(-32deg) translateX(360px) scale(0.2);
-            opacity: 0;
-          }
-          100% {
-            transform: rotate(-32deg) translateX(360px) scale(0);
-            opacity: 0;
-          }
-        }
-
-        @keyframes shootingStarAnim2 {
-          0% {
-            transform: rotate(-35deg) translateX(0) scale(0);
-            opacity: 0;
-          }
-          6% {
-            transform: rotate(-35deg) translateX(25px) scale(1);
-            opacity: 1;
-          }
-          22% {
-            transform: rotate(-35deg) translateX(260px) scale(0.9);
-            opacity: 0.85;
-          }
-          32% {
-            transform: rotate(-35deg) translateX(380px) scale(0.2);
-            opacity: 0;
-          }
-          100% {
-            transform: rotate(-35deg) translateX(380px) scale(0);
-            opacity: 0;
-          }
-        }
-
-        @keyframes shootingStarAnim3 {
-          0% {
-            transform: rotate(-30deg) translateX(0) scale(0);
-            opacity: 0;
-          }
-          5% {
-            transform: rotate(-30deg) translateX(18px) scale(1);
+          4% {
+            transform: rotate(145deg) translateX(30px) scale(1);
             opacity: 1;
           }
           18% {
-            transform: rotate(-30deg) translateX(220px) scale(0.9);
+            transform: rotate(145deg) translateX(260px) scale(0.9);
             opacity: 0.9;
           }
-          28% {
-            transform: rotate(-30deg) translateX(340px) scale(0.2);
+          26% {
+            transform: rotate(145deg) translateX(380px) scale(0.15);
             opacity: 0;
           }
           100% {
-            transform: rotate(-30deg) translateX(340px) scale(0);
+            transform: rotate(145deg) translateX(380px) scale(0);
+            opacity: 0;
+          }
+        }
+
+        /* Meteor 2: 142deg (Plunges DOWN and LEFT) */
+        .meteor-down-2 {
+          animation: meteorPlungeDown2 9.2s cubic-bezier(0.15, 0.85, 0.25, 1) infinite;
+          animation-delay: 4.5s;
+        }
+        @keyframes meteorPlungeDown2 {
+          0% {
+            transform: rotate(142deg) translateX(0) scale(0);
+            opacity: 0;
+          }
+          4% {
+            transform: rotate(142deg) translateX(25px) scale(1);
+            opacity: 1;
+          }
+          17% {
+            transform: rotate(142deg) translateX(250px) scale(0.9);
+            opacity: 0.85;
+          }
+          25% {
+            transform: rotate(142deg) translateX(370px) scale(0.15);
+            opacity: 0;
+          }
+          100% {
+            transform: rotate(142deg) translateX(370px) scale(0);
+            opacity: 0;
+          }
+        }
+
+        /* Meteor 3: 35deg (Plunges DOWN and RIGHT) */
+        .meteor-down-right {
+          position: absolute;
+          width: 95px;
+          height: 1.6px;
+          background: linear-gradient(90deg, transparent 0%, rgba(125, 237, 226, 0.6) 60%, #ffffff 100%);
+          border-radius: 9999px;
+          opacity: 0;
+          box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 16px rgba(125, 237, 226, 0.6);
+          animation: meteorPlungeDownRight 8.4s cubic-bezier(0.15, 0.85, 0.25, 1) infinite;
+          animation-delay: 6.8s;
+        }
+        .meteor-down-right::after {
+          content: '';
+          position: absolute;
+          right: -2px;
+          top: -1.5px;
+          width: 4.5px;
+          height: 4.5px;
+          border-radius: 50%;
+          background: #ffffff;
+          box-shadow: 0 0 8px #ffffff, 0 0 16px #67e8f9;
+        }
+        @keyframes meteorPlungeDownRight {
+          0% {
+            transform: rotate(35deg) translateX(0) scale(0);
+            opacity: 0;
+          }
+          4% {
+            transform: rotate(35deg) translateX(25px) scale(1);
+            opacity: 1;
+          }
+          18% {
+            transform: rotate(35deg) translateX(240px) scale(0.9);
+            opacity: 0.9;
+          }
+          26% {
+            transform: rotate(35deg) translateX(350px) scale(0.15);
+            opacity: 0;
+          }
+          100% {
+            transform: rotate(35deg) translateX(350px) scale(0);
             opacity: 0;
           }
         }
@@ -1038,31 +1082,6 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           }
         }
 
-        /* --- Fished Bottle Lifting Animation --- */
-        .animate-fishing-lift {
-          animation: fishingLiftAnim 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
-        }
-
-        @keyframes fishingLiftAnim {
-          0% {
-            transform: scale(1) translateY(0) rotate(0deg);
-            filter: drop-shadow(0 0 10px #7dede2);
-          }
-          40% {
-            transform: scale(1.35) translateY(-45px) rotate(-6deg);
-            filter: drop-shadow(0 0 25px #00e5ff);
-          }
-          75% {
-            transform: scale(1.65) translateY(-95px) rotate(3deg);
-            filter: drop-shadow(0 0 40px #ffe082);
-          }
-          100% {
-            transform: scale(1.9) translateY(-145px) rotate(0deg);
-            filter: drop-shadow(0 0 55px #ffffff);
-            opacity: 0.95;
-          }
-        }
-
         /* --- Fish Swimming Actively Back and Forth across 100px+ Paths --- */
         .animate-fish-swim-1 {
           animation: fishSwim1 14s ease-in-out infinite alternate;
@@ -1122,6 +1141,155 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           }
           100% {
             transform: translateX(80px) translateY(-2px) rotate(2deg);
+          }
+        }
+
+        /* --- Rising Water Droplets Animation during Fishing Lift --- */
+        @keyframes dropletRise1 {
+          0% {
+            transform: translate(-50%, -50%) scale(0.5);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(-18px, -70px) scale(1.3);
+            opacity: 0;
+          }
+        }
+        @keyframes dropletRise2 {
+          0% {
+            transform: translate(-50%, -50%) scale(0.5);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(14px, -90px) scale(1.4);
+            opacity: 0;
+          }
+        }
+        @keyframes dropletRise3 {
+          0% {
+            transform: translate(-50%, -50%) scale(0.5);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(-6px, -110px) scale(1.2);
+            opacity: 0;
+          }
+        }
+        .animate-droplet-rise-1 {
+          animation: dropletRise1 0.8s ease-out forwards;
+        }
+        .animate-droplet-rise-2 {
+          animation: dropletRise2 0.85s ease-out forwards 0.05s;
+        }
+        .animate-droplet-rise-3 {
+          animation: dropletRise3 0.9s ease-out forwards 0.1s;
+        }
+
+        /* --- Realistic Concentric Water Ripple Classes --- */
+        .water-ripple-container {
+          position: absolute;
+          transform: translate(-50%, -50%);
+          pointer-events: none;
+        }
+
+        .water-droplet-pop {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #e0f7fa;
+          box-shadow: 0 0 10px #80deea;
+          transform: translate(-50%, -50%);
+          animation: dropletPop 0.6s ease-out forwards;
+        }
+
+        @keyframes dropletPop {
+          0% {
+            transform: translate(-50%, -50%) scale(0) translateY(0);
+            opacity: 1;
+          }
+          40% {
+            transform: translate(-50%, -50%) scale(1.3) translateY(-14px);
+            opacity: 0.9;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(0.3) translateY(2px);
+            opacity: 0;
+          }
+        }
+
+        .water-bio-bloom {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 130px;
+          height: 44px;
+          border-radius: 50%;
+          background: radial-gradient(ellipse at center, rgba(125, 237, 226, 0.45) 0%, rgba(14, 116, 144, 0.18) 45%, transparent 75%);
+          transform: translate(-50%, -50%);
+          animation: bioBloom 1.4s ease-out forwards;
+        }
+
+        @keyframes bioBloom {
+          0% {
+            transform: translate(-50%, -50%) scale(0.2);
+            opacity: 0.9;
+          }
+          50% {
+            opacity: 0.7;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
+          }
+        }
+
+        .water-ring {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          border-radius: 50%;
+          border: 1.5px solid rgba(125, 237, 226, 0.85);
+          box-shadow: 0 0 8px rgba(77, 208, 225, 0.4);
+          transform: translate(-50%, -50%);
+        }
+
+        .water-ring-1 {
+          width: 65px;
+          height: 22px;
+          animation: waterWaveRing 1.1s cubic-bezier(0.1, 0.5, 0.2, 1) forwards;
+        }
+
+        .water-ring-2 {
+          width: 125px;
+          height: 40px;
+          border-color: rgba(77, 208, 225, 0.7);
+          animation: waterWaveRing 1.4s cubic-bezier(0.1, 0.5, 0.2, 1) forwards;
+          animation-delay: 0.12s;
+        }
+
+        .water-ring-3 {
+          width: 180px;
+          height: 56px;
+          border-color: rgba(38, 166, 154, 0.5);
+          border-width: 1px;
+          animation: waterWaveRing 1.7s cubic-bezier(0.1, 0.5, 0.2, 1) forwards;
+          animation-delay: 0.25s;
+        }
+
+        @keyframes waterWaveRing {
+          0% {
+            transform: translate(-50%, -50%) scale(0.1);
+            opacity: 0.95;
+          }
+          55% {
+            opacity: 0.55;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 0;
           }
         }
       `}</style>

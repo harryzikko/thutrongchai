@@ -217,23 +217,24 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Central Visual Section: Moonlit Ocean Drift with Floating Message Bottles */}
-          <div className="relative flex flex-col items-center justify-center mt-space-xs mb-space-lg text-center">
-            <OceanDriftCanvas
-              driftCount={driftCount}
-              onFishBottle={() => setIsFishOpen(true)}
-              isAudioPlaying={isAudioPlaying}
-            />
-
-            {/* Poetic Headings */}
-            <div className="flex flex-col items-center px-gutter-sm max-w-sm mt-space-xs">
-              <span className="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-space-xs font-semibold drop-shadow-[0_2px_16px_rgba(125,237,226,0.25)]">
+          {/* Central Visual Section: Full Moonlit Ocean Drift matching Reference */}
+          <div className="relative flex flex-col items-center justify-center mt-space-xs mb-space-lg text-center w-full">
+            {/* Poetic Headings matching reference serif style */}
+            <div className="flex flex-col items-center px-gutter-sm max-w-sm mb-3 text-center">
+              <span className="font-serif text-3xl sm:text-4xl text-white tracking-wide font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                 Thư Trong Chai
               </span>
-              <p className="font-body-md text-body-md text-secondary leading-relaxed text-center">
+              <p className="font-body-md text-sm text-[#b8ccdf] leading-relaxed text-center mt-1">
                 Nói với biển cả. Sẽ không ai biết là bạn.
               </p>
             </div>
+
+            <OceanDriftCanvas
+              driftCount={driftCount}
+              onFishBottle={() => setIsFishOpen(true)}
+              onWriteBottle={() => setIsWriteOpen(true)}
+              isAudioPlaying={isAudioPlaying}
+            />
           </div>
 
           {/* P1(a): Mood Check-in Section: "Hôm nay bạn thế nào?" */}

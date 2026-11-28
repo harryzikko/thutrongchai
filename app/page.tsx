@@ -16,6 +16,7 @@ import { TimedBottlesModal } from '@/components/TimedBottlesModal';
 import { JourneyModal } from '@/components/JourneyModal';
 import { JournalModal } from '@/components/JournalModal';
 import { BreathingExerciseModal } from '@/components/BreathingExerciseModal';
+import { OceanDriftCanvas } from '@/components/OceanDriftCanvas';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -216,37 +217,16 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Central Visual Section: Moonlit Bottle Impression */}
+          {/* Central Visual Section: Moonlit Ocean Drift with Floating Message Bottles */}
           <div className="relative flex flex-col items-center justify-center mt-space-xs mb-space-lg text-center">
-            <div className="relative w-full max-w-[320px] h-48 flex items-center justify-center mb-space-sm">
-              <div className="absolute top-2 w-24 h-24 rounded-full bg-secondary-fixed/15 blur-xl"></div>
-              {/* Crescent Moon */}
-              <div className="absolute top-2 right-12 w-10 h-10 opacity-90">
-                <svg className="w-full h-full text-secondary-fixed" fill="none" viewBox="0 0 40 40">
-                  <path
-                    d="M28 8C20 8 13 14 13 22C13 30 19 35 27 36C18 38 7 31 7 20C7 10 16 4 28 8Z"
-                    fill="currentColor"
-                    fillOpacity="0.85"
-                  />
-                  <circle className="animate-pulse" cx="28" cy="18" fill="#7dede2" r="1.5" />
-                  <circle cx="34" cy="24" fill="#d6e3ff" r="1" />
-                </svg>
-              </div>
-
-              {/* Glowing Glass Bottle Artwork Container */}
-              <div className="w-44 h-44 rounded-full overflow-hidden relative flex items-center justify-center bg-surface-container-low/40 shadow-inner backdrop-blur-sm border border-primary/20">
-                <div className="relative flex flex-col items-center justify-center text-primary">
-                  <span className="material-symbols-outlined text-[64px] drop-shadow-[0_0_20px_rgba(95,209,198,0.6)] animate-pulse">
-                    water_bottle
-                  </span>
-                  <div className="w-16 h-1 bg-primary/40 rounded-full blur-xs mt-1"></div>
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent opacity-80 pointer-events-none"></div>
-              </div>
-            </div>
+            <OceanDriftCanvas
+              driftCount={driftCount}
+              onFishBottle={() => setIsFishOpen(true)}
+              isAudioPlaying={isAudioPlaying}
+            />
 
             {/* Poetic Headings */}
-            <div className="flex flex-col items-center px-gutter-sm max-w-sm">
+            <div className="flex flex-col items-center px-gutter-sm max-w-sm mt-space-xs">
               <span className="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-space-xs font-semibold drop-shadow-[0_2px_16px_rgba(125,237,226,0.25)]">
                 Thư Trong Chai
               </span>

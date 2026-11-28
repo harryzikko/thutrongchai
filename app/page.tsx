@@ -42,6 +42,7 @@ export default function HomePage() {
   const [isAppealOpen, setIsAppealOpen] = useState(false);
   const [deviceLockStatus, setDeviceLockStatus] = useState<{ isLocked: boolean; reason?: string }>({ isLocked: false });
   const [dockedCount, setDockedCount] = useState<number>(0);
+  const [isMoodSheetOpen, setIsMoodSheetOpen] = useState(false);
 
   useEffect(() => {
     const id = getOrCreateDeviceId();
@@ -108,150 +109,145 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Top Header matching design/home */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest/80 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-        <div className="h-16 px-margin flex items-center justify-between">
-          <div className="flex items-center gap-space-sm">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[20px]">water_bottle</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-primary tracking-widest uppercase">
-                Thư Trong Chai
-              </span>
-              <span className="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">
-                Ocean Feed
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsAdminQueueOpen(true)}
-              title="Hàng chờ kiểm duyệt admin & An toàn"
-              aria-label="Hàng chờ admin"
-              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-            </button>
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <div className="relative w-full min-h-[100dvh] h-screen overflow-hidden bg-[#091730] flex flex-col justify-between select-none">
+      {/* Top Right Floating Actions Row matching mobile reference screenshot */}
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2 sm:gap-2.5">
+        {/* 1. Chat bubble button with orange notification badge (Journey bottles) */}
+        <button
+          onClick={() => setIsJourneyOpen(true)}
+          title="Chai hải trình & phản hồi trôi dạt"
+          aria-label="Chai hải trình"
+          className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[19px]">chat_bubble</span>
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ff5722] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+            {dockedCount > 0 ? dockedCount : 1}
+          </span>
+        </button>
 
-      {/* Main Container */}
-      <main className="flex-1 flex flex-col relative w-full pt-20 pb-28 px-margin bg-surface max-w-lg mx-auto">
-        {/* Device Lock Alert Banner */}
-        {deviceLockStatus.isLocked && (
-          <div className="mb-4 p-4 rounded-2xl bg-error-container/40 border border-error/30 text-error flex items-start justify-between gap-3 shadow-lg">
-            <div className="flex items-start gap-2">
-              <span className="material-symbols-outlined text-[22px] mt-0.5">lock</span>
-              <div className="flex flex-col text-xs leading-relaxed">
-                <span className="font-bold text-sm">Thiết bị đang bị tạm khóa</span>
-                <span>{deviceLockStatus.reason}</span>
-              </div>
-            </div>
-            <button
-              onClick={() => setIsAppealOpen(true)}
-              className="px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-semibold shrink-0"
-            >
-              Khiếu nại
-            </button>
-          </div>
-        )}
+        {/* 2. Scroll note button with blue notification badge (Journal & Mood wave) */}
+        <button
+          onClick={() => setIsJournalOpen(true)}
+          title="Nhật ký & Sóng cảm xúc"
+          aria-label="Nhật ký"
+          className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-amber-200 hover:text-white transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[19px]">article</span>
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#29b6f6] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+            1
+          </span>
+        </button>
 
-        <div className="flex flex-col w-full relative pb-6 select-none overflow-hidden">
-          {/* Ambient Atmospheric Backlight Glows */}
-          <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-primary/10 blur-[80px] pointer-events-none -z-10"></div>
-          <div className="absolute top-48 -right-20 w-60 h-60 rounded-full bg-tertiary-container/15 blur-[90px] pointer-events-none -z-10"></div>
-          <div className="absolute top-96 -left-24 w-64 h-64 rounded-full bg-primary-container/10 blur-[100px] pointer-events-none -z-10"></div>
-
-          {/* Top Action & Presence Bar */}
-          <div className="flex items-center justify-between gap-gutter-sm pt-2 mb-space-lg w-full">
-            {/* Live Floating Drift Status Pill */}
-            <div className="inline-flex items-center gap-space-xs px-3.5 py-1.5 rounded-full bg-surface-container/60 backdrop-blur-md shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              <span className="text-secondary font-label-md text-label-md tracking-tight">
-                Hôm nay có <strong className="text-primary font-semibold">{driftCount}</strong> chai đang trôi
-              </span>
-            </div>
-
-            {/* Sanctuary Controls (Soundscape + SOS Care) */}
-            <div className="flex items-center gap-space-xs">
-              <button
-                onClick={handleAudioToggle}
-                aria-label="Bật tiếng sóng biển và mưa đêm"
-                className={`relative group w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-md flex items-center justify-center transition-colors duration-300 ${
-                  isAudioPlaying ? 'text-primary' : 'text-secondary hover:text-primary'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {isAudioPlaying ? 'waves' : 'volume_up'}
-                </span>
-                {isAudioPlaying && (
-                  <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping"></span>
-                )}
-              </button>
-
-              <button
-                onClick={() => setIsSosOpen(true)}
-                aria-label="Đường dây nâng đỡ cảm xúc an toàn"
-                className="w-10 h-10 rounded-full bg-surface-container/60 backdrop-blur-md flex items-center justify-center text-secondary hover:text-primary transition-colors duration-300"
-              >
-                <span className="material-symbols-outlined text-[20px]">support</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Discreet Audio Toast */}
-          {showSoundToast && (
-            <div className="mb-space-md mx-auto px-4 py-2 rounded-full bg-surface-container-high/90 backdrop-blur-lg flex items-center gap-space-xs shadow-md animate-fade-in">
-              <span className="material-symbols-outlined text-[16px] text-primary">waves</span>
-              <span className="text-secondary font-label-sm text-label-sm">
-                Đang mở: Tiếng sóng biển & mưa đêm tĩnh lặng
-              </span>
-            </div>
+        {/* 3. Soundscape toggle button (Waves & Rain) */}
+        <button
+          onClick={handleAudioToggle}
+          title={isAudioPlaying ? 'Tắt tiếng sóng biển' : 'Bật tiếng sóng biển & mưa đêm'}
+          aria-label="Tiếng sóng biển"
+          className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center transition-all active:scale-95 ${
+            isAudioPlaying
+              ? 'bg-primary/25 border-primary text-primary'
+              : 'bg-[#152e4e]/80 hover:bg-[#1b3d68] border-[#2b588c]/60 text-pink-200 hover:text-white'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[19px]">
+            {isAudioPlaying ? 'waves' : 'volume_up'}
+          </span>
+          {isAudioPlaying && (
+            <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping pointer-events-none"></span>
           )}
+        </button>
 
-          {/* Central Visual Section: Full Moonlit Ocean Drift matching Reference */}
-          <div className="relative flex flex-col items-center justify-center mt-space-xs mb-space-lg text-center w-full">
-            {/* Poetic Headings matching reference serif style */}
-            <div className="flex flex-col items-center px-gutter-sm max-w-sm mb-3 text-center">
-              <span className="font-serif text-3xl sm:text-4xl text-white tracking-wide font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
-                Thư Trong Chai
-              </span>
-              <p className="font-body-md text-sm text-[#b8ccdf] leading-relaxed text-center mt-1">
-                Nói với biển cả. Sẽ không ai biết là bạn.
-              </p>
+        {/* 4. Lifebuoy / Support button (Safe Sanctuary & SOS Hotline) */}
+        <button
+          onClick={() => setIsSosOpen(true)}
+          title="Đường dây nâng đỡ cảm xúc an toàn (111, 096 306 1414)"
+          aria-label="Đường dây an toàn"
+          className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] border border-pink-400/50 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-pink-300 hover:text-pink-100 transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[19px]">support</span>
+        </button>
+
+        {/* 5. Timed Bottles / Capsule Button */}
+        <button
+          onClick={() => setIsTimedOpen(true)}
+          title="Chai hẹn giờ tương lai"
+          aria-label="Chai hẹn giờ"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-secondary hover:text-white transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+        </button>
+
+        {/* 6. Admin Queue Button */}
+        <button
+          onClick={() => setIsAdminQueueOpen(true)}
+          title="Hàng chờ kiểm duyệt admin & An toàn"
+          aria-label="Hàng chờ admin"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-secondary hover:text-primary transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+        </button>
+      </div>
+
+      {/* Device Lock Alert Banner */}
+      {deviceLockStatus.isLocked && (
+        <div className="fixed top-16 inset-x-4 z-50 p-4 rounded-2xl bg-error-container/90 border border-error/50 text-error flex items-start justify-between gap-3 shadow-2xl backdrop-blur-xl max-w-md mx-auto">
+          <div className="flex items-start gap-2">
+            <span className="material-symbols-outlined text-[22px] mt-0.5">lock</span>
+            <div className="flex flex-col text-xs leading-relaxed">
+              <span className="font-bold text-sm">Thiết bị đang bị tạm khóa</span>
+              <span>{deviceLockStatus.reason}</span>
             </div>
-
-            <OceanDriftCanvas
-              driftCount={driftCount}
-              onFishBottle={() => setIsFishOpen(true)}
-              onWriteBottle={() => setIsWriteOpen(true)}
-              isAudioPlaying={isAudioPlaying}
-            />
           </div>
+          <button
+            onClick={() => setIsAppealOpen(true)}
+            className="px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-semibold shrink-0"
+          >
+            Khiếu nại
+          </button>
+        </div>
+      )}
 
-          {/* P1(a): Mood Check-in Section: "Hôm nay bạn thế nào?" */}
-          <div className="w-full flex flex-col mb-space-xl">
-            <div className="flex items-center justify-between mb-space-md px-1">
-              <h2 className="font-headline-sm text-headline-sm text-on-surface font-medium flex items-center gap-space-xs">
-                <span>Hôm nay bạn thế nào?</span>
-              </h2>
-              <span className="font-label-sm text-label-sm text-on-surface-variant">
-                Chọn một tâm trạng
-              </span>
+      {/* Discreet Audio Toast */}
+      {showSoundToast && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0a1e36]/90 border border-primary/30 backdrop-blur-lg flex items-center gap-space-xs shadow-xl animate-fade-in pointer-events-none">
+          <span className="material-symbols-outlined text-[16px] text-primary">waves</span>
+          <span className="text-secondary font-label-sm text-xs">
+            Đang mở: Tiếng sóng biển & mưa đêm tĩnh lặng
+          </span>
+        </div>
+      )}
+
+      {/* Full-Screen Immersive Nocturnal Ocean World matching mobile reference screenshot */}
+      <OceanDriftCanvas
+        driftCount={driftCount}
+        onFishBottle={() => setIsFishOpen(true)}
+        onWriteBottle={() => setIsWriteOpen(true)}
+        onOpenMoodSheet={() => setIsMoodSheetOpen(true)}
+        selectedMoodLabel={selectedMood ? MOODS.find(m => m.id === selectedMood)?.label : null}
+        isAudioPlaying={isAudioPlaying}
+      />
+
+      {/* P1(a): Slide-up Mood Check-in Sheet */}
+      {isMoodSheetOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end justify-center p-3 sm:p-4 animate-fade-in">
+          <div className="w-full max-w-sm rounded-3xl bg-[#0a1f38]/95 border border-primary/30 p-5 shadow-[0_-8px_36px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🌿</span>
+                <span className="font-serif text-lg text-white font-medium">Hôm nay bạn thế nào?</span>
+              </div>
+              <button
+                onClick={() => setIsMoodSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-surface-container/60 flex items-center justify-center text-secondary hover:text-white"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
             </div>
 
             {/* 6 Mood Selection Chips Grid */}
             <div
               aria-label="Chọn tâm trạng của bạn hôm nay"
-              className="grid grid-cols-3 gap-gutter-sm w-full"
+              className="grid grid-cols-3 gap-2.5 w-full mb-3"
               role="radiogroup"
             >
               {MOODS.map((m) => {
@@ -263,20 +259,16 @@ export default function HomePage() {
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => handleMoodSelect(m)}
-                    className={`flex flex-col items-center justify-center py-3 px-2 rounded-xl backdrop-blur-md transition-all duration-300 active:scale-95 group text-center ${
+                    className={`flex flex-col items-center justify-center py-3 px-2 rounded-xl backdrop-blur-md transition-all duration-200 active:scale-95 text-center ${
                       isSelected
-                        ? 'bg-primary/20 shadow-[0_0_16px_rgba(95,209,198,0.25)] ring-1 ring-primary/40'
-                        : 'bg-surface-container/70 hover:bg-surface-container-high'
+                        ? 'bg-primary/20 shadow-[0_0_16px_rgba(95,209,198,0.3)] ring-1 ring-primary/50'
+                        : 'bg-surface-container/60 hover:bg-surface-container-high'
                     }`}
                   >
-                    <span className="text-lg mb-1 transition-transform group-hover:scale-110">
-                      {m.emoji}
-                    </span>
+                    <span className="text-lg mb-1">{m.emoji}</span>
                     <span
-                      className={`font-label-md text-label-md transition-colors ${
-                        isSelected
-                          ? 'text-primary font-semibold'
-                          : 'text-secondary group-hover:text-primary'
+                      className={`text-xs transition-colors ${
+                        isSelected ? 'text-primary font-semibold' : 'text-secondary'
                       }`}
                     >
                       {m.label}
@@ -286,116 +278,26 @@ export default function HomePage() {
               })}
             </div>
 
-            {/* P1(a): Community Count & Feedback */}
+            {/* Community count feedback */}
             {moodCommunityText && (
-              <div className="mt-3 p-3 rounded-xl bg-surface-container/80 backdrop-blur-md border border-primary/20 text-center animate-fade-in flex flex-col items-center gap-1">
-                <span className="font-label-md text-primary font-medium">
-                  {moodCommunityText}
-                </span>
+              <div className="p-3 rounded-xl bg-surface-container/80 border border-primary/20 text-center flex flex-col items-center gap-1 mb-3">
+                <span className="text-xs text-primary font-medium">{moodCommunityText}</span>
                 {moodFeedback && (
-                  <span className="font-body-sm text-secondary/80 text-xs">
-                    {moodFeedback}
-                  </span>
+                  <span className="text-[11px] text-secondary/80">{moodFeedback}</span>
                 )}
               </div>
             )}
-          </div>
 
-          {/* Bottom Primary Actions Area */}
-          <div className="w-full flex flex-col items-center gap-space-md">
-            {/* Primary CTA: "Thả xuống biển" */}
             <button
-              onClick={() => setIsWriteOpen(true)}
-              disabled={deviceLockStatus.isLocked}
-              className="group relative w-full h-14 rounded-full bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-space-sm shadow-[0_8px_30px_rgba(95,209,198,0.35)] transition-all duration-300 active:scale-[0.98] disabled:opacity-50"
+              onClick={() => setIsMoodSheetOpen(false)}
+              className="w-full py-2.5 rounded-full bg-primary/20 hover:bg-primary/30 text-primary text-xs font-semibold border border-primary/30 transition-all active:scale-98"
             >
-              <span className="material-symbols-outlined text-[24px] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-12">
-                send
-              </span>
-              <span>Thả xuống biển</span>
-              <span className="absolute inset-0 rounded-full bg-primary/20 blur-md pointer-events-none group-hover:opacity-100 transition-opacity"></span>
+              Xong
             </button>
-
-            {/* Secondary serendipity CTA: "Vớt một chai trôi dạt" (P1(b)) */}
-            <button
-              onClick={() => setIsFishOpen(true)}
-              className="w-full h-12 rounded-full bg-surface-container-high/60 backdrop-blur-xl text-secondary hover:text-on-surface font-label-lg text-label-lg font-medium flex items-center justify-center gap-space-sm transition-all duration-300 active:scale-[0.98] shadow-sm hover:bg-surface-container-high"
-            >
-              <span className="material-symbols-outlined text-[20px] text-primary">
-                sailing
-              </span>
-              <span>Vớt một chai trôi dạt</span>
-            </button>
-
-            {/* Time-Capsule & Journey Links */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button
-                onClick={() => setIsTimedOpen(true)}
-                className="inline-flex items-center gap-space-xs py-2 px-3 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs"
-              >
-                <span className="material-symbols-outlined text-[16px] text-primary transition-transform group-hover:rotate-45">
-                  hourglass_top
-                </span>
-                <span className="font-label-md text-label-md">
-                  Chai hẹn giờ
-                </span>
-              </button>
-
-              <button
-                onClick={() => setIsJournalOpen(true)}
-                className="inline-flex items-center gap-space-xs py-2 px-3.5 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs relative"
-              >
-                <span className="material-symbols-outlined text-[16px] text-primary">
-                  ssid_chart
-                </span>
-                <span className="font-label-md text-label-md">
-                  Nhật ký & Sóng cảm xúc
-                </span>
-                {dockedCount > 0 && (
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                )}
-              </button>
-            </div>
           </div>
         </div>
-      </main>
-
-      {/* Bottom Navigation matching design/home */}
-      <nav
-        className="fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface-container-lowest/85 backdrop-blur-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.45)] border-t border-surface-container/40"
-      >
-        <div className="flex justify-around items-center h-20 px-space-md max-w-lg mx-auto">
-          <button
-            type="button"
-            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-primary font-semibold drop-shadow-[0_0_12px_rgba(95,209,198,0.4)]"
-          >
-            <span className="material-symbols-outlined text-[24px]">waves</span>
-            <span className="font-label-sm text-label-sm mt-space-xs">Biển</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsJournalOpen(true)}
-            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300 relative"
-          >
-            <span className="material-symbols-outlined text-[24px]">history_edu</span>
-            <span className="font-label-sm text-label-sm mt-space-xs">Nhật ký</span>
-            {dockedCount > 0 && (
-              <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-primary"></span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsSafetySupportOpen(true)}
-            className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300"
-          >
-            <span className="material-symbols-outlined text-[24px]">explore</span>
-            <span className="font-label-sm text-label-sm mt-space-xs">Hỗ trợ</span>
-          </button>
-        </div>
-      </nav>
+      )}
+    </div>
 
       {/* Modals */}
       <WriteBottleModal

@@ -1,0 +1,25 @@
+{
+  "name": "Thư Trong Chai - Nói với biển cả",
+  "short_name": "Thư Trong Chai",
+  "description": "Nơi bạn thả trôi những tâm sự ẩn danh vào biển cả. Nhặt một chiếc chai, đọc một câu chuyện, và gửi đi một lời nhắn ấm áp.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1d36",
+  "theme_color": "#0b1d36",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

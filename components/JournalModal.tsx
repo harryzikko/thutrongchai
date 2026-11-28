@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bottle, DayMoodPoint, WarmReplyCard, JournalSummary } from '@/lib/types';
+import { Bottle, DayMoodPoint, WarmReplyCard, JournalSummary, SupportTicket } from '@/lib/types';
 import { BreathingExerciseModal } from './BreathingExerciseModal';
 
 interface JournalModalProps {
@@ -20,13 +20,14 @@ export const JournalModal: React.FC<JournalModalProps> = ({
   onOpenWrite
 }) => {
   const [activeTab, setActiveTab] = useState<'mood' | 'bottles'>('mood');
-  const [bottleFilter, setBottleFilter] = useState<'sent' | 'fished' | 'saved'>('sent');
+  const [bottleFilter, setBottleFilter] = useState<'sent' | 'fished' | 'saved' | 'support'>('sent');
   const [weeklyDays, setWeeklyDays] = useState<DayMoodPoint[]>([]);
   const [summaryTitle, setSummaryTitle] = useState<string>('Bình yên & Lắng đọng');
   const [summaryBadge, setSummaryBadge] = useState<string>('êm ả');
   const [warmReplies, setWarmReplies] = useState<WarmReplyCard[]>([]);
   const [stats, setStats] = useState<JournalSummary>({ sentCount: 0, driftingCount: 0, empathyCount: 0 });
   const [myBottles, setMyBottles] = useState<Bottle[]>([]);
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isBreathingOpen, setIsBreathingOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -35,9 +36,12 @@ export const JournalModal: React.FC<JournalModalProps> = ({
     if (!deviceId) return;
     setIsLoading(true);
     try {
-      const res = await fetch(`/api/journal?deviceId=${deviceId}`);
-      const data = await res.json();
-      if (res.ok) {
+      const [resJournal, resSupport] = await Promise.all([
+        fetch(`/api/journal?deviceId=${deviceId}`),
+        fetch(`/api/support?deviceId=${deviceId}`)
+      ]);
+      const data = await resJournal.json();
+      if (resJournal.ok) {
         if (data.weeklyMood?.days) {
           setWeeklyDays(data.weeklyMood.days);
           setSummaryTitle(data.weeklyMood.summaryTitle || 'Bình yên & Lắng đọng');
@@ -46,6 +50,10 @@ export const JournalModal: React.FC<JournalModalProps> = ({
         if (data.warmReplies) setWarmReplies(data.warmReplies);
         if (data.stats) setStats(data.stats);
         if (data.myBottles) setMyBottles(data.myBottles);
+      }
+      if (resSupport.ok) {
+        const supportData = await resSupport.json();
+        if (supportData.tickets) setSupportTickets(supportData.tickets);
       }
     } catch (e) {
       console.warn('Failed to load journal data:', e);
@@ -417,12 +425,12 @@ export const JournalModal: React.FC<JournalModalProps> = ({
           {/* TAB 2: MY BOTTLES ARCHIVE (per design/journal.png) */}
           {activeTab === 'bottles' && (
             <div className="flex flex-col space-y-space-md animate-fade-in">
-              {/* Filter tabs */}
-              <div className="flex items-center gap-space-xs p-1 rounded-xl bg-surface-container-low">
+              {/* Filter tabs matching thutrongchai.pages.dev */}
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-surface-container-low text-center">
                 <button
                   type="button"
                   onClick={() => setBottleFilter('sent')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
                     bottleFilter === 'sent'
                       ? 'bg-surface-container-high text-primary shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -433,28 +441,108 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setBottleFilter('fished')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
                     bottleFilter === 'fished'
                       ? 'bg-surface-container-high text-primary shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  Đã vớt
+                  Đã vớt (0)
                 </button>
                 <button
                   type="button"
                   onClick={() => setBottleFilter('saved')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
                     bottleFilter === 'saved'
                       ? 'bg-surface-container-high text-primary shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  Đã lưu
+                  Đã lưu (0)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBottleFilter('support')}
+                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
+                    bottleFilter === 'support'
+                      ? 'bg-surface-container-high text-primary shadow-sm'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  Hỗ trợ ({supportTickets.length})
                 </button>
               </div>
 
-              {myBottles.length === 0 ? (
+              {/* Support Tickets Tab */}
+              {bottleFilter === 'support' && (
+                <div className="flex flex-col space-y-3">
+                  {supportTickets.length === 0 ? (
+                    <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
+                      <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
+                        <span className="material-symbols-outlined text-[26px]">support_agent</span>
+                      </div>
+                      <h3 className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                        Chưa có yêu cầu hỗ trợ nào
+                      </h3>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] leading-relaxed">
+                        Nếu bạn gặp sự cố, báo lỗi hoặc có thắc mắc, hãy gửi yêu cầu qua biểu tượng 🛟 ở góc trên.
+                      </p>
+                    </aside>
+                  ) : (
+                    supportTickets.map((t) => (
+                      <article
+                        key={t.id}
+                        className="relative rounded-xl bg-surface-container/60 backdrop-blur-md p-space-md shadow-md border border-surface-container/70"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-label-sm text-label-sm text-on-surface-variant">
+                            {new Date(t.createdAt).toLocaleDateString('vi-VN')} • {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-xs font-medium ${
+                              t.status === 'resolved'
+                                ? 'bg-primary/20 text-primary border border-primary/40'
+                                : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                            }`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                            <span>{t.status === 'resolved' ? 'Đã giải quyết' : 'Đang xử lý'}</span>
+                          </span>
+                        </div>
+                        <div className="text-xs text-primary font-medium mb-1">
+                          Chủ đề: {t.topic}
+                        </div>
+                        <p className="font-body-md text-sm text-on-surface leading-relaxed whitespace-pre-wrap">
+                          {t.content}
+                        </p>
+                      </article>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {/* Fished / Saved Empty State Tabs */}
+              {(bottleFilter === 'fished' || bottleFilter === 'saved') && (
+                <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
+                  <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
+                    <span className="material-symbols-outlined text-[26px]">
+                      {bottleFilter === 'fished' ? 'phishing' : 'bookmark'}
+                    </span>
+                  </div>
+                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                    {bottleFilter === 'fished' ? 'Chưa vớt được lá thư nào' : 'Chưa có thư nào được lưu'}
+                  </h3>
+                  <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] leading-relaxed">
+                    {bottleFilter === 'fished'
+                      ? 'Hãy thử bấm "Vớt một chai" trên mặt biển để khám phá những tâm sự trôi dạt.'
+                      : 'Bạn có thể đánh dấu lưu lại những lá thư lay động lòng mình khi đọc.'}
+                  </p>
+                </aside>
+              )}
+
+              {/* Sent Bottles Tab */}
+              {bottleFilter === 'sent' && (
+                myBottles.length === 0 ? (
                 <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
                   <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
                     <span className="material-symbols-outlined text-[26px]">water</span>
@@ -553,7 +641,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                     );
                   })}
                 </div>
-              )}
+              ))}
             </div>
           )}
         </div>

@@ -189,3 +189,12 @@ export interface JournalSummary {
   driftingCount: number;
   empathyCount: number;
 }
+
+export interface SupportTicket {
+  id: string;
+  deviceId: string;
+  topic: string;
+  content: string;
+  status: 'open' | 'resolved' | 'closed';
+  createdAt: string;
+}

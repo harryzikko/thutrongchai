@@ -1,0 +1,592 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thư Trong Chai - Nói với biển cả</title>
+  <meta name="description"
+    content="Nơi bạn thả trôi những tâm sự ẩn danh vào biển cả. Nhặt một chiếc chai, đọc một câu chuyện, và gửi đi một lời nhắn ấm áp.">
+  <meta name="keywords" content="thư trong chai, tâm sự ẩn danh, chữa lành, biển xanh, thả chai, vớt chai, confession">
+  <meta name="author" content="Biển Xanh Chữa Lành">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph (Dành cho Facebook, Zalo, LinkedIn, Telegram, Messenger) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bienxanhchualanh.vercel.app/">
+  <meta property="og:title" content="Thư Trong Chai - Nói với biển cả">
+  <meta property="og:description"
+    content="Có những tâm sự ta chẳng thể nói với ai. Hãy thả nó vào một chiếc chai và để biển lớn lắng nghe.">
+  <meta property="og:site_name" content="Biển Xanh Chữa Lành">
+  <meta property="og:image" content="https://bienxanhchualanh.vercel.app/og-image.jpg">
+  <meta property="og:image:secure_url" content="https://bienxanhchualanh.vercel.app/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Thư Trong Chai - Nói với biển cả">
+
+  <!-- Twitter (X) Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thư Trong Chai - Nói với biển cả">
+  <meta name="twitter:description" content="Nơi bạn thả trôi những tâm sự ẩn danh vào biển cả.">
+  <meta name="twitter:image" content="https://bienxanhchualanh.vercel.app/og-image.jpg">
+
+  <!-- Link thumbnail dự phòng, Favicon & PWA App Icons -->
+  <link rel="image_src" href="https://bienxanhchualanh.vercel.app/og-image.jpg">
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thư Trong Chai">
+  <meta name="theme-color" content="#0b1d36">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <canvas id="sea" aria-hidden="true"></canvas>
+
+  <!-- Định nghĩa các icon SVG ẨN (Không dùng aria-hidden để tránh lỗi) -->
+  <svg width="0" height="0" style="position:absolute">
+    <!-- Thuyền buồm -->
+    <symbol id="sailboat" viewBox="0 0 100 80">
+      <line x1="50" y1="8" x2="50" y2="64" stroke="#8c7b6e" stroke-width="2" />
+      <path d="M52 12 L84 58 L52 58 Z" fill="rgba(255,255,255,.8)" />
+      <path d="M48 20 L22 58 L48 58 Z" fill="rgba(243,232,207,.6)" />
+      <path d="M50 8 L62 12 L50 15 Z" fill="#d9485f" />
+      <path d="M12 60 Q50 76 88 60 L78 71 Q50 80 22 71 Z" fill="#6b4c3a" />
+      <path d="M14 62 Q50 72 86 62" stroke="#b9854f" stroke-width="1.5" fill="none" />
+    </symbol>
+
+    <!-- Thuyền chài có đèn lồng -->
+    <symbol id="fishboat" viewBox="0 0 100 60">
+      <line x1="34" y1="8" x2="34" y2="40" stroke="#8c7b6e" stroke-width="2" />
+      <path d="M34 10 L34 14 L58 36" stroke="#8c7b6e" stroke-width="1.2" fill="none" />
+      <circle class="lamp" cx="34" cy="16" r="3.5" fill="#ffd98a" />
+      <path d="M44 28 h18 v12 h-18 z" fill="#3b2a20" />
+      <path d="M8 40 Q50 56 92 40 L82 52 Q50 60 18 52 Z" fill="#5a3d2e" />
+      <path d="M10 42 Q50 52 90 42" stroke="#c99a5b" stroke-width="1.5" fill="none" />
+    </symbol>
+
+    <!-- Cá (đầu quay sang phải) -->
+    <symbol id="fish" viewBox="0 0 60 30">
+      <path d="M12 15 L0 4 Q5 15 0 26 Z" fill="currentColor" opacity=".85" />
+      <path d="M10 15 Q28 -3 52 15 Q28 33 10 15 Z" fill="currentColor" />
+      <path d="M14 18 Q30 30 50 17 Q30 26 14 18 Z" fill="#fff" opacity=".25" />
+      <path d="M26 8 Q31 0 37 7 Z" fill="currentColor" opacity=".8" />
+      <path d="M32 6 Q33 15 32 24" stroke="#fff" stroke-width="1" opacity=".25" fill="none" />
+      <circle cx="43" cy="13" r="2" fill="#050b1f" />
+      <circle cx="43.6" cy="12.4" r=".7" fill="#fff" />
+    </symbol>
+
+    <!-- Hình chai -->
+    <symbol id="bottle" viewBox="0 0 40 90">
+      <rect x="15" y="2" width="10" height="9" rx="2" fill="#b9854f" />
+      <path d="M16 11h8v12c0 4 11 8 11 22v32a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8V45c0-14 11-18 11-22z"
+        fill="rgba(180,230,240,.28)" stroke="#bfe9f0" stroke-width="1.6" />
+      <rect x="14" y="40" width="12" height="34" rx="2" fill="#f3e8cf" transform="rotate(-8 20 57)" />
+    </symbol>
+  </svg>
+
+  <!-- Chai trôi trang trí (Đã xóa aria-hidden để hiện trên mobile) -->
+  <div class="floaters">
+    <div class="fb"
+      style="--x:8%;  --top:46%; --size:16px; --dur:150s; --delay:-30s;  --bob:5.5s; --tilt:78deg;  --o:.5"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb rev"
+      style="--x:72%; --top:49%; --size:18px; --dur:170s; --delay:-90s;  --bob:6.5s; --tilt:-74deg; --o:.55"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb"
+      style="--x:30%; --top:55%; --size:24px; --dur:120s; --delay:-15s;  --bob:4.8s; --tilt:70deg;  --o:.7"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb rev"
+      style="--x:55%; --top:62%; --size:30px; --dur:105s; --delay:-60s;  --bob:5.2s; --tilt:-80deg; --o:.8"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb"
+      style="--x:85%; --top:68%; --size:36px; --dur:95s;  --delay:-45s;  --bob:6s;   --tilt:76deg;  --o:.85"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb rev"
+      style="--x:18%; --top:74%; --size:42px; --dur:85s;  --delay:-10s;  --bob:5s;   --tilt:-72deg; --o:.9"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+    <div class="fb"
+      style="--x:45%; --top:80%; --size:48px; --dur:80s;  --delay:-70s;  --bob:6.8s; --tilt:82deg;  --o:.95"><svg
+        viewBox="0 0 40 90">
+        <use href="#bottle" />
+      </svg></div>
+  </div>
+
+  <!-- Thuyền và Cá trang trí (Đã xóa aria-hidden) -->
+  <div class="sea-life">
+    <!-- 4 thuyền -->
+    <div class="boat" style="--top:32%; --size:90px; --dur:130s; --delay:-40s; --o:.65">
+      <div class="flip"><svg viewBox="0 0 100 80">
+          <use href="#sailboat" />
+        </svg></div>
+    </div>
+
+    <div class="boat rev" style="--top:38%; --size:68px; --dur:170s; --delay:-100s; --o:.75">
+      <div class="flip"><svg viewBox="0 0 100 60">
+          <use href="#fishboat" />
+        </svg></div>
+    </div>
+
+    <!-- Thêm 2 thuyền mới -->
+    <div class="boat" style="--top:45%; --size:75px; --dur:150s; --delay:-20s; --o:.7">
+      <div class="flip"><svg viewBox="0 0 100 80">
+          <use href="#sailboat" />
+        </svg></div>
+    </div>
+
+    <div class="boat rev" style="--top:50%; --size:50px; --dur:190s; --delay:-80s; --o:.55">
+      <div class="flip"><svg viewBox="0 0 100 60">
+          <use href="#fishboat" />
+        </svg></div>
+    </div>
+
+    <!-- 5 con cá -->
+    <div class="fish" style="--top:52%; --size:34px; --dur:60s; --delay:-12s; --c:#8fe3f0; --o:.55; --wig:1.4s">
+      <div class="flip"><svg viewBox="0 0 60 30">
+          <use href="#fish" />
+        </svg></div>
+    </div>
+
+    <div class="fish rev" style="--top:59%; --size:26px; --dur:48s; --delay:-30s; --c:#ffb88a; --o:.6;  --wig:1.1s">
+      <div class="flip"><svg viewBox="0 0 60 30">
+          <use href="#fish" />
+        </svg></div>
+    </div>
+
+    <div class="fish" style="--top:67%; --size:44px; --dur:72s; --delay:-50s; --c:#b8a8ff; --o:.7;  --wig:1.8s">
+      <div class="flip"><svg viewBox="0 0 60 30">
+          <use href="#fish" />
+        </svg></div>
+    </div>
+
+    <div class="fish rev" style="--top:75%; --size:38px; --dur:55s; --delay:-5s;  --c:#7fe8c4; --o:.8;  --wig:1.3s">
+      <div class="flip"><svg viewBox="0 0 60 30">
+          <use href="#fish" />
+        </svg></div>
+    </div>
+
+    <div class="fish" style="--top:84%; --size:54px; --dur:66s; --delay:-35s; --c:#ffd98a; --o:.9;  --wig:2s">
+      <div class="flip"><svg viewBox="0 0 60 30">
+          <use href="#fish" />
+        </svg></div>
+    </div>
+  </div>
+
+  <!-- Thanh công cụ góc phải -->
+  <div class="top-nav-bar" id="topNavBar">
+    <div class="top-bar">
+      <div class="drift" id="driftCount" aria-live="polite">🌊 … chai đang trôi</div>
+    </div>
+    <div class="top-nav-actions" id="topNavActions">
+      <div class="top-nav-group top-nav-right" id="topNavRight">
+        <button class="icon-btn chat-btn" id="globalChatBtn" title="Trò chuyện trên biển"
+          aria-label="Trò chuyện trên biển">💬<span class="vault-badge chat-unread-badge" id="chatUnreadBadge"
+            style="display:none;">0</span></button>
+        <button class="icon-btn my-bottles-btn" id="myBottlesBtn" title="Nhật ký" aria-label="Nhật ký">📜<span
+            class="vault-badge" id="vaultTotalBadge" style="display:none;">0</span></button>
+        <button class="icon-btn music-btn" id="musicBtn" type="button" aria-label="Bật hoặc tắt nhạc nền"
+          title="Bật nhạc nền">🔇</button>
+        <button class="icon-btn support-btn" id="supportBtn" title="Hỗ trợ & Hướng dẫn">🛟</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner Thông báo & Bình chọn toàn biển -->
+  <div id="seaAnnouncementBanner" class="sea-announcement-banner" role="complementary" aria-label="Thông báo từ biển cả"
+    style="display: none;">
+    <div class="sea-ann-header">
+      <div class="sea-ann-badge" id="seaAnnBadge">
+        <span class="sea-ann-icon" id="seaAnnIcon">📢</span>
+        <span class="sea-ann-tag" id="seaAnnTag">THÔNG BÁO TỪ BIỂN CẢ</span>
+      </div>
+      <button type="button" class="sea-ann-close" id="closeSeaAnnBtn" title="Đóng thông báo này"
+        aria-label="Đóng thông báo">✕</button>
+    </div>
+    <div class="sea-ann-title" id="seaAnnTitle" style="display: none;"></div>
+    <div class="sea-ann-content" id="seaAnnContent"></div>
+    <div class="sea-ann-interactive" id="seaAnnInteractive"></div>
+  </div>
+
+  <!-- Khung Chat Tổng (Trò chuyện trên biển) -->
+  <div class="overlay" id="globalChatOverlay" style="z-index: 25;">
+    <div class="dialog global-chat-dialog" role="dialog" aria-modal="true">
+      <div class="chat-header">
+        <div class="chat-title-group">
+          <h2 class="chat-main-title">💬 Trò Chuyện Trên Biển</h2>
+          <p class="chat-subtitle">Sóng cuốn trôi mọi lời nhắn vào 03:00 sáng mỗi ngày 🌊</p>
+        </div>
+        <button class="icon-btn close-chat-btn" id="closeGlobalChatBtn" type="button"
+          aria-label="Đóng trò chuyện">✕</button>
+      </div>
+
+      <!-- Khu vực hiển thị danh sách tin nhắn -->
+      <div class="chat-messages-container" id="globalChatMessages" role="log" aria-live="polite">
+        <div class="chat-empty-state" id="chatEmptyState">
+          <span>🌊 Chưa có lời nhắn nào hôm nay.<br>Hãy gửi lời chào đầu tiên đến đại dương nhé!</span>
+        </div>
+      </div>
+
+      <!-- Khu vực nhập tin nhắn (1 dòng duy nhất) -->
+      <form class="chat-input-form" id="globalChatForm" onsubmit="return false;">
+        <div class="chat-send-row">
+          <div class="chat-input-box">
+            <textarea id="chatMessageInput" class="chat-text-input" rows="1" maxlength="300"
+              placeholder="Nhắn gửi vào đại dương..." autocomplete="off"></textarea>
+            <div class="chat-counter-bar">
+              <span class="chat-char-counter" id="chatCharCounter">0/300</span>
+            </div>
+          </div>
+          <button type="submit" class="paper-btn chat-send-btn" id="sendChatBtn">Gửi 🌊</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Khung Hỗ trợ & Hướng dẫn người dùng -->
+  <div class="overlay" id="supportOverlay" style="z-index: 30;">
+    <div class="dialog support-dialog" role="dialog" aria-modal="true"
+      style="width: 100%; max-width: min(calc(100vw - 24px), 480px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; padding: 16px 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px;">
+          🛟 Hỗ Trợ & Hướng Dẫn
+        </h2>
+        <button class="icon-btn" id="closeSupportBtn"
+          style="position: static; width: 32px; height: 32px; font-size: 0.95rem;">✕</button>
+      </div>
+
+      <div class="support-content"
+        style="flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 4px; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; line-height: 1.5; box-sizing: border-box; -webkit-overflow-scrolling: touch;">
+        <!-- Mục 1: Hướng dẫn thả & vớt chai -->
+        <div class="support-section">
+          <h3
+            style="margin: 0 0 6px; font-size: 1rem; color: var(--glow); display: flex; align-items: center; gap: 6px;">
+            🌊 Hướng dẫn Thả & Vớt chai
+          </h3>
+          <ul style="margin: 0; padding-left: 18px; opacity: 0.9; display: flex; flex-direction: column; gap: 4px;">
+            <li><strong>Thả chai:</strong> Bấm nút <em>"Thả xuống biển"</em> để giãi bày tâm sự (tối đa 800 ký tự). Bạn
+              có thể đặt biệt danh hoặc để trống để ẩn danh.</li>
+            <li><strong>Vớt chai:</strong> Bấm <em>"Vớt một chai"</em> để ngẫu nhiên đọc được thông điệp từ một người lạ
+              giữa đại dương.</li>
+          </ul>
+        </div>
+
+        <!-- Mục 2: Quy tắc cộng đồng -->
+        <div class="support-section">
+          <h3 style="margin: 0 0 6px; font-size: 1rem; color: #ffd166; display: flex; align-items: center; gap: 6px;">
+            📜 Quy tắc Biển Cả (Văn minh & Tôn trọng)
+          </h3>
+          <ul style="margin: 0; padding-left: 18px; opacity: 0.9; display: flex; flex-direction: column; gap: 4px;">
+            <li>Biển là nơi chia sẻ nỗi niềm, hãy luôn giữ thái độ tôn trọng, tích cực và đồng cảm.</li>
+            <li>Nghiêm cấm ngôn từ xúc phạm, thô tục, quấy rối, nội dung khiêu dâm hoặc spam quảng cáo.</li>
+            <li>Không chia sẻ các thông tin cá nhân nhạy cảm (SĐT, địa chỉ, tài khoản) lên biển cả.</li>
+          </ul>
+        </div>
+
+        <!-- Mục 3: Báo cáo sự cố & Góp ý -->
+        <div class="support-section">
+          <h3 style="margin: 0 0 6px; font-size: 1rem; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+            🚨 Báo cáo sự cố & Góp ý
+          </h3>
+          <p style="margin: 0 0 8px; opacity: 0.9;">
+            Khi vớt được lá thư vi phạm tiêu chuẩn cộng đồng, bạn hãy bấm nút <strong>"⚠️ Báo cáo"</strong> ngay dưới
+            chân lá thư đó để gửi đến Admin xử lý lập tức.
+          </p>
+        </div>
+
+        <!-- Mục 4: Gửi yêu cầu hỗ trợ (Tối đa 2 ticket/ngày/thiết bị) -->
+        <div class="support-section" style="border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 14px;">
+          <h3
+            style="margin: 0 0 6px; font-size: 1rem; color: #a78bfa; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <span style="display: flex; align-items: center; gap: 6px;">✉️ Gửi Yêu Cầu Hỗ Trợ</span>
+            <span id="supportQuotaInfo" style="font-size: 0.78rem; font-weight: normal; color: #38bdf8;">Đang kiểm
+              tra...</span>
+          </h3>
+          <p style="margin: 0 0 10px; font-size: 0.82rem; opacity: 0.75;">
+            Khiếu nại tài khoản, báo lỗi kỹ thuật hoặc góp ý trực tiếp đến ban quản trị (Tối đa 2 yêu cầu/ngày).
+          </p>
+          <div id="bannedSupportNotice"
+            style="display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; color: #fecaca; margin-bottom: 12px; line-height: 1.45;">
+            ⚠️ <strong>Thiết bị của bạn đang bị khóa tính năng cộng đồng.</strong> Bạn vẫn có thể sao chép Mã thiết bị
+            bên dưới, xem lại các yêu cầu hỗ trợ cũ hoặc gửi khiếu nại mở khóa tới Ban Quản Trị.
+            <div id="bannedSupportReason"
+              style="display: none; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.25); color: #fecaca; font-size: 0.8rem;">
+            </div>
+            <button type="button" id="openAppealFromSupportBtn" class="btn"
+              style="margin-top: 8px; width: 100%; padding: 7px 10px; font-size: 0.84rem; background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 6px; cursor: pointer;">
+              📩 Gửi đơn khiếu nại mở khóa
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div>
+              <label style="font-size: 0.75rem; opacity: 0.75; display: block; margin-bottom: 3px;">Mã thiết bị (Device
+                ID)</label>
+              <input type="text" id="supportDeviceId" readonly
+                style="width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; color: #94a3b8; font-family: monospace;"
+                value="Đang lấy mã...">
+            </div>
+            <div style="width: 100%; box-sizing: border-box;">
+              <label style="font-size: 0.75rem; opacity: 0.75; display: block; margin-bottom: 3px;">Chủ đề hỗ
+                trợ</label>
+              <select id="supportTopic"
+                style="width: 100%; max-width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 7px 10px; font-size: 0.85rem; color: #fff; display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
+                <option value="Báo lỗi kỹ thuật">Báo lỗi kỹ thuật / sự cố</option>
+                <option value="Khiếu nại khóa thiết bị">Khiếu nại khóa thiết bị</option>
+                <option value="Góp ý / Đề xuất">Góp ý &amp; Đề xuất tính năng</option>
+                <option value="Hỗ trợ chung">Hỗ trợ chung</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; opacity: 0.75; display: block; margin-bottom: 3px;">Mô tả chi tiết (5 -
+                1000 ký tự)</label>
+              <textarea id="supportContent" rows="3" maxlength="1000"
+                placeholder="Mô tả cụ thể vấn đề bạn gặp phải để ban quản trị hỗ trợ..."
+                style="width: 100%; box-sizing: border-box; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 7px 10px; font-size: 0.85rem; color: #fff; resize: none; min-height: 65px; max-height: 90px; height: 70px;"></textarea>
+              <div style="display: flex; justify-content: flex-end; margin-top: 2px;">
+                <span id="supportCharCounter" style="font-size: 0.75rem; opacity: 0.6;">0 / 1000</span>
+              </div>
+            </div>
+            <button id="submitSupportTicketBtn" class="btn"
+              style="width: 100%; padding: 9px; font-size: 0.9rem; background: linear-gradient(135deg, #6366f1, #3b82f6); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+              Gửi Yêu Cầu Hỗ Trợ
+            </button>
+            <button type="button" id="viewMySupportTicketsBtn" class="btn"
+              style="width: 100%; padding: 8px; font-size: 0.84rem; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 6px; cursor: pointer;">
+              📋 Xem yêu cầu hỗ trợ đã gửi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="support-actions">
+        <button class="btn" id="confirmCloseSupportBtn" style="width: 100%;">Tôi đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh thông báo khóa & nút Khiếu nại mở khóa -->
+  <div id="bannedFloatingNotice" style="display: none;">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+      <span class="banned-floating-text">⚠️ Thiết bị của bạn đang bị khóa tính năng cộng đồng.</span>
+      <span id="bannedFloatingReason"
+        style="display: none; font-size: 0.76rem; color: #fecaca; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+    </div>
+    <button type="button" id="openAppealModalBtn" class="banned-appeal-trigger">Khiếu nại mở khóa</button>
+  </div>
+
+  <!-- Modal Khiếu nại mở khóa -->
+  <div class="overlay" id="appealOverlay">
+    <div class="dialog" role="dialog" aria-modal="true" style="max-width: 460px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; font-size: 1.15rem;">📩 Khiếu nại mở khóa</h2>
+        <button type="button" class="icon-btn" id="closeAppealBtn" aria-label="Đóng"
+          style="width: 32px; height: 32px;">✕</button>
+      </div>
+      <div style="font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px;">
+        Nếu bạn cho rằng việc khóa thiết bị là nhầm lẫn hoặc bạn cam kết tuân thủ tiêu chuẩn cộng đồng, hãy gửi đơn
+        khiếu nại để Ban Quản Trị xem xét mở khóa.
+      </div>
+      <div id="appealBanReasonBox"
+        style="display: none; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 9px 12px; font-size: 0.82rem; color: #fecaca; margin-bottom: 12px;">
+      </div>
+      <div id="appealPendingBox"
+        style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #fde68a; margin-bottom: 12px;">
+        ⏳ Đơn khiếu nại của bạn đang chờ Ban Quản Trị xét duyệt. Vui lòng quay lại kiểm tra sau.
+      </div>
+      <div id="appealFormGroup">
+        <label style="font-size: 0.78rem; opacity: 0.8; display: block; margin-bottom: 4px;">Lý do khiếu nại (5 - 300 ký
+          tự)</label>
+        <textarea id="appealReasonInput" rows="4" maxlength="300"
+          placeholder="Trình bày rõ lý do hoặc cam kết của bạn..."
+          style="width: 100%; box-sizing: border-box; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 9px 11px; font-size: 0.88rem; color: #fff; resize: none;"></textarea>
+        <div style="display: flex; justify-content: flex-end; margin-top: 4px; margin-bottom: 12px;">
+          <span id="appealCharCounter" style="font-size: 0.75rem; opacity: 0.65;">0 / 300</span>
+        </div>
+        <button type="button" id="submitAppealBtn" class="btn"
+          style="width: 100%; padding: 10px; font-size: 0.92rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+          Gửi đơn khiếu nại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung Nhật ký -->
+  <div class="overlay" id="myBottlesOverlay">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h2 id="vaultModalHeader">
+        📜 Nhật ký của bạn <span class="vault-header-counts" id="vaultHeaderCounts">(Đã thả: <span
+            id="vaultSentTitleCount">0</span> · Đã vớt: <span id="vaultPickedTitleCount">0</span> · Đã lưu: <span
+            id="vaultSavedTitleCount">0</span>)</span>
+      </h2>
+      <div class="vault-tabs">
+        <button class="tab-btn active" data-tab="my-sent" id="tabSentBtn">Đã thả <span class="tab-count-badge"
+            id="tabSentBadge">0</span></button>
+        <button class="tab-btn" data-tab="my-picked" id="tabPickedBtn">Đã vớt <span class="tab-count-badge"
+            id="tabPickedBadge">0</span></button>
+        <button class="tab-btn" data-tab="my-saved" id="tabSavedBtn">Đã lưu <span class="tab-count-badge"
+            id="tabSavedBadge">0</span></button>
+        <button class="tab-btn" data-tab="my-support" id="tabSupportBtn">Hỗ trợ <span class="tab-count-badge"
+            id="tabSupportBadge" style="display: none;">0</span></button>
+      </div>
+      <div id="myBottlesList" class="vault-list"></div>
+      <button class="btn" id="closeMyBottlesBtn" style="margin-top: 15px; width: 100%;">Đóng</button>
+    </div>
+  </div>
+
+  <div class="ui">
+    <header>
+      <h1>Thư Trong Chai</h1>
+      <p class="sub">Nói với biển cả. Sẽ không ai biết là bạn.</p>
+    </header>
+
+    <div class="controls-group">
+      <div class="actions">
+        <div class="action-item"><button class="btn" id="throwBtn">Thả xuống biển</button></div>
+        <div class="action-item"><button class="btn" id="fishBtn">Vớt một chai</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Lưới vớt chai -->
+  <div class="net" id="net" aria-hidden="true">
+    <svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" fill="none" stroke="rgba(230,240,250,.85)"
+      stroke-width="1.5">
+      <line x1="100" y1="0" x2="100" y2="440" />
+      <path d="M100 440L20 440M100 440L180 440M100 440L50 520M100 440L150 520" />
+      <path d="M20 440Q100 640 180 440Z" />
+      <path d="M34 478Q100 520 166 478M52 516Q100 548 148 516M72 548Q100 566 128 548" />
+      <path d="M60 440Q56 520 100 590M100 440V600M140 440Q144 520 100 590" />
+      <g class="cargo">
+        <use href="#bottle" x="80" y="500" width="40" height="90" stroke="none" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Lá thư -->
+  <div class="stage">
+    <article class="card" id="card" aria-live="polite">
+      <div class="card-header-row">
+        <p class="from" id="cardFrom">Một người lạ viết:</p>
+        <div class="card-header-actions">
+          <button type="button" class="paper-btn bookmark-card-btn" id="saveCardHeaderBtn" title="Lưu lá thư này">🔖
+            Lưu</button>
+          <span id="countdownTimer" style="display:none;">⏳ 05:00</span>
+          <button type="button" class="paper-btn close-card-btn" id="closeCardBtn" title="Thả lại biển">✕</button>
+        </div>
+      </div>
+
+      <div class="letter" id="letterText"></div>
+
+      <div class="replies" id="repliesBox" style="display:none;">
+        <p class="reply-title">💬 Lời hồi đáp (<span id="replyCount">0</span>)</p>
+        <div id="replyList"></div>
+      </div>
+
+      <div class="reply-form" id="replyForm" style="display:none;">
+        <input type="text" id="replyInput" maxlength="200" placeholder="Gửi một lời nhắn ấm áp...">
+        <button class="paper-btn" id="sendReplyBtn">Gửi</button>
+      </div>
+
+      <div class="foot">
+        <span class="count" id="heartCount">❤️ 0</span>
+        <span>
+          <button class="paper-btn like" id="likeBtn">❤️ Thả tim</button>
+          <button class="paper-btn save-card-btn" id="saveCardBtn">🔖 Lưu thư</button>
+          <button class="paper-btn" id="backBtn">🌊 Thả lại biển</button>
+          <button class="paper-btn" id="replyToggleBtn">💬 Trả lời</button>
+          <button class="paper-btn" id="reportBtn" title="Báo cáo chai này">⚠️ Báo cáo</button>
+        </span>
+      </div>
+    </article>
+  </div>
+
+  <!-- Khung viết thư -->
+  <div class="overlay" id="overlay">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h2>Viết chai của bạn</h2>
+      <p>Không tên, không tài khoản. Tối đa 800 ký tự.</p>
+
+      <!-- Hạn mức thả chai hôm nay -->
+      <div class="daily-quota-badge" id="dailyQuotaBadge" style="display: none;">
+        <span id="dailyQuotaText">🌊 Đang kiểm tra lượt thả...</span>
+      </div>
+
+      <textarea id="msg" maxlength="800" placeholder="Điều bạn chưa từng nói ra…" style="resize: none;"></textarea>
+
+      <input type="text" id="nicknameInput" class="nickname-input" maxlength="20"
+        placeholder="Biệt danh (không bắt buộc)...">
+
+      <div class="row">
+        <span class="counter" id="counter">0 / 800</span>
+        <span class="actions">
+          <button class="btn" id="cancelBtn">Huỷ</button>
+          <button class="btn primary" id="sendBtn" disabled>Thả xuống biển</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Nhạc nền biển cả (tiết kiệm băng thông: preload="none") -->
+  <audio id="bgMusic" loop preload="none">
+    <source src="https://res.cloudinary.com/ne5zwz07/video/upload/v1795791171/songbien.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Lớp phủ Chế độ bảo trì toàn màn hình -->
+  <div id="maintenanceOverlay" role="dialog" aria-modal="true"
+    style="display: none; position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at 50% 25%, rgba(18, 49, 92, 0.96), rgba(6, 17, 36, 0.99)); backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; text-align: center; color: #e2e8f0;">
+    <div
+      style="max-width: 460px; width: 100%; background: rgba(15, 29, 54, 0.85); border: 1px solid rgba(148, 197, 255, 0.22); border-radius: 20px; padding: 28px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);">
+      <div style="font-size: 2.8rem; line-height: 1.1; margin-bottom: 14px;">🛠️🌊</div>
+      <h2 id="maintenanceTitle" style="margin: 0 0 12px; font-size: 1.35rem; color: #f8fafc; font-weight: 600;">
+        Biển Xanh đang tạm nghỉ bảo trì
+      </h2>
+      <p id="maintenanceMessage"
+        style="margin: 0 0 16px; font-size: 0.95rem; line-height: 1.6; color: #cbd5e1; white-space: pre-wrap;">
+        Chúng mình đang nâng cấp đại dương để mang lại trải nghiệm êm ái hơn. Bạn vui lòng quay lại sau ít phút nhé!
+      </p>
+      <div id="maintenanceEtaBox"
+        style="display: none; margin: 0 auto 18px; padding: 8px 14px; border-radius: 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #7dd3fc; font-size: 0.86rem; font-weight: 500;">
+      </div>
+      <button type="button" onclick="location.reload()"
+        style="width: 100%; padding: 11px 18px; border-radius: 999px; border: 1px solid rgba(148, 197, 255, 0.35); background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;">
+        🔄 Thử tải lại trang
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=20261129b"></script>
+
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3bfe6792a340445f903b33c5b2e4d350"}'></script><!-- Cloudflare Pages Analytics --></body>
+
+</html>

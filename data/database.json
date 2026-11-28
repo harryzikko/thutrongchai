@@ -1,52 +1,54 @@
 {
   "devices": [
     {
-      "deviceId": "dev-reflection-test",
+      "deviceId": "dev-journal-summary-user",
       "warningScore": 0,
       "isLocked": false,
-      "createdAt": "2026-11-28T09:52:13.273Z",
-      "lastActive": "2026-11-28T09:52:13.276Z"
+      "createdAt": "2026-11-28T19:12:13.345Z",
+      "lastActive": "2026-11-28T19:12:13.347Z"
     }
   ],
   "bottles": [
     {
-      "id": "bottle-1795859533289-92z8dk",
-      "authorDevice": "dev-reflection-test",
-      "text": "Thư tôi muốn mở ngay mà không cần hồi đáp",
-      "topic": "Công việc",
-      "mood": "Mệt",
-      "mode": "timed",
-      "status": "docked",
-      "hopsCount": 0,
-      "allowShare": false,
-      "isSensitive": false,
-      "recoveryCode": "XQ7Q-MQAW",
-      "openAt": "2026-11-27T09:52:13.289Z",
-      "durationDays": 30,
-      "isOpened": true,
-      "expiresAt": "2027-12-28T09:52:13.289Z",
-      "createdAt": "2026-11-28T09:52:13.289Z",
-      "heartsCount": 0
-    },
-    {
-      "id": "bottle-1795859533276-vofp33",
-      "authorDevice": "dev-reflection-test",
-      "text": "Gửi tôi của ngày mai: Bạn đã làm rất tốt rồi.",
+      "id": "bottle-1795893133353-jh7rd3",
+      "authorDevice": "dev-journal-summary-user",
+      "text": "Chai 2 đã niêm phong hẹn giờ",
       "topic": "Bản thân",
       "mood": "Bình yên",
       "mode": "timed",
       "status": "docked",
       "hopsCount": 0,
+      "allowFar": false,
       "allowShare": false,
       "isSensitive": false,
-      "recoveryCode": "8FEQ-JMLT",
-      "openAt": "2026-11-27T09:52:13.276Z",
+      "recoveryCode": "ER2S-EWMX",
+      "openAt": "2026-12-28T19:12:13.353Z",
       "durationDays": 30,
-      "isOpened": true,
-      "expiresAt": "2027-12-28T09:52:13.276Z",
-      "createdAt": "2026-11-28T09:52:13.276Z",
-      "heartsCount": 0,
-      "openedResponse": "Chào bạn của ngày xưa, hôm nay mình đã bình an hơn rất nhiều."
+      "isOpened": false,
+      "distanceNauticalMiles": 0,
+      "expiresAt": "2027-12-28T19:12:13.353Z",
+      "createdAt": "2026-11-28T19:12:13.353Z",
+      "heartsCount": 0
+    },
+    {
+      "id": "bottle-1795893133346-g95n2h",
+      "authorDevice": "dev-journal-summary-user",
+      "text": "Chai 1 đang trôi",
+      "topic": "Công việc",
+      "mood": "Mệt",
+      "mode": "journey",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowFar": true,
+      "allowShare": false,
+      "isSensitive": false,
+      "recoveryCode": null,
+      "openAt": null,
+      "isOpened": false,
+      "distanceNauticalMiles": 3,
+      "expiresAt": "2026-12-05T19:12:13.346Z",
+      "createdAt": "2026-11-28T19:12:13.346Z",
+      "heartsCount": 0
     },
     {
       "id": "seed-bottle-1",
@@ -59,8 +61,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:52:13.272Z",
-      "createdAt": "2026-11-28T09:52:13.272Z",
+      "expiresAt": "2026-12-05T19:12:13.344Z",
+      "createdAt": "2026-11-28T19:12:13.344Z",
       "heartsCount": 24
     },
     {
@@ -74,8 +76,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:52:13.272Z",
-      "createdAt": "2026-11-28T09:52:13.272Z",
+      "expiresAt": "2026-12-05T19:12:13.344Z",
+      "createdAt": "2026-11-28T19:12:13.344Z",
       "heartsCount": 42
     },
     {
@@ -89,12 +91,13 @@
       "hopsCount": 0,
       "allowShare": false,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:52:13.272Z",
-      "createdAt": "2026-11-28T09:52:13.272Z",
+      "expiresAt": "2026-12-05T19:12:13.344Z",
+      "createdAt": "2026-11-28T19:12:13.344Z",
       "heartsCount": 15
     }
   ],
   "seenBottles": [],
+  "replies": [],
   "moodLogs": [],
   "reports": [],
   "appeals": [],

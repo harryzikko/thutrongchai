@@ -18,7 +18,8 @@ import {
   WarmReplyCard,
   JournalSummary,
   GlobalChatMessage,
-  SeaAnnouncement
+  SeaAnnouncement,
+  SupportTicket
 } from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
@@ -48,6 +49,7 @@ interface DatabaseSchema {
   decisionLogs: DecisionLog[];
   globalChatMessages?: GlobalChatMessage[];
   seaAnnouncements?: SeaAnnouncement[];
+  supportTickets?: SupportTicket[];
   lastResetDate?: string;
 }
 
@@ -1074,6 +1076,53 @@ class Database {
       return ann.reactions;
     }
     return { heart: 0, wave: 0, sparkle: 0 };
+  }
+
+  // Support Tickets API matching thutrongchai.pages.dev
+  public createSupportTicket(params: { deviceId: string; topic: string; content: string }): SupportTicket {
+    if (!this.data.supportTickets) {
+      this.data.supportTickets = [];
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const todayTickets = this.data.supportTickets.filter(
+      t => t.deviceId === params.deviceId && t.createdAt.startsWith(today)
+    );
+
+    if (todayTickets.length >= 2) {
+      throw new Error('Hết lượt gửi hôm nay (2/2). Vui lòng thử lại vào ngày mai!');
+    }
+
+    const ticket: SupportTicket = {
+      id: 'ticket-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      deviceId: params.deviceId,
+      topic: params.topic.trim(),
+      content: params.content.trim(),
+      status: 'open',
+      createdAt: new Date().toISOString()
+    };
+
+    this.data.supportTickets.unshift(ticket);
+    this.save();
+    return ticket;
+  }
+
+  public getSupportTickets(deviceId: string): SupportTicket[] {
+    if (!this.data.supportTickets) return [];
+    return this.data.supportTickets.filter(t => t.deviceId === deviceId);
+  }
+
+  public getSupportQuota(deviceId: string): { usedToday: number; maxPerDay: number; remaining: number } {
+    if (!this.data.supportTickets) return { usedToday: 0, maxPerDay: 2, remaining: 2 };
+    const today = new Date().toISOString().slice(0, 10);
+    const usedToday = this.data.supportTickets.filter(
+      t => t.deviceId === deviceId && t.createdAt.startsWith(today)
+    ).length;
+    return {
+      usedToday,
+      maxPerDay: 2,
+      remaining: Math.max(0, 2 - usedToday)
+    };
   }
 
   // For testing: reset to seed

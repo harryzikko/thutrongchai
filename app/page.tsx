@@ -19,6 +19,9 @@ import { BreathingExerciseModal } from '@/components/BreathingExerciseModal';
 import { OceanDriftCanvas } from '@/components/OceanDriftCanvas';
 import { GlobalChatModal } from '@/components/GlobalChatModal';
 import { SeaAnnouncementBanner } from '@/components/SeaAnnouncementBanner';
+import { SupportModal } from '@/components/SupportModal';
+import { NetFishingOverlay } from '@/components/NetFishingOverlay';
+import { SeaCanvas } from '@/components/SeaCanvas';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -28,16 +31,19 @@ export default function HomePage() {
   const [moodFeedback, setMoodFeedback] = useState<string>('');
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [showSoundToast, setShowSoundToast] = useState<boolean>(false);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
 
   // Modals state
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishOpen, setIsFishOpen] = useState(false);
+  const [isNetDropping, setIsNetDropping] = useState(false);
   const [isGlobalChatOpen, setIsGlobalChatOpen] = useState(false);
   const [isTimedOpen, setIsTimedOpen] = useState(false);
   const [isJourneyOpen, setIsJourneyOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isBreathingOpen, setIsBreathingOpen] = useState(false);
   const [isSosOpen, setIsSosOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isSafetySupportOpen, setIsSafetySupportOpen] = useState(false);
   const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
   const [shareBottle, setShareBottle] = useState<Bottle | null>(null);
@@ -104,21 +110,45 @@ export default function HomePage() {
   };
 
   const handleAudioToggle = () => {
-    setIsAudioPlaying(!isAudioPlaying);
-    if (!isAudioPlaying) {
-      setShowSoundToast(true);
-      setTimeout(() => setShowSoundToast(false), 3500);
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        audioRef.current.play()
+          .then(() => setIsAudioPlaying(true))
+          .catch(() => setIsAudioPlaying(false));
+        setShowSoundToast(true);
+        setTimeout(() => setShowSoundToast(false), 3500);
+      } else {
+        audioRef.current.pause();
+        setIsAudioPlaying(false);
+      }
+    } else {
+      setIsAudioPlaying(!isAudioPlaying);
+      if (!isAudioPlaying) {
+        setShowSoundToast(true);
+        setTimeout(() => setShowSoundToast(false), 3500);
+      }
     }
+  };
+
+  const triggerFishBottle = () => {
+    if (isNetDropping || isFishOpen) return;
+    setIsNetDropping(true);
+    setTimeout(() => {
+      setIsNetDropping(false);
+      setIsFishOpen(true);
+    }, 1800);
   };
 
   const isAnyModalOpen =
     isWriteOpen ||
     isFishOpen ||
+    isNetDropping ||
     isGlobalChatOpen ||
     isJourneyOpen ||
     isJournalOpen ||
     isTimedOpen ||
     isSosOpen ||
+    isSupportOpen ||
     isSafetySupportOpen ||
     isAdminQueueOpen ||
     isBreathingOpen ||
@@ -196,14 +226,14 @@ export default function HomePage() {
           )}
         </button>
 
-        {/* 5. Support & SOS Hotline (Safe Sanctuary) */}
+        {/* 5. Support & Guidance Modal (Matching thutrongchai.pages.dev) */}
         <button
-          onClick={() => setIsSosOpen(true)}
-          title="Đường dây nâng đỡ cảm xúc an toàn (111, 096 306 1414)"
-          aria-label="Đường dây an toàn"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-pink-400/50 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-pink-300 hover:text-pink-100 transition-all active:scale-95"
+          onClick={() => setIsSupportOpen(true)}
+          title="Hỗ trợ & Hướng dẫn đại dương"
+          aria-label="Hỗ trợ & Hướng dẫn"
+          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-cyan-400/50 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">support</span>
+          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">help_center</span>
         </button>
 
         {/* 6. Timed Bottles / Capsule Button (Direct on desktop, popover on mobile) */}
@@ -304,10 +334,19 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Audio element for real ambient ocean waves matching thutrongchai.pages.dev */}
+      <audio ref={audioRef} id="bgMusic" loop preload="none" src="/songbien.mp3" />
+
+      {/* Mathematical 2D Canvas Ocean Horizon matching thutrongchai.pages.dev */}
+      <SeaCanvas />
+
+      {/* SVG Fishing Net Animation */}
+      <NetFishingOverlay isDropping={isNetDropping} />
+
       {/* Full-Screen Immersive Nocturnal Ocean World matching mobile reference screenshot */}
       <OceanDriftCanvas
         driftCount={driftCount}
-        onFishBottle={() => setIsFishOpen(true)}
+        onFishBottle={triggerFishBottle}
         onWriteBottle={() => setIsWriteOpen(true)}
         onOpenMoodSheet={() => setIsMoodSheetOpen(true)}
         selectedMoodLabel={selectedMood ? MOODS.find(m => m.id === selectedMood)?.label : null}
@@ -432,6 +471,15 @@ export default function HomePage() {
           }}
         />
       )}
+
+      <SupportModal
+        isOpen={isSupportOpen}
+        onClose={() => setIsSupportOpen(false)}
+        deviceId={deviceId}
+        isLocked={deviceLockStatus.isLocked}
+        lockReason={deviceLockStatus.reason}
+        onOpenAppeal={() => setIsAppealOpen(true)}
+      />
 
       <SosModal
         isOpen={isSosOpen}

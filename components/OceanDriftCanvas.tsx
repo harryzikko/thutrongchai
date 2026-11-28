@@ -334,7 +334,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
          ========================================================================= */}
       <div
         className={`relative pt-14 sm:pt-7 px-4 flex flex-col items-center text-center pointer-events-none transition-opacity duration-300 ${
-          isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          isModalOpen ? 'opacity-0 pointer-events-none invisible' : 'opacity-100'
         }`}
         style={{ zIndex: 60 }}
       >
@@ -766,7 +766,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
          ========================================================================= */}
       <div
         className={`relative pb-6 sm:pb-8 pt-2 flex items-center justify-center gap-3 px-4 transition-opacity duration-300 ${
-          isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          isModalOpen ? 'opacity-0 pointer-events-none invisible' : 'opacity-100'
         }`}
         style={{ zIndex: 60 }}
       >

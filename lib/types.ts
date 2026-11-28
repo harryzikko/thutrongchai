@@ -19,6 +19,36 @@ export type MoodType =
 export type BottleMode = 'normal' | 'journey' | 'timed';
 export type BottleStatus = 'drifting' | 'docked' | 'expired' | 'held' | 'removed';
 
+export type SafetyTier = 1 | 2 | 3;
+
+export interface SafetyPhrase {
+  id: string;
+  phrase: string;
+  tier: SafetyTier;
+  category?: string;
+  enabled: boolean;
+}
+
+export interface Hotline {
+  id: string;
+  name: string;
+  phone: string;
+  displayPhone: string;
+  description: string;
+  hours: string;
+  free: boolean;
+  priority: number;
+}
+
+export interface DecisionLog {
+  id: string;
+  bottleId: string;
+  adminId: string;
+  decision: 'approve' | 'keep_held' | 'remove';
+  reason: string;
+  timestamp: string;
+}
+
 export interface Bottle {
   id: string;
   authorDevice: string;
@@ -30,6 +60,8 @@ export interface Bottle {
   hopsCount: number;
   allowShare: boolean;
   isSensitive: boolean;
+  safetyTier?: SafetyTier;
+  matchedSafetyPhrase?: string;
   recoveryCode?: string | null;
   openAt?: string | null;
   expiresAt: string;

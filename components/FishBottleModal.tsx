@@ -20,6 +20,7 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
   onOpenReport
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<string>('Tất cả');
+  const [optInSensitive, setOptInSensitive] = useState<boolean>(false);
   const [bottle, setBottle] = useState<Bottle | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -31,7 +32,7 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
   const [replySent, setReplySent] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300); // 5:00 countdown
 
-  const fetchBottle = async (topic?: string) => {
+  const fetchBottle = async (topic?: string, allowSensitive: boolean = optInSensitive) => {
     setIsLoading(true);
     setErrorMsg(null);
     setReplySent(false);
@@ -40,7 +41,8 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
 
     try {
       const topicParam = topic && topic !== 'Tất cả' ? `&topic=${encodeURIComponent(topic)}` : '';
-      const res = await fetch(`/api/bottles?action=fish&deviceId=${deviceId}${topicParam}`);
+      const sensitiveParam = allowSensitive ? '&optInSensitive=true' : '';
+      const res = await fetch(`/api/bottles?action=fish&deviceId=${deviceId}${topicParam}${sensitiveParam}`);
       const data = await res.json();
 
       if (!res.ok) {
@@ -65,7 +67,7 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      fetchBottle(selectedTopic);
+      fetchBottle(selectedTopic, optInSensitive);
     }
   }, [isOpen]);
 
@@ -168,7 +170,7 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                   type="button"
                   onClick={() => {
                     setSelectedTopic(t);
-                    fetchBottle(t);
+                    fetchBottle(t, optInSensitive);
                   }}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs transition-all ${
                     active
@@ -180,6 +182,28 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                 </button>
               );
             })}
+          </div>
+
+          {/* Tier 2: Sẵn sàng đọc chai nặng toggle */}
+          <div className="pt-1 flex items-center justify-between px-1">
+            <label className="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="checkbox"
+                checked={optInSensitive}
+                onChange={(e) => {
+                  const val = e.target.checked;
+                  setOptInSensitive(val);
+                  fetchBottle(selectedTopic, val);
+                }}
+                className="w-4 h-4 rounded border-outline bg-surface-container accent-primary cursor-pointer"
+              />
+              <span className="font-label-sm text-label-sm text-on-surface-variant group-hover:text-on-surface transition-colors flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] text-secondary-fixed">
+                  psychology
+                </span>
+                Sẵn sàng đọc chai nặng (tâm trạng sâu, bế tắc)
+              </span>
+            </label>
           </div>
         </div>
 
@@ -265,6 +289,17 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                     Tâm trạng: {bottle.mood}
                   </span>
                 </div>
+
+                {bottle.isSensitive && (
+                  <div className="p-3 rounded-xl bg-surface-container border border-secondary-fixed/30 flex items-start gap-2.5 text-on-surface">
+                    <span className="material-symbols-outlined text-secondary-fixed text-[18px] shrink-0 mt-0.5">
+                      spa
+                    </span>
+                    <span className="font-label-sm text-label-sm text-secondary-fixed leading-relaxed">
+                      Lá thư tâm trạng sâu – Cảm ơn bạn đã sẵn lòng mở rộng trái tim để lắng nghe một tâm sự nhiều trăn trở.
+                    </span>
+                  </div>
+                )}
 
                 <p className="font-body-lg text-body-lg text-secondary-fixed font-normal leading-relaxed text-justify selection:bg-primary-container selection:text-on-primary whitespace-pre-wrap">
                   “{bottle.text}”

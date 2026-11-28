@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { Bottle, Device, MoodLog, SeenBottle, Report, Appeal, SafetyFlag, MoodType, TopicType } from './types';
+import { Bottle, Device, MoodLog, SeenBottle, Report, Appeal, SafetyFlag, MoodType, TopicType, DecisionLog, SafetyTier } from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
+import { evaluateSafety } from './safety';
 
 interface DatabaseSchema {
   devices: Device[];
@@ -11,6 +12,7 @@ interface DatabaseSchema {
   reports: Report[];
   appeals: Appeal[];
   safetyFlags: SafetyFlag[];
+  decisionLogs: DecisionLog[];
   lastResetDate?: string;
 }
 
@@ -71,7 +73,8 @@ function getInitialData(): DatabaseSchema {
     moodLogs: [],
     reports: [],
     appeals: [],
-    safetyFlags: []
+    safetyFlags: [],
+    decisionLogs: []
   };
 }
 
@@ -156,21 +159,62 @@ class Database {
       throw new Error(reason || 'Thiết bị đang bị khóa.');
     }
 
+    const trimmedText = params.text.trim();
+    const safety = evaluateSafety(trimmedText);
+
+    // Tier 3: Violation (Harassment, vulgarity, spam, doxxing)
+    // Blocked from drifting, increments warning score
+    if (safety.tier === 3) {
+      const dev = this.getOrCreateDevice(params.authorDevice);
+      dev.warningScore += 1;
+      if (dev.warningScore >= 3) {
+        dev.isLocked = true;
+      }
+      this.save();
+      throw new Error('Nội dung chứa từ ngữ hoặc thông tin không phù hợp với tiêu chuẩn an toàn của cộng đồng.');
+    }
+
+    const bottleId = 'bottle-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+    const now = new Date().toISOString();
+
+    // Tier 1: High risk (suicide / self-harm)
+    // Status is 'held' - never drifts. Shown caring screen to author, queued for priority admin review.
+    // False positives NEVER lock device or add warning score!
+    const isTier1 = safety.tier === 1;
+
+    // Tier 2: Despair / exhaustion
+    // Published with sensitive flag, shown only to users who opted in to read heavy bottles.
+    const isTier2 = safety.tier === 2;
+
     const bottle: Bottle = {
-      id: 'bottle-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8),
+      id: bottleId,
       authorDevice: params.authorDevice,
-      text: params.text.trim(),
+      text: trimmedText,
       topic: params.topic,
       mood: params.mood,
       mode: params.mode || 'normal',
-      status: 'drifting',
+      status: isTier1 ? 'held' : 'drifting',
       hopsCount: 0,
       allowShare: !!params.allowShare,
-      isSensitive: false,
+      isSensitive: isTier2,
+      safetyTier: safety.tier || undefined,
+      matchedSafetyPhrase: safety.matchedPhrase,
       expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
-      createdAt: new Date().toISOString(),
+      createdAt: now,
       heartsCount: 0
     };
+
+    if (safety.tier) {
+      this.data.safetyFlags.push({
+        id: 'flag-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+        targetType: 'bottle',
+        targetId: bottle.id,
+        tier: safety.tier,
+        matchedPattern: safety.matchedPhrase,
+        status: 'pending',
+        createdAt: now
+      });
+    }
 
     this.data.bottles.unshift(bottle);
     this.save();
@@ -181,7 +225,7 @@ class Database {
     return this.data.bottles.find(b => b.id === id);
   }
 
-  public fishBottle(deviceId: string, topicFilter?: string): Bottle | null {
+  public fishBottle(deviceId: string, topicFilter?: string, optInSensitive: boolean = false): Bottle | null {
     const { isLocked } = this.checkDeviceLock(deviceId);
     if (isLocked) return null;
 
@@ -197,6 +241,7 @@ class Database {
     // 3. not seen before by this device
     // 4. not expired
     // 5. matches topic filter (if specified and not 'all')
+    // 6. sensitive filter: if optInSensitive is false, exclude sensitive bottles
     const now = new Date().toISOString();
     let candidates = this.data.bottles.filter(b => {
       if (b.status !== 'drifting') return false;
@@ -204,6 +249,9 @@ class Database {
       if (seenIds.has(b.id)) return false;
       if (b.expiresAt < now) return false;
       if (topicFilter && topicFilter !== 'Tất cả' && topicFilter !== 'all' && b.topic !== topicFilter) {
+        return false;
+      }
+      if (!optInSensitive && b.isSensitive) {
         return false;
       }
       return true;
@@ -326,6 +374,95 @@ class Database {
       showCommunityCount,
       displayMessage
     };
+  }
+
+  // --- Admin Priority Queue & Decision Logs ---
+  public getAdminQueue(): {
+    bottle: Bottle;
+    tier?: SafetyTier;
+    matchedPattern?: string;
+    reports: Report[];
+    priority: number;
+  }[] {
+    const heldBottles = this.data.bottles.filter(b => b.status === 'held');
+    const queue = heldBottles.map(bottle => {
+      const bottleReports = this.data.reports.filter(r => r.bottleId === bottle.id);
+      const safetyFlag = this.data.safetyFlags.find(f => f.targetId === bottle.id);
+      const tier = bottle.safetyTier || safetyFlag?.tier;
+      const matchedPattern = bottle.matchedSafetyPhrase || safetyFlag?.matchedPattern;
+
+      let priority = 3;
+      if (tier === 1) {
+        priority = 1; // Highest priority for suicidal/self-harm risk
+      } else if (bottleReports.length > 0) {
+        priority = 2; // User-reported violations
+      }
+
+      return {
+        bottle,
+        tier,
+        matchedPattern,
+        reports: bottleReports,
+        priority
+      };
+    });
+
+    // Tier 1 items first, then FIFO by createdAt
+    return queue.sort((a, b) => {
+      if (a.priority !== b.priority) {
+        return a.priority - b.priority;
+      }
+      return new Date(a.bottle.createdAt).getTime() - new Date(b.bottle.createdAt).getTime();
+    });
+  }
+
+  public makeAdminDecision(params: {
+    bottleId: string;
+    adminId?: string;
+    decision: 'approve' | 'keep_held' | 'remove';
+    reason: string;
+  }): { success: boolean; bottle: Bottle; log: DecisionLog } {
+    const bottle = this.data.bottles.find(b => b.id === params.bottleId);
+    if (!bottle) {
+      throw new Error('Không tìm thấy chai thư cần xem xét');
+    }
+
+    if (params.decision === 'approve') {
+      bottle.status = 'drifting';
+    } else if (params.decision === 'keep_held') {
+      bottle.status = 'held';
+    } else if (params.decision === 'remove') {
+      bottle.status = 'removed';
+    }
+
+    // Update safety flags if any
+    const flags = this.data.safetyFlags.filter(f => f.targetId === bottle.id);
+    flags.forEach(f => {
+      f.status = params.decision === 'approve' ? 'approved' : 'rejected';
+    });
+
+    const log: DecisionLog = {
+      id: 'log-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      bottleId: bottle.id,
+      adminId: params.adminId || 'admin-system',
+      decision: params.decision,
+      reason: params.reason || 'Xem xét an toàn nội dung',
+      timestamp: new Date().toISOString()
+    };
+
+    if (!this.data.decisionLogs) {
+      this.data.decisionLogs = [];
+    }
+    this.data.decisionLogs.push(log);
+    this.save();
+
+    return { success: true, bottle, log };
+  }
+
+  public getDecisionLogs(): DecisionLog[] {
+    return [...(this.data.decisionLogs || [])].sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
   }
 
   public getActiveDriftBottlesCount(): number {

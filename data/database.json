@@ -1,13 +1,5 @@
 {
-  "devices": [
-    {
-      "deviceId": "single-reader-dev",
-      "warningScore": 0,
-      "isLocked": false,
-      "createdAt": "2026-11-28T09:23:59.534Z",
-      "lastActive": "2026-11-28T09:23:59.534Z"
-    }
-  ],
+  "devices": [],
   "bottles": [
     {
       "id": "seed-bottle-1",
@@ -20,8 +12,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:23:59.534Z",
-      "createdAt": "2026-11-28T09:23:59.533Z",
+      "expiresAt": "2026-12-05T09:39:10.271Z",
+      "createdAt": "2026-11-28T09:39:10.271Z",
       "heartsCount": 24
     },
     {
@@ -35,8 +27,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:23:59.534Z",
-      "createdAt": "2026-11-28T09:23:59.533Z",
+      "expiresAt": "2026-12-05T09:39:10.271Z",
+      "createdAt": "2026-11-28T09:39:10.271Z",
       "heartsCount": 42
     },
     {
@@ -50,25 +42,15 @@
       "hopsCount": 0,
       "allowShare": false,
       "isSensitive": false,
-      "expiresAt": "2026-12-05T09:23:59.534Z",
-      "createdAt": "2026-11-28T09:23:59.533Z",
+      "expiresAt": "2026-12-05T09:39:10.271Z",
+      "createdAt": "2026-11-28T09:39:10.271Z",
       "heartsCount": 15
     }
   ],
-  "seenBottles": [
-    {
-      "deviceId": "single-reader-dev",
-      "bottleId": "seed-bottle-2",
-      "seenAt": "2026-11-28T09:23:59.534Z"
-    },
-    {
-      "deviceId": "single-reader-dev",
-      "bottleId": "seed-bottle-3",
-      "seenAt": "2026-11-28T09:23:59.535Z"
-    }
-  ],
+  "seenBottles": [],
   "moodLogs": [],
   "reports": [],
   "appeals": [],
-  "safetyFlags": []
+  "safetyFlags": [],
+  "decisionLogs": []
 }

@@ -9,13 +9,15 @@ interface WriteBottleModalProps {
   onClose: () => void;
   deviceId: string;
   onSuccess: () => void;
+  onSafetyHeld?: (bottleId?: string) => void;
 }
 
 export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   isOpen,
   onClose,
   deviceId,
-  onSuccess
+  onSuccess,
+  onSafetyHeld
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<TopicType>('Tình cảm');
   const [selectedMood, setSelectedMood] = useState<MoodType>('Bình yên');
@@ -54,6 +56,17 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
       });
 
       const data = await res.json();
+
+      // Tier 1 High risk: held with caring screen, NEVER as an error or ban
+      if (data.caring && data.tier === 1) {
+        setMessage('');
+        onClose();
+        if (onSafetyHeld) {
+          onSafetyHeld(data.bottle?.id);
+        }
+        return;
+      }
+
       if (!res.ok) {
         throw new Error(data.error || 'Không thể thả chai lúc này');
       }

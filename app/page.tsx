@@ -10,6 +10,8 @@ import { ShareCardModal } from '@/components/ShareCardModal';
 import { ReportModal } from '@/components/ReportModal';
 import { SosModal } from '@/components/SosModal';
 import { AppealModal } from '@/components/AppealModal';
+import { SafetySupportModal } from '@/components/SafetySupportModal';
+import { AdminQueueModal } from '@/components/AdminQueueModal';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -24,6 +26,8 @@ export default function HomePage() {
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishOpen, setIsFishOpen] = useState(false);
   const [isSosOpen, setIsSosOpen] = useState(false);
+  const [isSafetySupportOpen, setIsSafetySupportOpen] = useState(false);
+  const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
   const [shareBottle, setShareBottle] = useState<Bottle | null>(null);
   const [reportBottleId, setReportBottleId] = useState<string | null>(null);
   const [isAppealOpen, setIsAppealOpen] = useState(false);
@@ -99,8 +103,18 @@ export default function HomePage() {
               </span>
             </div>
           </div>
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsAdminQueueOpen(true)}
+              title="Hàng chờ kiểm duyệt admin & An toàn"
+              aria-label="Hàng chờ admin"
+              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+            </button>
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+              <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            </div>
           </div>
         </div>
       </header>
@@ -353,7 +367,7 @@ export default function HomePage() {
           </button>
           <button
             type="button"
-            onClick={() => setIsSosOpen(true)}
+            onClick={() => setIsSafetySupportOpen(true)}
             className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300"
           >
             <span className="material-symbols-outlined text-[24px]">explore</span>
@@ -367,6 +381,7 @@ export default function HomePage() {
         isOpen={isWriteOpen}
         onClose={() => setIsWriteOpen(false)}
         deviceId={deviceId}
+        onSafetyHeld={() => setIsSafetySupportOpen(true)}
         onSuccess={() => {
           fetch('/api/bottles?action=count')
             .then(res => res.json())
@@ -407,6 +422,16 @@ export default function HomePage() {
       <SosModal
         isOpen={isSosOpen}
         onClose={() => setIsSosOpen(false)}
+      />
+
+      <SafetySupportModal
+        isOpen={isSafetySupportOpen}
+        onClose={() => setIsSafetySupportOpen(false)}
+      />
+
+      <AdminQueueModal
+        isOpen={isAdminQueueOpen}
+        onClose={() => setIsAdminQueueOpen(false)}
       />
 
       <AppealModal

@@ -8,6 +8,7 @@ export async function GET(req: NextRequest) {
   const action = searchParams.get('action');
   const deviceId = searchParams.get('deviceId');
   const topic = searchParams.get('topic') || undefined;
+  const optInSensitive = searchParams.get('optInSensitive') === 'true';
 
   if (action === 'count') {
     return NextResponse.json({
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: reason, isLocked: true }, { status: 403 });
     }
 
-    const bottle = db.fishBottle(deviceId, topic);
+    const bottle = db.fishBottle(deviceId, topic, optInSensitive);
     if (!bottle) {
       return NextResponse.json({
         bottle: null,
@@ -72,10 +73,45 @@ export async function POST(req: NextRequest) {
       mode: mode || 'normal'
     });
 
-    return NextResponse.json({ bottle }, { status: 201 });
+    // Check if bottle was held under Tier 1 (High risk suicide/self-harm)
+    if (bottle.status === 'held' && bottle.safetyTier === 1) {
+      return NextResponse.json(
+        {
+          success: false,
+          tier: 1,
+          status: 'held',
+          caring: true,
+          message: 'Chai này mình giữ lại, chưa thả ra biển, vì bạn xứng đáng nhận được sự đồng hành tốt hơn.',
+          bottle
+        },
+        { status: 200 }
+      );
+    }
+
+    // Tier 2: Published with sensitive flag
+    if (bottle.isSensitive && bottle.safetyTier === 2) {
+      return NextResponse.json(
+        {
+          success: true,
+          tier: 2,
+          status: 'drifting',
+          isSensitive: true,
+          tenderMessage: 'Chúng mình gửi đến bạn sự vỗ về. Hãy nhớ bạn không đơn độc.',
+          bottle
+        },
+        { status: 201 }
+      );
+    }
+
+    return NextResponse.json({ success: true, tier: null, bottle }, { status: 201 });
   } catch (err: any) {
+    // If Tier 3 violation
+    const isTier3 = err.message?.includes('tiêu chuẩn an toàn');
     return NextResponse.json(
-      { error: err.message || 'Lỗi xử lý tạo chai thư' },
+      {
+        error: err.message || 'Lỗi xử lý tạo chai thư',
+        tier: isTier3 ? 3 : undefined
+      },
       { status: 400 }
     );
   }

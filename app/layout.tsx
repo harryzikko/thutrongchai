@@ -22,6 +22,38 @@ export default function RootLayout({
   return (
     <html lang="vi" className="dark">
       <head>
+        {/* Filter out third-party Chrome extension errors (e.g. Urban VPN, adblockers) from popping up in Next.js dev overlay */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                if (typeof window === 'undefined') return;
+                window.addEventListener('error', function(event) {
+                  if (
+                    (event.filename && event.filename.includes('chrome-extension://')) ||
+                    (event.error && event.error.stack && event.error.stack.includes('chrome-extension://')) ||
+                    (event.message && (event.message.includes('M_ID') || event.message.includes('chrome-extension')))
+                  ) {
+                    event.stopImmediatePropagation();
+                    event.preventDefault();
+                    return true;
+                  }
+                }, true);
+
+                window.addEventListener('unhandledrejection', function(event) {
+                  var reason = event.reason;
+                  if (
+                    (reason && reason.stack && reason.stack.includes('chrome-extension://')) ||
+                    (reason && reason.message && (reason.message.includes('M_ID') || reason.message.includes('chrome-extension')))
+                  ) {
+                    event.stopImmediatePropagation();
+                    event.preventDefault();
+                  }
+                }, true);
+              })();
+            `,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

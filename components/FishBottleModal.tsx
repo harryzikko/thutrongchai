@@ -12,22 +12,76 @@ function playCorkPopSound() {
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContextClass) return;
     const ctx = new AudioContextClass();
+    const now = ctx.currentTime;
+
+    // 1. Resonant low cork "thump"
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-
-    const now = ctx.currentTime;
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(430, now);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
-
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
+    osc.frequency.setValueAtTime(460, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.09);
+    gain.gain.setValueAtTime(0.42, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(now);
-    osc.stop(now + 0.09);
+    osc.stop(now + 0.1);
+
+    // 2. High sparkle chime
+    const sparkleOsc = ctx.createOscillator();
+    const sparkleGain = ctx.createGain();
+    sparkleOsc.type = 'triangle';
+    sparkleOsc.frequency.setValueAtTime(880, now + 0.04);
+    sparkleOsc.frequency.exponentialRampToValueAtTime(1760, now + 0.22);
+    sparkleGain.gain.setValueAtTime(0.08, now + 0.04);
+    sparkleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    sparkleOsc.connect(sparkleGain);
+    sparkleGain.connect(ctx.destination);
+    sparkleOsc.start(now + 0.04);
+    sparkleOsc.stop(now + 0.26);
+
+    // Subtle haptic feedback on supported mobile devices
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate([25, 30, 45]);
+    }
+  } catch {
+    // Graceful fallback
+  }
+}
+
+function playParchmentRustle() {
+  if (typeof window === 'undefined') return;
+  try {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const now = ctx.currentTime;
+
+    // Filtered noise for paper rustle
+    const bufferSize = ctx.sampleRate * 0.25;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1200, now);
+    filter.Q.setValueAtTime(1.5, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + 0.25);
   } catch {
     // Graceful fallback
   }
@@ -85,20 +139,21 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
     playCorkPopSound();
     setCeremonyStage('cork_popping');
 
-    // 1. Cork pops off -> extract scroll
+    // 1. Cork pops off with physics arc & recoil -> extract scroll
     const t1 = setTimeout(() => {
       setCeremonyStage('scroll_extracting');
-    }, 750);
+    }, 850);
 
-    // 2. Scroll glides out -> unroll parchment
+    // 2. Scroll glides up -> unroll parchment with sound
     const t2 = setTimeout(() => {
+      playParchmentRustle();
       setCeremonyStage('scroll_unrolling');
-    }, 1800);
+    }, 2050);
 
-    // 3. Parchment unrolled -> open full letter reading view
+    // 3. Parchment fully unrolled -> smoothly open letter reading view
     const t3 = setTimeout(() => {
       setCeremonyStage('reading');
-    }, 2850);
+    }, 3350);
 
     timerIdsRef.current = [t1, t2, t3];
   };
@@ -342,179 +397,229 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
               </span>
             </div>
 
-            {/* Main Visual Center Stage (Height 290px) */}
-            <div className="relative w-full max-w-sm h-72 flex items-center justify-center z-10">
-              {/* Bottle with Cork & Scroll inside (Visible during cork_ready, cork_popping, scroll_extracting) */}
+            {/* Main Visual Center Stage (Height 310px) */}
+            <div className="relative w-full max-w-sm h-80 flex items-center justify-center z-10 overflow-visible">
+              {/* Bottle with Cork & Scroll inside */}
               {(ceremonyStage === 'cork_ready' || ceremonyStage === 'cork_popping' || ceremonyStage === 'scroll_extracting') && (
                 <div
                   onClick={handlePopCork}
-                  className={`relative cursor-pointer transition-all duration-700 ${
-                    ceremonyStage === 'scroll_extracting'
-                      ? 'opacity-0 translate-y-16 scale-90 pointer-events-none'
-                      : 'animate-bottle-float-ceremony'
+                  className={`relative cursor-pointer transition-all duration-1000 ${
+                    ceremonyStage === 'cork_popping'
+                      ? 'animate-bottle-recoil'
+                      : ceremonyStage === 'scroll_extracting'
+                      ? 'opacity-25 translate-y-16 scale-90 pointer-events-none'
+                      : 'animate-bottle-float-ceremony hover:scale-105 active:scale-95'
                   }`}
                   title="Chạm để mở nút chai"
                 >
                   <svg
-                    width="160"
-                    height="260"
-                    viewBox="0 0 160 260"
+                    width="170"
+                    height="270"
+                    viewBox="0 0 170 270"
                     fill="none"
-                    className="filter drop-shadow-[0_12px_28px_rgba(0,18,40,0.85)]"
+                    className="filter drop-shadow-[0_16px_36px_rgba(0,18,40,0.9)] overflow-visible"
                   >
                     <defs>
-                      <linearGradient id="unbottle_glass" x1="20" y1="40" x2="140" y2="240" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.8" />
-                        <stop offset="35%" stopColor="#0891b2" stopOpacity="0.85" />
-                        <stop offset="70%" stopColor="#0e7490" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.85" />
+                      <linearGradient id="unbottle_glass" x1="25" y1="40" x2="145" y2="245" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.85" />
+                        <stop offset="35%" stopColor="#0891b2" stopOpacity="0.88" />
+                        <stop offset="70%" stopColor="#0e7490" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.9" />
                       </linearGradient>
 
-                      <linearGradient id="unbottle_cork" x1="68" y1="20" x2="92" y2="44" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#f5deb3" />
-                        <stop offset="50%" stopColor="#d29960" />
-                        <stop offset="100%" stopColor="#8b5025" />
+                      <linearGradient id="unbottle_cork" x1="72" y1="18" x2="98" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#fef3c7" />
+                        <stop offset="40%" stopColor="#d97706" />
+                        <stop offset="100%" stopColor="#78350f" />
                       </linearGradient>
 
-                      <linearGradient id="unbottle_scroll" x1="60" y1="100" x2="100" y2="210" gradientUnits="userSpaceOnUse">
+                      <linearGradient id="unbottle_scroll" x1="64" y1="100" x2="106" y2="215" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stopColor="#fffdf8" />
-                        <stop offset="50%" stopColor="#fef3c7" />
+                        <stop offset="45%" stopColor="#fef3c7" />
                         <stop offset="100%" stopColor="#fde68a" />
                       </linearGradient>
+
+                      <filter id="corkGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#fde68a" floodOpacity="0.8" />
+                      </filter>
                     </defs>
 
-                    {/* Sparkle burst when cork pops off */}
+                    {/* Cork popping physics: smoke vapor ring */}
                     {ceremonyStage === 'cork_popping' && (
-                      <g className="animate-cork-sparkle" style={{ transformOrigin: '80px 35px' }}>
-                        <circle cx="80" cy="35" r="32" fill="#ffe082" fillOpacity="0.4" />
-                        <circle cx="80" cy="35" r="16" fill="#a5f3fc" fillOpacity="0.7" />
-                        <path d="M80 10 L80 60 M55 35 L105 35 M62 17 L98 53 M62 53 L98 17" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-                        <circle cx="68" cy="18" r="3" fill="#ffe082" />
-                        <circle cx="95" cy="22" r="2.5" fill="#67e8f9" />
-                        <circle cx="62" cy="48" r="2" fill="#a5f3fc" />
-                        <circle cx="98" cy="45" r="3" fill="#ffe082" />
+                      <ellipse
+                        cx="85"
+                        cy="32"
+                        rx="24"
+                        ry="10"
+                        fill="none"
+                        stroke="#a5f3fc"
+                        strokeWidth="2.5"
+                        className="animate-cork-mist pointer-events-none"
+                      />
+                    )}
+
+                    {/* Radiant Particle & Star Sparkles */}
+                    {ceremonyStage === 'cork_popping' && (
+                      <g className="animate-cork-sparkle pointer-events-none" style={{ transformOrigin: '85px 32px' }}>
+                        <circle cx="85" cy="32" r="36" fill="#fef08a" fillOpacity="0.35" />
+                        <circle cx="85" cy="32" r="18" fill="#67e8f9" fillOpacity="0.6" />
+                        <path d="M85 6 L85 58 M59 32 L111 32 M67 14 L103 50 M67 50 L103 14" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+                        <circle cx="71" cy="14" r="3.5" fill="#fde047" />
+                        <circle cx="102" cy="18" r="3" fill="#67e8f9" />
+                        <circle cx="64" cy="46" r="2.5" fill="#a5f3fc" />
+                        <circle cx="105" cy="44" r="3.5" fill="#fef08a" />
+                        <circle cx="85" cy="5" r="2.8" fill="#ffffff" />
                       </g>
                     )}
 
-                    {/* Cork Stopper at top mouth */}
+                    {/* Cork Stopper at bottle mouth */}
                     <g
                       className={ceremonyStage === 'cork_popping' ? 'animate-cork-pop' : ''}
-                      style={{ transformOrigin: '80px 35px' }}
+                      style={{ transformOrigin: '85px 32px' }}
                     >
                       <path
-                        d="M70 24 L90 24 C92 24, 93 25, 93 27 L91 46 C91 47, 90 48, 88 48 L72 48 C70 48, 69 47, 69 46 L67 27 C67 25, 68 24, 70 24 Z"
+                        d="M74 20 L96 20 C98 20, 100 22, 99 25 L97 44 C97 46, 95 48, 93 48 L77 48 C75 48, 73 46, 73 44 L71 25 C70 22, 72 20, 74 20 Z"
                         fill="url(#unbottle_cork)"
                         stroke="#5c2e0b"
-                        strokeWidth="1.5"
+                        strokeWidth="1.6"
+                        filter="url(#corkGlow)"
                       />
-                      <line x1="70" y1="30" x2="90" y2="30" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
-                      <line x1="71" y1="36" x2="89" y2="36" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
-                      <line x1="71" y1="42" x2="89" y2="42" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
+                      <line x1="74" y1="27" x2="96" y2="27" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
+                      <line x1="75" y1="33" x2="95" y2="33" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
+                      <line x1="76" y1="39" x2="94" y2="39" stroke="#78350f" strokeWidth="1" strokeOpacity="0.5" />
                     </g>
 
-                    {/* Glass Bottle Body & Lip */}
-                    <rect x="64" y="44" width="32" height="6" rx="2" fill="url(#unbottle_glass)" stroke="#a5f3fc" strokeWidth="1.5" />
-                    <path d="M68 50 L68 76 L92 76 L92 50 Z" fill="url(#unbottle_glass)" stroke="#a5f3fc" strokeWidth="1.5" />
+                    {/* Glass Bottle Lip & Neck */}
+                    <rect x="68" y="44" width="34" height="6" rx="2" fill="url(#unbottle_glass)" stroke="#a5f3fc" strokeWidth="1.6" />
+                    <path d="M72 50 L72 78 L98 78 L98 50 Z" fill="url(#unbottle_glass)" stroke="#a5f3fc" strokeWidth="1.6" />
+
+                    {/* Bottle Shoulders & Curvaceous Body */}
                     <path
-                      d="M68 76 C55 86, 32 108, 30 134 L30 220 C30 236, 42 246, 80 246 C118 246, 130 236, 130 220 L130 134 C128 108, 105 86, 92 76 Z"
+                      d="M72 78 C58 88, 34 112, 32 140 L32 228 C32 245, 46 256, 85 256 C124 256, 138 245, 138 228 L138 140 C136 112, 112 88, 98 78 Z"
                       fill="url(#unbottle_glass)"
                       stroke="#a5f3fc"
-                      strokeWidth="2"
+                      strokeWidth="2.2"
                     />
 
-                    {/* Glass sheen highlights */}
+                    {/* Luminous Glass Sheen Refraction */}
                     <path
-                      d="M38 138 C38 120, 52 102, 64 94 L66 97 C55 105, 42 122, 42 138 L42 216 C42 226, 48 234, 62 238 L60 241 C44 237, 38 227, 38 216 Z"
+                      d="M40 144 C40 124, 55 106, 68 96 L70 99 C58 108, 45 126, 45 144 L45 224 C45 235, 52 244, 67 248 L65 251 C48 247, 40 236, 40 224 Z"
                       fill="#ffffff"
-                      fillOpacity="0.45"
+                      fillOpacity="0.5"
                     />
-                    <line x1="122" y1="136" x2="122" y2="218" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.3" strokeLinecap="round" />
+                    <line x1="130" y1="140" x2="130" y2="226" stroke="#ffffff" strokeWidth="1.8" strokeOpacity="0.35" strokeLinecap="round" />
 
                     {/* Rolled Scroll inside bottle (Visible before extraction) */}
                     {ceremonyStage !== 'scroll_extracting' && (
                       <g>
-                        <rect x="58" y="112" width="44" height="106" rx="4" fill="url(#unbottle_scroll)" stroke="#b45309" strokeWidth="1.2" />
-                        <rect x="56" y="158" width="48" height="10" rx="1.5" fill="#ef4444" stroke="#b91c1c" strokeWidth="0.8" />
-                        <polygon points="80,163 87,174 80,170 73,174" fill="#dc2626" />
-                        <line x1="64" y1="126" x2="96" y2="126" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
-                        <line x1="64" y1="138" x2="92" y2="138" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
-                        <line x1="64" y1="150" x2="88" y2="150" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
-                        <line x1="64" y1="180" x2="94" y2="180" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
-                        <line x1="64" y1="192" x2="90" y2="192" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
-                        <line x1="64" y1="204" x2="86" y2="204" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <rect x="62" y="118" width="46" height="110" rx="4" fill="url(#unbottle_scroll)" stroke="#b45309" strokeWidth="1.4" />
+                        <rect x="60" y="165" width="50" height="11" rx="2" fill="#dc2626" stroke="#991b1b" strokeWidth="1" />
+                        <polygon points="85,170 93,182 85,177 77,182" fill="#b91c1c" />
+                        <line x1="68" y1="132" x2="102" y2="132" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <line x1="68" y1="145" x2="98" y2="145" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <line x1="68" y1="158" x2="92" y2="158" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <line x1="68" y1="188" x2="100" y2="188" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <line x1="68" y1="201" x2="96" y2="201" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
+                        <line x1="68" y1="214" x2="90" y2="214" stroke="#78350f" strokeWidth="1.2" strokeOpacity="0.6" strokeLinecap="round" />
                       </g>
                     )}
                   </svg>
                 </div>
               )}
 
-              {/* Scroll Extracting Upwards (Visible in scroll_extracting) */}
+              {/* Scroll Rising Directly Out of Bottle Neck */}
               {ceremonyStage === 'scroll_extracting' && (
                 <div className="absolute inset-0 flex items-center justify-center animate-scroll-extract pointer-events-none">
-                  <div className="relative filter drop-shadow-[0_0_35px_rgba(253,230,138,0.85)]">
-                    <svg width="70" height="170" viewBox="0 0 70 170" fill="none">
+                  <div className="relative filter drop-shadow-[0_0_40px_rgba(253,230,138,0.95)]">
+                    <svg width="84" height="190" viewBox="0 0 84 190" fill="none">
                       <defs>
-                        <linearGradient id="extract_scroll_grad" x1="0" y1="0" x2="70" y2="170" gradientUnits="userSpaceOnUse">
+                        <linearGradient id="extract_scroll_grad" x1="0" y1="0" x2="84" y2="190" gradientUnits="userSpaceOnUse">
                           <stop offset="0%" stopColor="#fffdfa" />
-                          <stop offset="50%" stopColor="#fef3c7" />
+                          <stop offset="45%" stopColor="#fef3c7" />
                           <stop offset="100%" stopColor="#fde68a" />
                         </linearGradient>
                       </defs>
-                      <rect x="8" y="10" width="54" height="150" rx="6" fill="url(#extract_scroll_grad)" stroke="#b45309" strokeWidth="1.6" />
-                      <rect x="5" y="78" width="60" height="14" rx="2" fill="#ef4444" stroke="#b91c1c" strokeWidth="1.2" />
-                      <polygon points="35,85 46,102 35,97 24,102" fill="#dc2626" />
-                      <line x1="16" y1="28" x2="54" y2="28" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
-                      <line x1="16" y1="44" x2="48" y2="44" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
-                      <line x1="16" y1="60" x2="52" y2="60" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
-                      <line x1="16" y1="108" x2="54" y2="108" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
-                      <line x1="16" y1="124" x2="48" y2="124" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
-                      <line x1="16" y1="140" x2="44" y2="140" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.7" strokeLinecap="round" />
+                      <rect x="10" y="10" width="64" height="170" rx="7" fill="url(#extract_scroll_grad)" stroke="#b45309" strokeWidth="1.8" />
+                      {/* Red Ribbon & Golden Wax Seal */}
+                      <rect x="7" y="88" width="70" height="15" rx="2" fill="#dc2626" stroke="#991b1b" strokeWidth="1.2" />
+                      <circle cx="42" cy="95.5" r="9" fill="#b91c1c" stroke="#fef08a" strokeWidth="1.2" />
+                      <polygon points="42,91 44,94 48,94.5 45,97.5 46,101 42,99 38,101 39,97.5 36,94.5 40,94" fill="#fef08a" />
+                      {/* Vintage Letter Text Markings */}
+                      <line x1="20" y1="30" x2="64" y2="30" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
+                      <line x1="20" y1="48" x2="56" y2="48" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
+                      <line x1="20" y1="66" x2="60" y2="66" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
+                      <line x1="20" y1="122" x2="64" y2="122" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
+                      <line x1="20" y1="140" x2="54" y2="140" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
+                      <line x1="20" y1="158" x2="48" y2="158" stroke="#78350f" strokeWidth="1.5" strokeOpacity="0.75" strokeLinecap="round" />
                     </svg>
                   </div>
                 </div>
               )}
 
-              {/* Scroll Unrolling into Parchment (Visible in scroll_unrolling) */}
+              {/* Realistic Parchment Scroll Unrolling with 3D Perspective & Scroll Rods */}
               {ceremonyStage === 'scroll_unrolling' && (
                 <div
                   onClick={handleSkipToReading}
-                  className="w-full max-w-sm rounded-2xl bg-gradient-to-b from-[#fefbf0] via-[#fbf3db] to-[#f4e4b8] text-[#332211] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(253,230,138,0.5)] border-2 border-[#d97706]/40 animate-scroll-unroll relative overflow-hidden cursor-pointer"
+                  className="w-full max-w-sm relative cursor-pointer filter drop-shadow-[0_24px_64px_rgba(0,0,0,0.85)] animate-scroll-unroll"
                 >
-                  <div className="absolute top-0 inset-x-0 h-3 bg-gradient-to-b from-[#e6c888] to-transparent opacity-70"></div>
-                  <div className="absolute bottom-0 inset-x-0 h-3 bg-gradient-to-t from-[#c99a4e] to-transparent opacity-80"></div>
-
-                  <div className="flex items-center justify-between opacity-70 mb-3 border-b border-[#b45309]/20 pb-2">
-                    <span className="text-xs uppercase tracking-widest font-semibold text-[#78350f] flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px]">auto_stories</span>
-                      Thư Trong Chai
-                    </span>
-                    <span className="text-xs font-medium text-[#78350f]">
-                      {bottle.topic}
-                    </span>
+                  {/* Top Antique Wooden Rod */}
+                  <div className="w-[104%] -ml-[2%] h-4 rounded-full bg-gradient-to-r from-[#451a03] via-[#b45309] to-[#451a03] shadow-md border-y border-[#78350f] flex items-center justify-between px-2 relative z-20">
+                    <span className="w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_6px_#fde047]"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_6px_#fde047]"></span>
                   </div>
 
-                  <div className="text-center py-4">
-                    <p className="font-serif italic text-base leading-relaxed text-[#451a03] line-clamp-3">
-                      “{bottle.text}”
-                    </p>
+                  {/* Parchment Body Canvas */}
+                  <div className="relative rounded-sm bg-gradient-to-b from-[#fefbf0] via-[#fbf3db] to-[#f4e4b8] text-[#332211] px-6 py-5 border-x-2 border-[#d97706]/40 shadow-inner overflow-hidden">
+                    {/* Antique Deckled Edge & Paper Shadow Overlay */}
+                    <div className="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-[#b45309]/25 to-transparent pointer-events-none"></div>
+                    <div className="absolute bottom-0 inset-x-0 h-4 bg-gradient-to-t from-[#b45309]/30 to-transparent pointer-events-none"></div>
+
+                    {/* Wax Seal Snapping Sparkle */}
+                    <div className="absolute top-3 right-4 pointer-events-none animate-seal-break">
+                      <div className="w-6 h-6 rounded-full bg-[#b91c1c] border border-[#fef08a] shadow-[0_0_12px_#f59e0b] flex items-center justify-center text-[10px] text-[#fef08a] font-serif">
+                        ✦
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between opacity-75 mb-3 border-b border-[#b45309]/20 pb-2">
+                      <span className="text-xs uppercase tracking-widest font-semibold text-[#78350f] flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[16px] text-amber-700">auto_stories</span>
+                        Thư Trong Chai
+                      </span>
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#b45309]/15 text-[#78350f]">
+                        #{bottle.topic}
+                      </span>
+                    </div>
+
+                    <div className="text-center py-3">
+                      <p className="font-serif italic text-base leading-relaxed text-[#451a03] line-clamp-3">
+                        “{bottle.text}”
+                      </p>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-center gap-1.5 text-xs text-[#92400e] font-semibold animate-pulse">
+                      <span>Đang mở toàn bộ lá thư...</span>
+                      <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                    </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#92400e] font-medium animate-pulse">
-                    <span>Chạm vào để đọc toàn bộ lá thư</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  {/* Bottom Antique Wooden Rod */}
+                  <div className="w-[104%] -ml-[2%] h-4 rounded-full bg-gradient-to-r from-[#451a03] via-[#b45309] to-[#451a03] shadow-lg border-y border-[#78350f] flex items-center justify-between px-2 relative z-20">
+                    <span className="w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_6px_#fde047]"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_6px_#fde047]"></span>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Bottom Unbottling Action */}
-            <div className="mt-8 z-10 flex flex-col items-center gap-3">
+            <div className="mt-6 z-10 flex flex-col items-center gap-3">
               {ceremonyStage === 'cork_ready' && (
                 <>
                   <button
                     type="button"
                     onClick={handlePopCork}
-                    className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#5fd1c6] via-[#38bdf8] to-[#67e8f9] text-[#002824] font-semibold text-base shadow-[0_0_30px_rgba(95,209,198,0.6)] hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5 animate-bounce"
+                    className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#5fd1c6] via-[#38bdf8] to-[#67e8f9] text-[#002824] font-semibold text-base shadow-[0_0_30px_rgba(95,209,198,0.7)] hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5 animate-bounce"
                   >
                     <span className="material-symbols-outlined text-[20px]">eject</span>
                     <span>Mở nút chai</span>
@@ -526,9 +631,15 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
               )}
 
               {(ceremonyStage === 'cork_popping' || ceremonyStage === 'scroll_extracting' || ceremonyStage === 'scroll_unrolling') && (
-                <div className="flex items-center gap-2 text-xs text-primary/80">
-                  <span className="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-                  <span>Sóng biển đang thì thầm mở câu chuyện...</span>
+                <div className="flex items-center gap-2 text-xs text-primary/90 font-medium">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
+                  <span>
+                    {ceremonyStage === 'cork_popping'
+                      ? 'Nút bần vừa bật mở...'
+                      : ceremonyStage === 'scroll_extracting'
+                      ? 'Cuộn thư đang vươn lên đón gió biển...'
+                      : 'Đang trải cuộn giấy cổ kính...'}
+                  </span>
                 </div>
               )}
             </div>

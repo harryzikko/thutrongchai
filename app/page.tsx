@@ -16,12 +16,11 @@ import { TimedBottlesModal } from '@/components/TimedBottlesModal';
 import { JourneyModal } from '@/components/JourneyModal';
 import { JournalModal } from '@/components/JournalModal';
 import { BreathingExerciseModal } from '@/components/BreathingExerciseModal';
-import { OceanDriftCanvas } from '@/components/OceanDriftCanvas';
+import { OceanWorld } from '@/components/OceanWorld';
 import { GlobalChatModal } from '@/components/GlobalChatModal';
 import { SeaAnnouncementBanner } from '@/components/SeaAnnouncementBanner';
 import { SupportModal } from '@/components/SupportModal';
 import { NetFishingOverlay } from '@/components/NetFishingOverlay';
-import { SeaCanvas } from '@/components/SeaCanvas';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -337,23 +336,19 @@ export default function HomePage() {
       {/* Audio element for real ambient ocean waves matching thutrongchai.pages.dev */}
       <audio ref={audioRef} id="bgMusic" loop preload="none" src="/songbien.mp3" />
 
-      {/* Mathematical 2D Canvas Ocean Horizon matching thutrongchai.pages.dev */}
-      <SeaCanvas />
-
-      {/* SVG Fishing Net Animation */}
-      <NetFishingOverlay isDropping={isNetDropping} />
-
-      {/* Full-Screen Immersive Nocturnal Ocean World matching mobile reference screenshot */}
-      <OceanDriftCanvas
+      {/* Unified 60fps Hardware-Accelerated Ocean World matching thutrongchai.pages.dev */}
+      <OceanWorld
         driftCount={driftCount}
         onFishBottle={triggerFishBottle}
         onWriteBottle={() => setIsWriteOpen(true)}
         onOpenMoodSheet={() => setIsMoodSheetOpen(true)}
         selectedMoodLabel={selectedMood ? MOODS.find(m => m.id === selectedMood)?.label : null}
-        isAudioPlaying={isAudioPlaying}
         isModalOpen={isAnyModalOpen}
         announcementBanner={!isAnyModalOpen ? <SeaAnnouncementBanner /> : null}
       />
+
+      {/* SVG Fishing Net Animation */}
+      <NetFishingOverlay isDropping={isNetDropping} />
 
       {/* P1(a): Slide-up Mood Check-in Sheet */}
       {isMoodSheetOpen && (

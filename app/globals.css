@@ -254,3 +254,335 @@
 .animate-warm-glow {
   animation: warmGoldenGlow 3s ease-in-out infinite;
 }
+
+/* =========================================================================
+   Unified 60fps Hardware-Accelerated Ocean & UI Animation System
+   ========================================================================= */
+.floaters {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+.fb {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--size);
+  opacity: var(--o, 0.8);
+  animation: sail var(--dur) linear var(--delay) infinite;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 240, 0.35));
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.fb.rev {
+  animation-direction: reverse;
+}
+
+.fb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  rotate: var(--tilt, 75deg);
+  animation: bob var(--bob) ease-in-out infinite;
+}
+
+.sea-life {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+.boat {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--size);
+  opacity: var(--o, 0.8);
+  animation: cruise var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.boat.rev {
+  animation-direction: reverse;
+}
+
+.boat .flip {
+  animation: rock 3.5s ease-in-out infinite alternate;
+}
+
+.boat.rev .flip {
+  transform: scaleX(-1);
+}
+
+.boat::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(143, 227, 240, 0.4);
+  filter: blur(2px);
+}
+
+.lamp {
+  animation: flicker 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px #ffd98a);
+}
+
+.fish {
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--size);
+  color: var(--c, #8fe3f0);
+  opacity: var(--o, 0.8);
+  animation: cruise var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.fish.rev {
+  animation-direction: reverse;
+}
+
+.fish.rev .flip {
+  transform: scaleX(-1);
+}
+
+.fish svg {
+  color: var(--c, #8fe3f0);
+  animation: wiggle var(--wig, 1.5s) ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 240, 0.25));
+  transform-origin: center;
+}
+
+@keyframes sail {
+  from {
+    transform: translateX(-10vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes bob {
+  0%, 100% {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(6deg);
+  }
+}
+
+@keyframes cruise {
+  from {
+    transform: translateX(-15vw);
+  }
+  to {
+    transform: translateX(115vw);
+  }
+}
+
+@keyframes rock {
+  0% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+
+@keyframes wiggle {
+  0%, 100% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(4deg);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  60% {
+    opacity: 0.9;
+  }
+}
+
+/* Card Reveal & Leave Transitions */
+.card-stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.parchment-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  pointer-events: auto;
+  width: min(92vw, 480px);
+  padding: 24px 28px 18px;
+  color: #2a2018;
+  border-radius: 4px 8px 5px 9px;
+  transform: rotate(-1.6deg);
+  transform-origin: center center;
+  background: linear-gradient(160deg, #f7edd6, #f3e8cf 55%, #e9dab8);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(150, 110, 50, 0.22);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  animation: revealCard 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.parchment-card.card-leave {
+  pointer-events: none !important;
+  animation: cardLeave 0.6s cubic-bezier(0.35, 0, 0.2, 1) forwards;
+}
+
+@keyframes revealCard {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.8) rotate(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1.6deg);
+  }
+}
+
+@keyframes cardLeave {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-1.6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70px) scale(0.9) rotate(-3deg);
+  }
+}
+
+/* Floating Hearts (.fh) */
+.fh {
+  position: absolute;
+  bottom: 34px;
+  left: var(--x, 50%);
+  font-size: 1.4rem;
+  pointer-events: none;
+  animation: floatup 1.5s ease-out forwards;
+}
+
+@keyframes floatup {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -140px) scale(1.3);
+  }
+}
+
+/* Flying Bottle Throw Animation (.flying-wrapper) */
+.flying-wrapper {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  width: 36px;
+  z-index: 50;
+  pointer-events: none;
+  animation: fly-smooth 2.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.flying-wrapper svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 240, 0.35));
+}
+
+@keyframes fly-smooth {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-50%, 15vh) scale(0.98);
+    opacity: 0.9;
+  }
+  35% {
+    transform: translate(-50%, 12vh) scale(0.97);
+  }
+  100% {
+    transform: translate(-50%, -15vh) scale(0.8) rotate(-5deg);
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* Throwback bottle drift-away (.throwback-wrapper) */
+.throwback-wrapper {
+  position: fixed;
+  left: 50%;
+  top: 55%;
+  width: 38px;
+  z-index: 5;
+  pointer-events: none;
+  animation: drift-away 2.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.throwback-wrapper svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(143, 227, 240, 0.45));
+}
+
+@keyframes drift-away {
+  0% {
+    transform: translate(-50%, -15px) scale(0.9) rotate(-12deg);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, 15px) scale(1) rotate(6deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(-50% + 15px), 25px) scale(0.92) rotate(-6deg);
+    opacity: 0.9;
+  }
+  75% {
+    transform: translate(calc(-50% + 45px), 10px) scale(0.78) rotate(10deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(calc(-50% + 80px), -15px) scale(0.55) rotate(18deg);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}

@@ -342,7 +342,7 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
               )}
 
               {/* REVEALED LETTER VIEW */}
-              {(activeBottle?.isOpened || revealedLetter?.id === activeBottle?.id) && (
+              {activeBottle && (activeBottle.isOpened || revealedLetter?.id === activeBottle.id) && (
                 <section className="w-full rounded-2xl bg-surface-container/90 backdrop-blur-xl p-space-lg border border-primary/30 shadow-xl flex flex-col gap-3">
                   <div className="flex items-center justify-between border-b border-surface-container pb-2">
                     <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">

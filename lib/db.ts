@@ -16,7 +16,9 @@ import {
   WeeklyMoodData,
   DayMoodPoint,
   WarmReplyCard,
-  JournalSummary
+  JournalSummary,
+  GlobalChatMessage,
+  SeaAnnouncement
 } from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
@@ -44,6 +46,8 @@ interface DatabaseSchema {
   appeals: Appeal[];
   safetyFlags: SafetyFlag[];
   decisionLogs: DecisionLog[];
+  globalChatMessages?: GlobalChatMessage[];
+  seaAnnouncements?: SeaAnnouncement[];
   lastResetDate?: string;
 }
 
@@ -183,10 +187,11 @@ class Database {
     text: string;
     topic: TopicType;
     mood: MoodType;
-    allowShare: boolean;
+    allowShare?: boolean;
     mode?: 'normal' | 'journey' | 'timed';
     durationDays?: number;
     allowFar?: boolean;
+    nickname?: string;
   }): Bottle {
     const { isLocked, reason } = this.checkDeviceLock(params.authorDevice);
     if (isLocked) {
@@ -231,6 +236,7 @@ class Database {
     const bottle: Bottle = {
       id: bottleId,
       authorDevice: params.authorDevice,
+      nickname: params.nickname?.trim().slice(0, 20) || undefined,
       text: trimmedText,
       topic: params.topic,
       mood: params.mood,
@@ -939,6 +945,135 @@ class Database {
     this.data.lastResetDate = now;
     this.save();
     return { expiredCount, timestamp: now };
+  }
+
+  // --- Global Chat Operations (Trò chuyện trên biển) ---
+  public getGlobalChatMessages(limit = 40): GlobalChatMessage[] {
+    if (!this.data.globalChatMessages || this.data.globalChatMessages.length === 0) {
+      // Seed sample comforting community chats
+      const now = Date.now();
+      this.data.globalChatMessages = [
+        {
+          id: 'chat-seed-1',
+          authorDevice: 'system-1',
+          nickname: 'Gió Biển',
+          text: 'Chào cả nhà, đêm nay biển êm và bầu trời đầy sao. Chúc ai đó đang buồn sẽ sớm tìm lại bình yên.',
+          createdAt: new Date(now - 3600000).toISOString(),
+          heartsCount: 18
+        },
+        {
+          id: 'chat-seed-2',
+          authorDevice: 'system-2',
+          nickname: 'Người Qua Đường',
+          text: 'Vừa vớt được một lá thư tâm sự rất chân thành. Gửi ngàn cái ôm đến người bạn phương xa.',
+          createdAt: new Date(now - 1800000).toISOString(),
+          heartsCount: 29
+        },
+        {
+          id: 'chat-seed-3',
+          authorDevice: 'system-3',
+          nickname: 'Trăng Đêm',
+          text: 'Dù hôm nay có mệt mỏi thế nào, bạn cũng đã làm rất tốt rồi. Ngủ một giấc thật ngon nhé.',
+          createdAt: new Date(now - 600000).toISOString(),
+          heartsCount: 42
+        }
+      ];
+      this.save();
+    }
+
+    return [...this.data.globalChatMessages]
+      .filter(m => !m.isReported)
+      .slice(-limit);
+  }
+
+  public sendGlobalChatMessage(params: {
+    authorDevice: string;
+    text: string;
+    nickname?: string;
+  }): GlobalChatMessage {
+    if (!this.data.globalChatMessages) {
+      this.data.globalChatMessages = [];
+    }
+    const cleanText = params.text.trim().slice(0, 300);
+    const msg: GlobalChatMessage = {
+      id: 'chat-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      authorDevice: params.authorDevice,
+      nickname: params.nickname?.trim().slice(0, 20) || undefined,
+      text: cleanText,
+      createdAt: new Date().toISOString(),
+      heartsCount: 0
+    };
+    this.data.globalChatMessages.push(msg);
+    if (this.data.globalChatMessages.length > 200) {
+      this.data.globalChatMessages = this.data.globalChatMessages.slice(-200);
+    }
+    this.save();
+    return msg;
+  }
+
+  public deleteGlobalChatMessage(messageId: string, deviceId: string): boolean {
+    if (!this.data.globalChatMessages) return false;
+    const idx = this.data.globalChatMessages.findIndex(
+      m => m.id === messageId && m.authorDevice === deviceId
+    );
+    if (idx !== -1) {
+      this.data.globalChatMessages.splice(idx, 1);
+      this.save();
+      return true;
+    }
+    return false;
+  }
+
+  public heartGlobalChatMessage(messageId: string): number {
+    if (!this.data.globalChatMessages) return 0;
+    const msg = this.data.globalChatMessages.find(m => m.id === messageId);
+    if (msg) {
+      msg.heartsCount = (msg.heartsCount || 0) + 1;
+      this.save();
+      return msg.heartsCount;
+    }
+    return 0;
+  }
+
+  public reportGlobalChatMessage(messageId: string): boolean {
+    if (!this.data.globalChatMessages) return false;
+    const msg = this.data.globalChatMessages.find(m => m.id === messageId);
+    if (msg) {
+      msg.isReported = true;
+      this.save();
+      return true;
+    }
+    return false;
+  }
+
+  // --- Sea Announcement & Community Bulletin ---
+  public getActiveSeaAnnouncement(): SeaAnnouncement {
+    const defaultAnnouncement: SeaAnnouncement = {
+      id: 'sea-bulletin-today',
+      title: 'Bản tin biển đêm 21:00',
+      content: 'Đêm nay đại dương đón nhận hơn 7,580 bức thư trôi dạt. Chúc bạn tìm thấy một chốn bình yên.',
+      type: 'notice',
+      reactions: { heart: 246, wave: 182, sparkle: 310 },
+      active: true,
+      createdAt: new Date().toISOString()
+    };
+
+    if (!this.data.seaAnnouncements || this.data.seaAnnouncements.length === 0) {
+      this.data.seaAnnouncements = [defaultAnnouncement];
+      this.save();
+      return defaultAnnouncement;
+    }
+    return this.data.seaAnnouncements.find(a => a.active) || defaultAnnouncement;
+  }
+
+  public reactSeaAnnouncement(announcementId: string, reaction: 'heart' | 'wave' | 'sparkle'): { heart: number; wave: number; sparkle: number } {
+    const ann = this.getActiveSeaAnnouncement();
+    if (ann && ann.reactions) {
+      ann.reactions[reaction] = (ann.reactions[reaction] || 0) + 1;
+      this.save();
+      return ann.reactions;
+    }
+    return { heart: 0, wave: 0, sparkle: 0 };
   }
 
   // For testing: reset to seed

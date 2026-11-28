@@ -6,6 +6,7 @@ export type TopicType =
   | 'Cô đơn'
   | 'Xa nhà'
   | 'Bản thân'
+  | 'Tâm sự'
   | 'Khác';
 
 export type MoodType =
@@ -63,6 +64,7 @@ export interface BottleReply {
 export interface Bottle {
   id: string;
   authorDevice: string;
+  nickname?: string;
   text: string;
   topic: TopicType;
   mood: MoodType;
@@ -84,6 +86,27 @@ export interface Bottle {
   heartsCount?: number;
   replies?: BottleReply[];
   distanceNauticalMiles?: number;
+}
+
+export interface GlobalChatMessage {
+  id: string;
+  authorDevice: string;
+  nickname?: string;
+  text: string;
+  createdAt: string;
+  heartsCount?: number;
+  isReported?: boolean;
+}
+
+export interface SeaAnnouncement {
+  id: string;
+  title: string;
+  content: string;
+  type: 'notice' | 'poll';
+  pollOptions?: { id: string; text: string; votes: number }[];
+  reactions: { heart: number; wave: number; sparkle: number };
+  active: boolean;
+  createdAt: string;
 }
 
 export interface Device {

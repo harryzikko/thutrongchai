@@ -622,10 +622,10 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
                   </div>
                   <div className="flex flex-col">
                     <span className="font-headline-sm text-headline-sm text-secondary-fixed leading-none">
-                      Một người lạ viết
+                      {bottle.nickname ? `Thư từ ${bottle.nickname}` : 'Một người lạ viết'}
                     </span>
                     <span className="font-body-sm text-body-sm text-on-surface-variant/80 mt-0.5">
-                      Trôi dạt từ vùng biển xa xôi • Đêm nay
+                      {bottle.nickname ? 'Gửi gắm qua đại dương • Đêm nay' : 'Trôi dạt từ vùng biển xa xôi • Đêm nay'}
                     </span>
                   </div>
                 </div>
@@ -653,8 +653,8 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
               </div>
             </div>
 
-            {/* Central Opened Letter Card */}
-            <div className="relative w-full rounded-xl bg-surface-container-low/90 backdrop-blur-xl p-space-lg shadow-xl overflow-hidden">
+            {/* Central Opened Letter Card (Desktop slight tilt -1.6deg, mobile 0deg) */}
+            <div className="relative w-full rounded-2xl bg-[#081b33]/90 border border-cyan-400/20 backdrop-blur-xl p-space-lg shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden sm:-rotate-[1.6deg] rotate-0 transition-transform duration-300">
               <div className="relative z-10 flex flex-col space-y-4">
                 <div className="flex justify-between items-center opacity-60">
                   <span className="material-symbols-outlined text-primary text-[28px]">

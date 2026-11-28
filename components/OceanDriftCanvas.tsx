@@ -10,6 +10,7 @@ interface OceanDriftCanvasProps {
   selectedMoodLabel?: string | null;
   isAudioPlaying?: boolean;
   isModalOpen?: boolean;
+  announcementBanner?: React.ReactNode;
 }
 
 interface BottleItem {
@@ -42,7 +43,8 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
   onOpenMoodSheet,
   selectedMoodLabel,
   isAudioPlaying = false,
-  isModalOpen = false
+  isModalOpen = false,
+  announcementBanner
 }) => {
   const [hoveredBottleId, setHoveredBottleId] = useState<number | null>(null);
   const [clickRipples, setClickRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -220,7 +222,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
   ];
 
   // Natural concentric water ripples with bioluminescent bloom
-  const handleOceanClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleOceanClick = (e: React.MouseEvent<any>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -268,7 +270,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
   return (
     <div
       onClick={handleOceanClick}
-      className="relative w-full h-full min-h-[100dvh] flex flex-col justify-between overflow-hidden select-none cursor-pointer"
+      className="relative w-full h-full max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none cursor-pointer"
       style={{
         background: 'linear-gradient(180deg, #050f1d 0%, #0a1c36 26%, #0d2547 38%, #07172b 100%)'
       }}
@@ -331,10 +333,10 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           2. POETIC APP HEADER
          ========================================================================= */}
       <div
-        className={`relative pt-8 sm:pt-12 px-4 flex flex-col items-center text-center pointer-events-none transition-opacity duration-300 ${
+        className={`relative pt-14 sm:pt-7 px-4 flex flex-col items-center text-center pointer-events-none transition-opacity duration-300 ${
           isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
-        style={{ zIndex: 20 }}
+        style={{ zIndex: 60 }}
       >
         <h1 className="font-serif text-2xl sm:text-3xl text-white font-normal tracking-wide drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
           Thư Trong Chai
@@ -344,7 +346,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
         </p>
 
         {/* Live Drift Status Pill */}
-        <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#102744]/85 border border-[#234d7d]/60 shadow-[0_4px_16px_rgba(0,10,24,0.5)] backdrop-blur-md pointer-events-auto">
+        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#102744]/85 border border-[#234d7d]/60 shadow-[0_4px_16px_rgba(0,10,24,0.5)] backdrop-blur-md pointer-events-auto">
           <span className="material-symbols-outlined text-[14px] text-cyan-300">
             waves
           </span>
@@ -366,6 +368,13 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
             <span>{selectedMoodLabel ? `Tâm trạng: ${selectedMoodLabel}` : 'Hôm nay bạn thế nào?'}</span>
             <span className="material-symbols-outlined text-[12px] opacity-70">expand_more</span>
           </button>
+        )}
+
+        {/* Sea Announcement Banner in Natural Flow */}
+        {announcementBanner && (
+          <div className="mt-2 w-full flex justify-center pointer-events-auto">
+            {announcementBanner}
+          </div>
         )}
       </div>
 
@@ -756,10 +765,10 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
           10. BOTTOM ACTION BUTTONS
          ========================================================================= */}
       <div
-        className={`relative mt-auto pb-7 pt-3 flex items-center justify-center gap-3 px-4 transition-opacity duration-300 ${
+        className={`relative pb-6 sm:pb-8 pt-2 flex items-center justify-center gap-3 px-4 transition-opacity duration-300 ${
           isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
-        style={{ zIndex: 20 }}
+        style={{ zIndex: 60 }}
       >
         {/* "Thả xuống biển" CTA */}
         <button
@@ -767,7 +776,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
             e.stopPropagation();
             if (onWriteBottle) onWriteBottle();
           }}
-          className="w-38 sm:w-44 py-3 rounded-full bg-[#0d2745]/90 hover:bg-[#13355c] border border-[#23507d]/70 text-white font-serif text-sm shadow-[0_4px_20px_rgba(0,10,24,0.7)] backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center justify-center tracking-wide"
+          className="px-5 sm:px-8 py-3 rounded-full min-w-[140px] sm:min-w-[176px] bg-[#0d2745]/95 hover:bg-[#13355c] border border-[#2b588c] text-white font-serif text-sm shadow-[0_4px_22px_rgba(0,10,24,0.85)] ring-1 ring-cyan-400/20 backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center justify-center tracking-wide whitespace-nowrap"
         >
           <span>Thả xuống biển</span>
         </button>
@@ -775,7 +784,7 @@ export const OceanDriftCanvas: React.FC<OceanDriftCanvasProps> = ({
         {/* "Vớt một chai" CTA with Animated Fishing Effect */}
         <button
           onClick={handleBottomFishClick}
-          className="w-38 sm:w-44 py-3 rounded-full bg-[#0d2745]/90 hover:bg-[#13355c] border border-[#23507d]/70 text-white font-serif text-sm shadow-[0_4px_20px_rgba(0,10,24,0.7)] backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center justify-center tracking-wide"
+          className="px-5 sm:px-8 py-3 rounded-full min-w-[140px] sm:min-w-[176px] bg-[#0d2745]/95 hover:bg-[#13355c] border border-[#2b588c] text-white font-serif text-sm shadow-[0_4px_22px_rgba(0,10,24,0.85)] ring-1 ring-cyan-400/20 backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center justify-center tracking-wide whitespace-nowrap"
         >
           <span>Vớt một chai</span>
         </button>

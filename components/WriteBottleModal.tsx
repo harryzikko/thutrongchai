@@ -24,6 +24,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   const [selectedTopic, setSelectedTopic] = useState<TopicType>('Tình cảm');
   const [selectedMood, setSelectedMood] = useState<MoodType>('Bình yên');
   const [message, setMessage] = useState('');
+  const [nickname, setNickname] = useState('');
   const [allowFar, setAllowFar] = useState(true);
   const [allowShare, setAllowShare] = useState(false);
   const [mode, setMode] = useState<'drift' | 'timed'>('drift');
@@ -52,6 +53,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
         body: JSON.stringify({
           authorDevice: deviceId,
           text: message,
+          nickname: nickname.trim() || undefined,
           topic: selectedTopic,
           mood: selectedMood,
           allowFar: mode === 'drift' ? allowFar : false,
@@ -215,8 +217,21 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
             className="w-full bg-transparent text-secondary-fixed placeholder:text-secondary/40 font-body-md text-body-md focus:outline-none resize-none leading-relaxed selection:bg-primary-container selection:text-on-primary"
           />
 
+          {/* Optional Nickname input */}
+          <div className="pt-2 pb-1 border-t border-surface-container/40 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[15px] text-primary/70">badge</span>
+            <input
+              type="text"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              maxLength={20}
+              placeholder="Biệt danh ký tên (tùy chọn, để trống = Ẩn danh)"
+              className="bg-transparent text-secondary-fixed text-xs placeholder:text-secondary/40 focus:outline-none flex-1 font-body-sm"
+            />
+          </div>
+
           {/* Card footer */}
-          <div className="flex items-center justify-between pt-3 border-t border-surface-container/40">
+          <div className="flex items-center justify-between pt-2 border-t border-surface-container/30">
             <div className="flex items-center space-x-1 text-secondary/60">
               <span className="material-symbols-outlined text-[16px]">fingerprint</span>
               <span className="font-label-sm text-label-sm">Bảo mật hoàn toàn</span>

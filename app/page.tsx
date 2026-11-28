@@ -17,6 +17,8 @@ import { JourneyModal } from '@/components/JourneyModal';
 import { JournalModal } from '@/components/JournalModal';
 import { BreathingExerciseModal } from '@/components/BreathingExerciseModal';
 import { OceanDriftCanvas } from '@/components/OceanDriftCanvas';
+import { GlobalChatModal } from '@/components/GlobalChatModal';
+import { SeaAnnouncementBanner } from '@/components/SeaAnnouncementBanner';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -30,6 +32,7 @@ export default function HomePage() {
   // Modals state
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishOpen, setIsFishOpen] = useState(false);
+  const [isGlobalChatOpen, setIsGlobalChatOpen] = useState(false);
   const [isTimedOpen, setIsTimedOpen] = useState(false);
   const [isJourneyOpen, setIsJourneyOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
@@ -111,6 +114,7 @@ export default function HomePage() {
   const isAnyModalOpen =
     isWriteOpen ||
     isFishOpen ||
+    isGlobalChatOpen ||
     isJourneyOpen ||
     isJournalOpen ||
     isTimedOpen ||
@@ -125,30 +129,30 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="relative w-full min-h-[100dvh] h-screen overflow-hidden bg-[#091730] flex flex-col justify-between select-none">
-      {/* Top Right Floating Actions Row matching mobile reference screenshot */}
+      <div className="relative w-full h-[100dvh] overflow-hidden bg-[#091730] flex flex-col justify-between select-none">
+      {/* Top Right Floating Actions Row matching mobile & desktop layout */}
       <div
         className={`fixed top-3 right-3 sm:top-4 sm:right-6 z-40 flex items-center gap-1.5 sm:gap-2.5 transition-opacity duration-300 ${
           isAnyModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        {/* 1. Chat bubble button with orange notification badge (Journey bottles) */}
+        {/* 1. Global Chat ("Trò chuyện trên biển") with unread indicator badge */}
         <button
-          onClick={() => setIsJourneyOpen(true)}
-          title="Chai hải trình & phản hồi trôi dạt"
-          aria-label="Chai hải trình"
+          onClick={() => setIsGlobalChatOpen(true)}
+          title="Trò chuyện trên biển (Cộng đồng ẩn danh)"
+          aria-label="Trò chuyện trên biển"
           className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">chat_bubble</span>
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#ff5722] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
-            {dockedCount > 0 ? dockedCount : 1}
+          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">forum</span>
+          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#00e5ff] text-[#002228] text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs animate-pulse">
+            ●
           </span>
         </button>
 
-        {/* 2. Scroll note button with blue notification badge (Journal & Mood wave) */}
+        {/* 2. Scroll note button (Nhật ký & Rương thư) */}
         <button
           onClick={() => setIsJournalOpen(true)}
-          title="Nhật ký & Sóng cảm xúc"
+          title="Nhật ký & Rương thư"
           aria-label="Nhật ký"
           className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-amber-200 hover:text-white transition-all active:scale-95"
         >
@@ -158,7 +162,22 @@ export default function HomePage() {
           </span>
         </button>
 
-        {/* 3. Soundscape toggle button (Waves & Rain) */}
+        {/* 3. Journey chain button (Chai hải trình 5 chặng) */}
+        <button
+          onClick={() => setIsJourneyOpen(true)}
+          title="Chai hải trình trôi dạt"
+          aria-label="Chai hải trình"
+          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
+        >
+          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">explore</span>
+          {dockedCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#ff5722] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
+              {dockedCount}
+            </span>
+          )}
+        </button>
+
+        {/* 4. Soundscape toggle button (Waves & Rain) */}
         <button
           onClick={handleAudioToggle}
           title={isAudioPlaying ? 'Tắt tiếng sóng biển' : 'Bật tiếng sóng biển & mưa đêm'}
@@ -177,7 +196,7 @@ export default function HomePage() {
           )}
         </button>
 
-        {/* 4. Lifebuoy / Support button (Safe Sanctuary & SOS Hotline) */}
+        {/* 5. Support & SOS Hotline (Safe Sanctuary) */}
         <button
           onClick={() => setIsSosOpen(true)}
           title="Đường dây nâng đỡ cảm xúc an toàn (111, 096 306 1414)"
@@ -187,7 +206,7 @@ export default function HomePage() {
           <span className="material-symbols-outlined text-[17px] sm:text-[19px]">support</span>
         </button>
 
-        {/* 5. Timed Bottles / Capsule Button (Direct on desktop, popover on mobile) */}
+        {/* 6. Timed Bottles / Capsule Button (Direct on desktop, popover on mobile) */}
         <button
           onClick={() => setIsTimedOpen(true)}
           title="Chai hẹn giờ tương lai"
@@ -197,7 +216,7 @@ export default function HomePage() {
           <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
         </button>
 
-        {/* 6. Admin Queue Button (Direct on desktop, popover on mobile) */}
+        {/* 7. Admin Queue Button (Direct on desktop, popover on mobile) */}
         <button
           onClick={() => setIsAdminQueueOpen(true)}
           title="Hàng chờ kiểm duyệt admin & An toàn"
@@ -228,18 +247,28 @@ export default function HomePage() {
                 }}
                 className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
               >
-                <span className="material-symbols-outlined text-[16px] text-amber-300">hourglass_top</span>
+                <span className="material-symbols-outlined text-[16px] text-amber-200">hourglass_top</span>
                 <span>Chai hẹn giờ tương lai</span>
+              </button>
+              <button
+                onClick={() => {
+                  setIsMoreMenuOpen(false);
+                  setIsBreathingOpen(true);
+                }}
+                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
+              >
+                <span className="material-symbols-outlined text-[16px] text-cyan-300">air</span>
+                <span>Bài tập thở 1 phút</span>
               </button>
               <button
                 onClick={() => {
                   setIsMoreMenuOpen(false);
                   setIsAdminQueueOpen(true);
                 }}
-                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-cyan-300 transition-all text-left"
+                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
               >
-                <span className="material-symbols-outlined text-[16px] text-cyan-300">admin_panel_settings</span>
-                <span>Hàng chờ Admin</span>
+                <span className="material-symbols-outlined text-[16px] text-primary">admin_panel_settings</span>
+                <span>Kiểm duyệt & An toàn</span>
               </button>
             </div>
           )}
@@ -284,6 +313,7 @@ export default function HomePage() {
         selectedMoodLabel={selectedMood ? MOODS.find(m => m.id === selectedMood)?.label : null}
         isAudioPlaying={isAudioPlaying}
         isModalOpen={isAnyModalOpen}
+        announcementBanner={!isAnyModalOpen ? <SeaAnnouncementBanner /> : null}
       />
 
       {/* P1(a): Slide-up Mood Check-in Sheet */}
@@ -443,6 +473,12 @@ export default function HomePage() {
       <TimedBottlesModal
         isOpen={isTimedOpen}
         onClose={() => setIsTimedOpen(false)}
+        deviceId={deviceId}
+      />
+
+      <GlobalChatModal
+        isOpen={isGlobalChatOpen}
+        onClose={() => setIsGlobalChatOpen(false)}
         deviceId={deviceId}
       />
 

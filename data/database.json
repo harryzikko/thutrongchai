@@ -1,0 +1,74 @@
+{
+  "devices": [
+    {
+      "deviceId": "single-reader-dev",
+      "warningScore": 0,
+      "isLocked": false,
+      "createdAt": "2026-11-28T09:23:59.534Z",
+      "lastActive": "2026-11-28T09:23:59.534Z"
+    }
+  ],
+  "bottles": [
+    {
+      "id": "seed-bottle-1",
+      "authorDevice": "system-seed-1",
+      "text": "Đêm nay thành phố mưa to lắm. Mình vừa kết thúc một ngày dài kiệt sức và cảm thấy dường như không ai hiểu những gì mình đang chịu đựng. Đôi khi chỉ ước có một nơi để thốt ra tiếng thở dài mà không sợ bị phán xét. Nếu bạn cũng đang thức muộn như mình, mong bạn đừng quá khắt khe với bản thân...",
+      "topic": "Cô đơn",
+      "mood": "Buồn",
+      "mode": "normal",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowShare": true,
+      "isSensitive": false,
+      "expiresAt": "2026-12-05T09:23:59.534Z",
+      "createdAt": "2026-11-28T09:23:59.533Z",
+      "heartsCount": 24
+    },
+    {
+      "id": "seed-bottle-2",
+      "authorDevice": "system-seed-2",
+      "text": "Mọi chuyện rồi sẽ nhẹ nhõm như bọt sóng, đêm nay bạn cứ yên tâm ngủ ngon nhé. Ngày mai sẽ là một ngày dịu dàng hơn.",
+      "topic": "Bản thân",
+      "mood": "Bình yên",
+      "mode": "normal",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowShare": true,
+      "isSensitive": false,
+      "expiresAt": "2026-12-05T09:23:59.534Z",
+      "createdAt": "2026-11-28T09:23:59.533Z",
+      "heartsCount": 42
+    },
+    {
+      "id": "seed-bottle-3",
+      "authorDevice": "system-seed-3",
+      "text": "Sợ những kỳ vọng và áp lực công việc đang đè nặng lên vai. Thả một chút bấp bênh này vào biển để mai thức dậy lòng thanh thản hơn.",
+      "topic": "Công việc",
+      "mood": "Mệt",
+      "mode": "normal",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowShare": false,
+      "isSensitive": false,
+      "expiresAt": "2026-12-05T09:23:59.534Z",
+      "createdAt": "2026-11-28T09:23:59.533Z",
+      "heartsCount": 15
+    }
+  ],
+  "seenBottles": [
+    {
+      "deviceId": "single-reader-dev",
+      "bottleId": "seed-bottle-2",
+      "seenAt": "2026-11-28T09:23:59.534Z"
+    },
+    {
+      "deviceId": "single-reader-dev",
+      "bottleId": "seed-bottle-3",
+      "seenAt": "2026-11-28T09:23:59.535Z"
+    }
+  ],
+  "moodLogs": [],
+  "reports": [],
+  "appeals": [],
+  "safetyFlags": []
+}

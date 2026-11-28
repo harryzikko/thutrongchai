@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mẫu Thẻ Chia Sẻ Story (9:16) - Thư Trong Chai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #000814;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .quote-font {
+      font-family: 'Fraunces', serif;
+    }
+    .glass-card {
+      background: rgba(9, 28, 53, 0.45);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(95, 209, 198, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .active-variant-ring {
+      box-shadow: 0 0 0 2px #5fd1c6, 0 0 16px rgba(95, 209, 198, 0.5);
+    }
+    .wave-line {
+      opacity: 0.15;
+      stroke-dasharray: 4 6;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8">
+
+  <div class="flex flex-col items-center max-w-md w-full mx-auto">
+    <!-- Story Canvas Container (Aspect ratio 9:16 ~ 1080x1920) -->
+    <div id="storyCard" class="relative w-full aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-8 sm:p-10 select-none transition-all duration-700 bg-gradient-to-b from-[#02132c] via-[#052243] to-[#020b18]">
+      
+      <!-- Ambient Ocean Light Orbs -->
+      <div id="glowTop" class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#5fd1c6]/15 blur-3xl pointer-events-none transition-all duration-700"></div>
+      <div id="glowCenter" class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#38bdf8]/10 blur-3xl pointer-events-none transition-all duration-700"></div>
+      <div id="glowBottom" class="absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-[#5fd1c6]/10 blur-3xl pointer-events-none transition-all duration-700"></div>
+
+      <!-- Subtle Star / Water Sparkles (Pure CSS/SVG) -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-30" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20%" cy="15%" r="1" fill="#fff" opacity="0.6"/>
+        <circle cx="85%" cy="22%" r="1.5" fill="#5fd1c6" opacity="0.8"/>
+        <circle cx="75%" cy="12%" r="1" fill="#fff" opacity="0.5"/>
+        <circle cx="15%" cy="75%" r="1" fill="#fff" opacity="0.4"/>
+        <circle cx="88%" cy="80%" r="1.5" fill="#38bdf8" opacity="0.6"/>
+        <path d="M-50,600 Q150,580 350,620 T750,590" fill="none" stroke="#5fd1c6" stroke-width="1" class="wave-line"/>
+        <path d="M-50,630 Q180,650 380,610 T780,640" fill="none" stroke="#38bdf8" stroke-width="0.8" class="wave-line"/>
+      </svg>
+
+      <!-- Story Top Header (Minimal tag) -->
+      <div class="relative z-10 flex items-center justify-between pt-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#5fd1c6] animate-pulse"></span>
+          <span class="text-[11px] font-medium tracking-wider text-slate-300 uppercase">Thư vớt từ biển đêm</span>
+        </div>
+        <span class="text-xs text-slate-400 font-light tracking-widest">02:14 AM</span>
+      </div>
+
+      <!-- Center Content: Floating Bottle + Quote Card -->
+      <div class="relative z-10 my-auto flex flex-col items-center text-center px-2">
+        
+        <!-- Small Floating Bottle Graphic -->
+        <div class="relative mb-6 group">
+          <div class="absolute -inset-3 rounded-full bg-[#5fd1c6]/20 blur-xl"></div>
+          <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-b from-white/15 to-white/5 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-lg shadow-[#5fd1c6]/10">
+            <!-- Elegant Glass Bottle SVG -->
+            <svg class="w-8 h-8 text-[#5fd1c6] transition-transform duration-500 hover:rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2h4"/>
+              <path d="M11 2v3a2 2 0 0 1-.6 1.4L9 8v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V8l-1.4-1.6A2 2 0 0 1 13 5V2"/>
+              <path d="M9 13c1.5 1 4.5 1 6 0" stroke-width="1.3"/>
+              <path d="M10 16.5c1 .5 3 .5 4 0" stroke-width="1.3"/>
+              <circle cx="12" cy="11" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Elegant Quote Block -->
+        <div class="relative w-full glass-card rounded-3xl p-6 sm:p-8">
+          <!-- Ambient quote mark -->
+          <div class="text-5xl quote-font italic text-[#5fd1c6]/30 leading-none select-none -mb-3 text-left">“</div>
+          
+          <p id="quoteText" class="quote-font text-2xl sm:text-[27px] font-normal italic leading-relaxed text-slate-100 tracking-wide text-center px-1">
+            Mọi chuyện rồi sẽ nhẹ nhõm như bọt sóng, đêm nay bạn cứ yên tâm ngủ ngon nhé.
+          </p>
+
+          <div class="mt-6 flex items-center justify-center gap-3">
+            <span class="h-px w-8 bg-gradient-to-r from-transparent to-[#5fd1c6]/40"></span>
+            <span class="text-xs uppercase tracking-widest text-[#5fd1c6]/90 font-medium">Gửi từ một người lạ</span>
+            <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#5fd1c6]/40"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Story Footer: App Identity & Link -->
+      <div class="relative z-10 text-center pb-2">
+        <div class="inline-flex items-center gap-2 mb-2 text-xs font-medium tracking-wide text-slate-300">
+          <svg class="w-3.5 h-3.5 text-[#5fd1c6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12c3-2 6-2 9 0s6 2 9 0"/>
+            <path d="M2 17c3-2 6-2 9 0s6 2 9 0"/>
+          </svg>
+          <span>Thư Trong Chai</span>
+        </div>
+        <p class="text-[11px] font-light text-slate-400/90 tracking-wider">
+          bienxanhchualanh.vercel.app
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Variant Selector Toolbar (Interactive demonstration) -->
+    <div class="w-full mt-6 p-4 rounded-2xl bg-[#091c35]/80 border border-slate-800/80 backdrop-blur-md flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 font-medium">Phối màu:</span>
+        <button onclick="setTheme('teal')" id="btnTeal" class="w-7 h-7 rounded-full bg-gradient-to-br from-[#02132c] via-[#052243] to-[#5fd1c6] active-variant-ring transition-all" title="Calm Teal"></button>
+        <button onclick="setTheme('amber')" id="btnAmber" class="w-7 h-7 rounded-full bg-gradient-to-br from-[#1c0f04] via-[#331c0e] to-[#f59e0b] border border-white/10 transition-all" title="Warm Amber"></button>
+        <button onclick="setTheme('violet')" id="btnViolet" class="w-7 h-7 rounded-full bg-gradient-to-br from-[#110726] via-[#211145] to-[#a855f7] border border-white/10 transition-all" title="Soft Violet"></button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="changeQuote()" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 transition-colors">
+          Đổi câu trích dẫn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      "Mọi chuyện rồi sẽ nhẹ nhõm như bọt sóng, đêm nay bạn cứ yên tâm ngủ ngon nhé.",
+      "Biển đêm mênh mông nhưng không hề cô độc, luôn có những người gửi cái ôm đến bạn.",
+      "Bạn đã kiên cường vượt qua cả ngày dài rồi. Hãy thả lỏng và thở thật êm...",
+      "Những điều dịu dàng nhất vẫn đang lặng lẽ trôi dạt đến bờ biển của bạn."
+    ];
+    let quoteIndex = 0;
+
+    function changeQuote() {
+      quoteIndex = (quoteIndex + 1) % quotes.length;
+      const el = document.getElementById('quoteText');
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(6px)';
+      el.style.transition = 'all 0.3s ease';
+      setTimeout(() => {
+        el.innerText = quotes[quoteIndex];
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 300);
+    }
+
+    function setTheme(variant) {
+      const card = document.getElementById('storyCard');
+      const glowTop = document.getElementById('glowTop');
+      const glowCenter = document.getElementById('glowCenter');
+      const glowBottom = document.getElementById('glowBottom');
+      const btnTeal = document.getElementById('btnTeal');
+      const btnAmber = document.getElementById('btnAmber');
+      const btnViolet = document.getElementById('btnViolet');
+
+      // reset rings
+      [btnTeal, btnAmber, btnViolet].forEach(btn => btn.classList.remove('active-variant-ring'));
+
+      if (variant === 'teal') {
+        btnTeal.classList.add('active-variant-ring');
+        card.className = "relative w-full aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-8 sm:p-10 select-none transition-all duration-700 bg-gradient-to-b from-[#02132c] via-[#052243] to-[#020b18]";
+        glowTop.className = "absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#5fd1c6]/15 blur-3xl pointer-events-none transition-all duration-700";
+        glowCenter.className = "absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#38bdf8]/10 blur-3xl pointer-events-none transition-all duration-700";
+        glowBottom.className = "absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-[#5fd1c6]/10 blur-3xl pointer-events-none transition-all duration-700";
+      } else if (variant === 'amber') {
+        btnAmber.classList.add('active-variant-ring');
+        card.className = "relative w-full aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-8 sm:p-10 select-none transition-all duration-700 bg-gradient-to-b from-[#1c0f04] via-[#2f190a] to-[#0c0502]";
+        glowTop.className = "absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#f59e0b]/15 blur-3xl pointer-events-none transition-all duration-700";
+        glowCenter.className = "absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#fbbf24]/10 blur-3xl pointer-events-none transition-all duration-700";
+        glowBottom.className = "absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-[#d97706]/15 blur-3xl pointer-events-none transition-all duration-700";
+      } else if (variant === 'violet') {
+        btnViolet.classList.add('active-variant-ring');
+        card.className = "relative w-full aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-8 sm:p-10 select-none transition-all duration-700 bg-gradient-to-b from-[#110726] via-[#1d0d3d] to-[#080214]";
+        glowTop.className = "absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#c084fc]/15 blur-3xl pointer-events-none transition-all duration-700";
+        glowCenter.className = "absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#a855f7]/10 blur-3xl pointer-events-none transition-all duration-700";
+        glowBottom.className = "absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-[#818cf8]/15 blur-3xl pointer-events-none transition-all duration-700";
+      }
+    }
+  </script>
+</body>
+</html>

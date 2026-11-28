@@ -1,0 +1,88 @@
+export type TopicType =
+  | 'Áp lực thi cử'
+  | 'Công việc'
+  | 'Gia đình'
+  | 'Tình cảm'
+  | 'Cô đơn'
+  | 'Xa nhà'
+  | 'Bản thân'
+  | 'Khác';
+
+export type MoodType =
+  | 'Bình yên'
+  | 'Vui'
+  | 'Mệt'
+  | 'Lo âu'
+  | 'Buồn'
+  | 'Cô đơn';
+
+export type BottleMode = 'normal' | 'journey' | 'timed';
+export type BottleStatus = 'drifting' | 'docked' | 'expired' | 'held' | 'removed';
+
+export interface Bottle {
+  id: string;
+  authorDevice: string;
+  text: string;
+  topic: TopicType;
+  mood: MoodType;
+  mode: BottleMode;
+  status: BottleStatus;
+  hopsCount: number;
+  allowShare: boolean;
+  isSensitive: boolean;
+  recoveryCode?: string | null;
+  openAt?: string | null;
+  expiresAt: string;
+  createdAt: string;
+  heartsCount?: number;
+}
+
+export interface Device {
+  deviceId: string;
+  warningScore: number;
+  isLocked: boolean;
+  lockedUntil?: string | null;
+  createdAt: string;
+  lastActive: string;
+}
+
+export interface MoodLog {
+  id: string;
+  deviceId: string;
+  date: string; // YYYY-MM-DD
+  mood: MoodType;
+  createdAt: string;
+}
+
+export interface SeenBottle {
+  deviceId: string;
+  bottleId: string;
+  seenAt: string;
+}
+
+export interface Report {
+  id: string;
+  reporterDevice: string;
+  bottleId: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface Appeal {
+  id: string;
+  deviceId: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+  reviewedAt?: string | null;
+}
+
+export interface SafetyFlag {
+  id: string;
+  targetType: 'bottle' | 'reply';
+  targetId: string;
+  tier: 1 | 2 | 3;
+  matchedPattern?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+}

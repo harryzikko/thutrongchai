@@ -135,3 +135,34 @@ export interface SafetyFlag {
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }
+
+export interface DayMoodPoint {
+  date: string;
+  dayOfWeek: string;
+  mood: MoodType | null;
+  score: number;
+}
+
+export interface WeeklyMoodData {
+  days: DayMoodPoint[];
+  dominantMood: MoodType | null;
+  summaryTitle: string;
+  summaryBadge: string;
+}
+
+export interface WarmReplyCard {
+  id: string;
+  bottleId: string;
+  text: string;
+  senderTag: string;
+  timeAgo: string;
+  heartsCount: number;
+  createdAt: string;
+  bottleTopic?: string;
+}
+
+export interface JournalSummary {
+  sentCount: number;
+  driftingCount: number;
+  empathyCount: number;
+}

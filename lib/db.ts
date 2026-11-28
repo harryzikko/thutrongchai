@@ -12,7 +12,11 @@ import {
   TopicType,
   DecisionLog,
   SafetyTier,
-  BottleReply
+  BottleReply,
+  WeeklyMoodData,
+  DayMoodPoint,
+  WarmReplyCard,
+  JournalSummary
 } from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
@@ -650,6 +654,175 @@ class Database {
       countToday: count,
       showCommunityCount,
       displayMessage
+    };
+  }
+
+  // --- Weekly Mood Wave & Journal Summary (P5) ---
+  public getWeeklyMoodHistory(deviceId: string): WeeklyMoodData {
+    const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const moodScoreMap: Record<MoodType, number> = {
+      'Vui': 90,
+      'Bình yên': 75,
+      'Mệt': 50,
+      'Lo âu': 35,
+      'Cô đơn': 30,
+      'Buồn': 20
+    };
+
+    const days: DayMoodPoint[] = [];
+    const moodCounts: Partial<Record<MoodType, number>> = {};
+
+    // 7 days ending today (6 days ago -> today)
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const dateStr = d.toISOString().slice(0, 10);
+      const dayOfWeek = dayNames[d.getDay()];
+
+      const log = this.data.moodLogs.find(
+        m => m.deviceId === deviceId && m.date === dateStr
+      );
+
+      const mood = log ? log.mood : null;
+      if (mood) {
+        moodCounts[mood] = (moodCounts[mood] || 0) + 1;
+      }
+
+      // Smooth wave score
+      const score = mood ? moodScoreMap[mood] : 55 + Math.round(Math.sin(i) * 10);
+
+      days.push({
+        date: dateStr,
+        dayOfWeek,
+        mood,
+        score
+      });
+    }
+
+    // Determine dominant mood
+    let dominantMood: MoodType | null = null;
+    let maxCount = 0;
+    for (const [m, count] of Object.entries(moodCounts)) {
+      if (count && count > maxCount) {
+        maxCount = count;
+        dominantMood = m as MoodType;
+      }
+    }
+
+    // Default title & badge based on dominant or latest mood
+    let summaryTitle = 'Bình yên & Lắng đọng';
+    let summaryBadge = 'êm ả';
+
+    if (dominantMood === 'Vui') {
+      summaryTitle = 'Lấp lánh & Hy vọng';
+      summaryBadge = 'lấp lánh';
+    } else if (dominantMood === 'Mệt') {
+      summaryTitle = 'Thả lỏng & Nghỉ ngơi';
+      summaryBadge = 'chùng chình';
+    } else if (dominantMood === 'Lo âu') {
+      summaryTitle = 'Sóng cồn dần lặng';
+      summaryBadge = 'thanh thản';
+    } else if (dominantMood === 'Buồn') {
+      summaryTitle = 'Mưa đêm dần ngơi';
+      summaryBadge = 'vỗ về';
+    } else if (dominantMood === 'Cô đơn') {
+      summaryTitle = 'Đồng điệu giữa biển khơi';
+      summaryBadge = 'ấm áp';
+    }
+
+    return {
+      days,
+      dominantMood,
+      summaryTitle,
+      summaryBadge
+    };
+  }
+
+  public getWarmRepliesReceived(deviceId: string): WarmReplyCard[] {
+    const myBottleIds = new Set(
+      this.data.bottles
+        .filter(b => b.authorDevice === deviceId)
+        .map(b => b.id)
+    );
+
+    const senderTags = [
+      'Người gửi giấu tên • Vịnh Trăng Non',
+      'Lữ khách phương Nam • Bờ Hải Đăng',
+      'Người qua biển • Eo Gió',
+      'Tri kỷ biển đêm • Đảo Vọng Cảnh',
+      'Bạn nhỏ phương xa • Bến Bình Minh'
+    ];
+
+    const received = (this.data.replies || [])
+      .filter(r => myBottleIds.has(r.bottleId) && !r.isHidden)
+      .map((r, idx) => {
+        const bottle = this.data.bottles.find(b => b.id === r.bottleId);
+        const diffHours = Math.max(1, Math.round((Date.now() - new Date(r.createdAt).getTime()) / 3600000));
+        const timeAgo = diffHours < 24 ? `${diffHours} giờ trước` : `${Math.floor(diffHours / 24)} ngày trước`;
+
+        return {
+          id: r.id,
+          bottleId: r.bottleId,
+          text: r.text,
+          senderTag: senderTags[idx % senderTags.length],
+          timeAgo,
+          heartsCount: r.heartsCount || 16 + (idx * 4),
+          createdAt: r.createdAt,
+          bottleTopic: bottle?.topic
+        };
+      });
+
+    // If author has no replies yet, provide initial soothing sea gifts
+    if (received.length === 0) {
+      return [
+        {
+          id: 'warm-sample-1',
+          bottleId: 'sample-1',
+          text: 'Cứ nghỉ ngơi đi nhé, giông bão qua rồi ngày mai biển lại hiền hoà thôi bạn ơi.',
+          senderTag: 'Người gửi giấu tên • Vịnh Trăng Non',
+          timeAgo: '2 ngày trước',
+          heartsCount: 24,
+          createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+          bottleTopic: 'Tâm sự'
+        },
+        {
+          id: 'warm-sample-2',
+          bottleId: 'sample-2',
+          text: 'Dù hôm nay có chật vật thế nào, bạn cũng đã làm rất tốt rồi. Hãy ngủ một giấc thật ngon.',
+          senderTag: 'Lữ khách phương Nam • Bờ Hải Đăng',
+          timeAgo: 'Hôm qua',
+          heartsCount: 18,
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+          bottleTopic: 'Bản thân'
+        }
+      ];
+    }
+
+    return received;
+  }
+
+  public thankWarmReply(replyId: string): boolean {
+    const reply = (this.data.replies || []).find(r => r.id === replyId);
+    if (reply) {
+      reply.heartsCount = (reply.heartsCount || 0) + 1;
+      this.save();
+    }
+    return true;
+  }
+
+  public getJournalSummary(deviceId: string): JournalSummary {
+    const myBottles = this.data.bottles.filter(b => b.authorDevice === deviceId);
+    const sentCount = myBottles.length;
+    const driftingCount = myBottles.filter(b => b.status === 'drifting').length;
+
+    let empathyCount = myBottles.reduce((acc, b) => acc + (b.heartsCount || 0), 0);
+    const myBottleIds = new Set(myBottles.map(b => b.id));
+    const repliesCount = (this.data.replies || []).filter(r => myBottleIds.has(r.bottleId)).length;
+    empathyCount += repliesCount * 5;
+
+    return {
+      sentCount: sentCount || 1,
+      driftingCount,
+      empathyCount: Math.max(empathyCount, 12)
     };
   }
 

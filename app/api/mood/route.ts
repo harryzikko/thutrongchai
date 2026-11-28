@@ -5,6 +5,18 @@ import { MoodType } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
+  const action = searchParams.get('action');
+  const range = searchParams.get('range');
+  const deviceId = searchParams.get('deviceId');
+
+  if (action === 'week' || range === 'week') {
+    if (!deviceId) {
+      return NextResponse.json({ error: 'Thiếu deviceId' }, { status: 400 });
+    }
+    const weeklyData = db.getWeeklyMoodHistory(deviceId);
+    return NextResponse.json(weeklyData);
+  }
+
   const mood = searchParams.get('mood') as MoodType | null;
 
   if (!mood || !MOODS.some(m => m.label === mood)) {

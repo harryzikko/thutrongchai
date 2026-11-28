@@ -10,6 +10,7 @@ interface WriteBottleModalProps {
   deviceId: string;
   onSuccess: () => void;
   onSafetyHeld?: (bottleId?: string) => void;
+  onShowBreathingExercise?: () => void;
 }
 
 export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
@@ -17,7 +18,8 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   onClose,
   deviceId,
   onSuccess,
-  onSafetyHeld
+  onSafetyHeld,
+  onShowBreathingExercise
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<TopicType>('Tình cảm');
   const [selectedMood, setSelectedMood] = useState<MoodType>('Bình yên');
@@ -85,6 +87,9 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
       setMessage('');
       onSuccess();
       onClose();
+      if (onShowBreathingExercise) {
+        onShowBreathingExercise();
+      }
     } catch (err: any) {
       setError(err.message || 'Lỗi gửi chai thư');
     } finally {

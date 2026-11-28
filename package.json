@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test tests/p1_mood.test.ts tests/p1_topic_filter.test.ts tests/p1_share_card.test.ts tests/existing_features.test.ts tests/p2_normalization.test.ts tests/p2_safety_layer.test.ts tests/p3_timed_bottle.test.ts tests/p4_journey.test.ts"
+    "test": "tsx --test tests/p1_mood.test.ts tests/p1_topic_filter.test.ts tests/p1_share_card.test.ts tests/existing_features.test.ts tests/p2_normalization.test.ts tests/p2_safety_layer.test.ts tests/p3_timed_bottle.test.ts tests/p4_journey.test.ts tests/p5_journal_mood.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.83.0",

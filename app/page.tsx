@@ -14,6 +14,8 @@ import { SafetySupportModal } from '@/components/SafetySupportModal';
 import { AdminQueueModal } from '@/components/AdminQueueModal';
 import { TimedBottlesModal } from '@/components/TimedBottlesModal';
 import { JourneyModal } from '@/components/JourneyModal';
+import { JournalModal } from '@/components/JournalModal';
+import { BreathingExerciseModal } from '@/components/BreathingExerciseModal';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -29,6 +31,8 @@ export default function HomePage() {
   const [isFishOpen, setIsFishOpen] = useState(false);
   const [isTimedOpen, setIsTimedOpen] = useState(false);
   const [isJourneyOpen, setIsJourneyOpen] = useState(false);
+  const [isJournalOpen, setIsJournalOpen] = useState(false);
+  const [isBreathingOpen, setIsBreathingOpen] = useState(false);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [isSafetySupportOpen, setIsSafetySupportOpen] = useState(false);
   const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
@@ -357,14 +361,14 @@ export default function HomePage() {
               </button>
 
               <button
-                onClick={() => setIsJourneyOpen(true)}
+                onClick={() => setIsJournalOpen(true)}
                 className="inline-flex items-center gap-space-xs py-2 px-3.5 rounded-full bg-surface-container/60 text-secondary-fixed hover:text-primary transition-colors duration-200 group border border-outline-variant/30 text-xs relative"
               >
                 <span className="material-symbols-outlined text-[16px] text-primary">
-                  explore
+                  ssid_chart
                 </span>
                 <span className="font-label-md text-label-md">
-                  Nhật ký hải trình
+                  Nhật ký & Sóng cảm xúc
                 </span>
                 {dockedCount > 0 && (
                   <span className="flex h-2 w-2 relative">
@@ -392,7 +396,7 @@ export default function HomePage() {
           </button>
           <button
             type="button"
-            onClick={() => setIsJourneyOpen(true)}
+            onClick={() => setIsJournalOpen(true)}
             className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-all duration-300 relative"
           >
             <span className="material-symbols-outlined text-[24px]">history_edu</span>
@@ -418,6 +422,7 @@ export default function HomePage() {
         onClose={() => setIsWriteOpen(false)}
         deviceId={deviceId}
         onSafetyHeld={() => setIsSafetySupportOpen(true)}
+        onShowBreathingExercise={() => setIsBreathingOpen(true)}
         onSuccess={() => {
           fetch('/api/bottles?action=count')
             .then(res => res.json())
@@ -476,6 +481,21 @@ export default function HomePage() {
         onClose={() => setIsJourneyOpen(false)}
         deviceId={deviceId}
         onOpenShareCard={(b) => setShareBottle(b)}
+      />
+
+      <JournalModal
+        isOpen={isJournalOpen}
+        onClose={() => setIsJournalOpen(false)}
+        deviceId={deviceId}
+        onOpenBottle={(b) => {
+          setIsJourneyOpen(true);
+        }}
+        onOpenWrite={() => setIsWriteOpen(true)}
+      />
+
+      <BreathingExerciseModal
+        isOpen={isBreathingOpen}
+        onClose={() => setIsBreathingOpen(false)}
       />
 
       <TimedBottlesModal

@@ -46,3 +46,113 @@
   border: 1px solid rgba(95, 209, 198, 0.18);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
+
+/* =========================================================================
+   Unbottling & Scroll Unrolling Ceremony Keyframes
+   ========================================================================= */
+@keyframes corkPopFly {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-10px, -45px) rotate(-18deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(-32px, -100px) rotate(-55deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-55px, -150px) rotate(-85deg);
+    opacity: 0;
+  }
+}
+
+@keyframes corkSparkleBurst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes scrollExtractFloat {
+  0% {
+    transform: translateY(0) scale(0.95);
+  }
+  50% {
+    transform: translateY(-90px) scale(1.05) rotate(2.5deg);
+  }
+  100% {
+    transform: translateY(-165px) scale(1.15) rotate(0deg);
+  }
+}
+
+@keyframes scrollUnrollOpen {
+  0% {
+    transform: scaleY(0.12) scaleX(0.45);
+    opacity: 0.4;
+    filter: blur(3px);
+  }
+  50% {
+    transform: scaleY(0.7) scaleX(0.92);
+    opacity: 0.88;
+    filter: blur(1px);
+  }
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+@keyframes bottleFloatCeremony {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes warmGoldenGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 16px rgba(253, 230, 138, 0.45)) drop-shadow(0 0 32px rgba(95, 209, 198, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 32px rgba(253, 230, 138, 0.85)) drop-shadow(0 0 55px rgba(95, 209, 198, 0.65));
+  }
+}
+
+.animate-cork-pop {
+  animation: corkPopFly 0.8s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+.animate-cork-sparkle {
+  animation: corkSparkleBurst 0.75s ease-out forwards;
+}
+
+.animate-scroll-extract {
+  animation: scrollExtractFloat 1s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.animate-scroll-unroll {
+  animation: scrollUnrollOpen 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+}
+
+.animate-bottle-float-ceremony {
+  animation: bottleFloatCeremony 4s ease-in-out infinite;
+}
+
+.animate-warm-glow {
+  animation: warmGoldenGlow 3s ease-in-out infinite;
+}

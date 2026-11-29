@@ -38,39 +38,27 @@ jobs:
       - name: Expo Prebuild (Generate Native iOS Project)
         run: npx expo prebuild --platform ios --clean --no-install
 
-      - name: Configure Pods & Install
+      - name: Install CocoaPods
         run: |
           cd ios
-          ruby -e '
-          content = File.read("Podfile")
-          hook = "    installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings[\"CODE_SIGNING_ALLOWED\"] = \"NO\"; c.build_settings[\"CODE_SIGNING_REQUIRED\"] = \"NO\" } }\n"
-          if content.include?("post_install do |installer|")
-            content.sub!("post_install do |installer|", "post_install do |installer|\n" + hook)
-          else
-            content += "\npost_install do |installer|\n" + hook + "end\n"
-          end
-          File.write("Podfile", content)
-          '
           pod install
 
-      - name: Build iOS Release Package for Device (.app)
+      - name: Build iOS Package for Device (.app with Ad-Hoc Signature)
         run: |
           cd ios
-          xcodebuild clean build \
+          xcodebuild \
             -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
-            -configuration Release \
-            -sdk iphoneos \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            DEVELOPMENT_TEAM=""
+            CODE_SIGNING_ALLOWED=YES
 
       - name: Package .IPA for Testing / Sideloading
         run: |
-          cd ios/build/Build/Products/Release-iphoneos
+          cd ios/build/Build/Products/Debug-iphoneos
           mkdir -p Payload
           cp -r *.app Payload/
           zip -r thutrongchai.ipa Payload
@@ -79,6 +67,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: thutrongchai-ios-ipa
-          path: mobile/ios/build/Build/Products/Release-iphoneos/thutrongchai.ipa
+          path: mobile/ios/build/Build/Products/Debug-iphoneos/thutrongchai.ipa
           if-no-files-found: error
           retention-days: 14

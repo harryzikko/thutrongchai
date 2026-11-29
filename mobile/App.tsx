@@ -10,6 +10,7 @@ import {
   Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import { OceanBackground } from './src/components/OceanBackground';
@@ -27,6 +28,9 @@ import { SoundService } from './src/services/soundService';
 import { MonetizationService } from './src/services/monetizationService';
 import { Bottle, UserQuota } from './src/types';
 
+// Prevent native splash screen from hiding before initial JS setup completes
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
 const { width } = Dimensions.get('window');
 
 class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean; error: Error | null }> {
@@ -37,7 +41,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.warn('App crashed:', error, errorInfo);
+    console.warn('App crashed caught by ErrorBoundary:', error, errorInfo);
   }
 
   render() {
@@ -61,10 +65,25 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   }
 }
 
-export default function App() {
-  const [fontsLoaded] = useFonts({
+function InnerOceanApp() {
+  const [fontsLoaded, fontError] = useFonts({
     ...Ionicons.font
   });
+  const [timeoutPassed, setTimeoutPassed] = useState(false);
+
+  useEffect(() => {
+    // Safety fallback: if font loading takes > 800ms, proceed to show the app anyway!
+    const timer = setTimeout(() => setTimeoutPassed(true), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isReady = fontsLoaded || !!fontError || timeoutPassed;
+
+  useEffect(() => {
+    if (isReady) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [isReady]);
 
   // Modal Visibility State
   const [isWriteOpen, setIsWriteOpen] = useState(false);
@@ -82,8 +101,12 @@ export default function App() {
   const bobAnim = useRef(new Animated.Value(0)).current;
 
   const refreshQuota = async () => {
-    const q = await MonetizationService.getQuota();
-    setQuota(q);
+    try {
+      const q = await MonetizationService.getQuota();
+      setQuota(q);
+    } catch {
+      // Keep default
+    }
   };
 
   useEffect(() => {
@@ -157,13 +180,12 @@ export default function App() {
     outputRange: ['-3deg', '4deg']
   });
 
-  if (!fontsLoaded) {
+  if (!isReady) {
     return <View style={{ flex: 1, backgroundColor: '#040d1a' }} />;
   }
 
   return (
-    <ErrorBoundary>
-      <OceanBackground>
+    <OceanBackground>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea}>
         {/* Top App Bar */}
@@ -338,6 +360,13 @@ export default function App() {
         onQuotaUpdated={refreshQuota}
       />
       </OceanBackground>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <InnerOceanApp />
     </ErrorBoundary>
   );
 }

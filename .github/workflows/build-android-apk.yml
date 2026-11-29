@@ -51,12 +51,18 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Expo Prebuild (Generate Native Android Project)
-        run: npx expo prebuild --platform android --clean --no-install
+        run: |
+          npx expo prebuild --platform android --clean --no-install
+          # Enforce stable Paper architecture (avoids Fabric TurboModules startup crashes on Android devices)
+          sed -i 's/newArchEnabled=true/newArchEnabled=false/g' android/gradle.properties
 
       - name: Copy Vector Icon Fonts to Android Assets
         run: |
           mkdir -p android/app/src/main/assets/fonts
-          find node_modules -name "*.ttf" -exec cp {} android/app/src/main/assets/fonts/ \; 2>/dev/null || true
+          # Use -L to dereference symlinks created by pnpm
+          find -L node_modules -name "*.ttf" -exec cp -f {} android/app/src/main/assets/fonts/ \; 2>/dev/null || true
+          echo "Copied fonts:"
+          ls -la android/app/src/main/assets/fonts/
 
       - name: Make Gradle executable
         run: chmod +x android/gradlew
@@ -65,6 +71,7 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease \
+            -PnewArchEnabled=false \
             -Pandroid.enableMinifyInReleaseBuilds=false \
             -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
             --no-daemon --stacktrace

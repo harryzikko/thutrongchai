@@ -43,20 +43,25 @@ jobs:
           cd ios
           pod install
 
-      - name: Build iOS Package for Device (.app with Ad-Hoc Signature)
+      - name: Build iOS Package for Device (.app)
         run: |
           cd ios
-          xcodebuild -list -workspace thutrongchai.xcworkspace
-          xcodebuild \
+          echo "Building iOS native project with Xcode..."
+          xcodebuild build-for-testing \
             -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             ENABLE_USER_SCRIPT_SANDBOXING=NO \
-            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=YES
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" > xcode_build.log 2>&1 || {
+              echo "=== XCODEBUILD FAILED. LAST 50 LINES OF LOG: ==="
+              tail -n 50 xcode_build.log
+              exit 1
+            }
 
       - name: Package .IPA for Testing / Sideloading
         run: |
@@ -82,3 +87,12 @@ jobs:
           path: mobile/ios/output/thutrongchai.ipa
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload Xcode Log on Failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-build-log
+          path: mobile/ios/xcode_build.log
+          if-no-files-found: ignore
+          retention-days: 7

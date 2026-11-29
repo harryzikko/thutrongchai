@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { TOPICS, MOODS } from '@/lib/constants';
 import { MoodType, TopicType } from '@/lib/types';
 
@@ -49,6 +49,75 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [createdRecoveryCode, setCreatedRecoveryCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  // Desktop horizontal drag & scroll for topic strip
+  const topicScrollRef = useRef<HTMLDivElement>(null);
+  const [isTopicDragging, setIsTopicDragging] = useState(false);
+  const [topicStartX, setTopicStartX] = useState(0);
+  const [topicScrollLeft, setTopicScrollLeft] = useState(0);
+  const [hasTopicDragged, setHasTopicDragged] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateTopicScrollButtons = () => {
+    const el = topicScrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 5);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 5);
+  };
+
+  useEffect(() => {
+    updateTopicScrollButtons();
+    const t = setTimeout(updateTopicScrollButtons, 120);
+    window.addEventListener('resize', updateTopicScrollButtons);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', updateTopicScrollButtons);
+    };
+  }, [isOpen]);
+
+  const handleTopicMouseDown = (e: React.MouseEvent) => {
+    const el = topicScrollRef.current;
+    if (!el) return;
+    setIsTopicDragging(true);
+    setTopicStartX(e.pageX - el.offsetLeft);
+    setTopicScrollLeft(el.scrollLeft);
+    setHasTopicDragged(false);
+  };
+
+  const handleTopicMouseMove = (e: React.MouseEvent) => {
+    if (!isTopicDragging) return;
+    e.preventDefault();
+    const el = topicScrollRef.current;
+    if (!el) return;
+    const x = e.pageX - el.offsetLeft;
+    const walk = (x - topicStartX) * 1.5;
+    if (Math.abs(walk) > 4) {
+      setHasTopicDragged(true);
+    }
+    el.scrollLeft = topicScrollLeft - walk;
+    updateTopicScrollButtons();
+  };
+
+  const handleTopicMouseUpOrLeave = () => {
+    setIsTopicDragging(false);
+  };
+
+  const handleTopicWheel = (e: React.WheelEvent) => {
+    const el = topicScrollRef.current;
+    if (!el) return;
+    if (e.deltaY !== 0) {
+      el.scrollLeft += e.deltaY;
+      updateTopicScrollButtons();
+    }
+  };
+
+  const scrollTopicsBy = (offset: number) => {
+    const el = topicScrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: offset, behavior: 'smooth' });
+    setTimeout(updateTopicScrollButtons, 250);
+  };
 
   const getMinDateTimeLocal = () => {
     const d = new Date(Date.now() + 10 * 60000); // Tối thiểu 10 phút sau
@@ -307,28 +376,80 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
               <span className="material-symbols-outlined text-[16px] text-cyan-300">waves</span>
               Chọn chủ đề tâm sự
             </label>
-            <span className="text-[11px] text-cyan-300/60">Bắt buộc</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-cyan-300/50 hidden sm:inline-block font-sans">
+                Kéo chuột hoặc lăn bánh xe để xem thêm
+              </span>
+              <span className="text-[11px] text-cyan-300/60">Bắt buộc</span>
+            </div>
           </div>
 
-          {/* Chips scroll wrap */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4 sm:-mx-0 sm:px-0">
-            {TOPICS.map((topic) => {
-              const isSelected = selectedTopic === topic;
-              return (
+          {/* Chips scroll wrap with navigation arrows & drag */}
+          <div className="relative group/topic">
+            {/* Left arrow button */}
+            {canScrollLeft && (
+              <div className="absolute left-0 top-0 bottom-1 z-10 flex items-center pr-3 bg-gradient-to-r from-[#0a182e] via-[#0a182e]/80 to-transparent">
                 <button
-                  key={topic}
                   type="button"
-                  onClick={() => setSelectedTopic(topic)}
-                  className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-serif transition-all duration-200 ${
-                    isSelected
-                      ? 'bg-[#8fe3f0]/25 text-[#8fe3f0] border border-[#8fe3f0] shadow-[0_0_12px_rgba(143,227,240,0.35)] font-semibold scale-105'
-                      : 'bg-[#152e4e]/70 border border-[#2b588c]/50 text-[#cfe6f5]/75 hover:text-white hover:bg-[#1b3d68]'
-                  }`}
+                  onClick={() => scrollTopicsBy(-160)}
+                  className="w-7 h-7 rounded-full bg-[#122b4d]/90 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 flex items-center justify-center shadow-lg transition-all active:scale-90"
+                  aria-label="Cuộn sang trái"
                 >
-                  {topic}
+                  <span className="material-symbols-outlined text-[16px]">chevron_left</span>
                 </button>
-              );
-            })}
+              </div>
+            )}
+
+            {/* Right arrow button */}
+            {canScrollRight && (
+              <div className="absolute right-0 top-0 bottom-1 z-10 flex items-center pl-3 bg-gradient-to-l from-[#0a182e] via-[#0a182e]/80 to-transparent">
+                <button
+                  type="button"
+                  onClick={() => scrollTopicsBy(160)}
+                  className="w-7 h-7 rounded-full bg-[#122b4d]/90 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 flex items-center justify-center shadow-lg transition-all active:scale-90"
+                  aria-label="Cuộn sang phải"
+                >
+                  <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                </button>
+              </div>
+            )}
+
+            <div
+              ref={topicScrollRef}
+              onMouseDown={handleTopicMouseDown}
+              onMouseMove={handleTopicMouseMove}
+              onMouseUp={handleTopicMouseUpOrLeave}
+              onMouseLeave={handleTopicMouseUpOrLeave}
+              onWheel={handleTopicWheel}
+              onScroll={updateTopicScrollButtons}
+              className={`flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar -mx-4 px-4 sm:-mx-0 sm:px-0 select-none transition-colors ${
+                isTopicDragging ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+            >
+              {TOPICS.map((topic) => {
+                const isSelected = selectedTopic === topic;
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={(e) => {
+                      if (hasTopicDragged) {
+                        e.preventDefault();
+                        return;
+                      }
+                      setSelectedTopic(topic);
+                    }}
+                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-serif transition-all duration-200 ${
+                      isSelected
+                        ? 'bg-[#8fe3f0]/25 text-[#8fe3f0] border border-[#8fe3f0] shadow-[0_0_12px_rgba(143,227,240,0.35)] font-semibold scale-105'
+                        : 'bg-[#152e4e]/70 border border-[#2b588c]/50 text-[#cfe6f5]/75 hover:text-white hover:bg-[#1b3d68]'
+                    }`}
+                  >
+                    {topic}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

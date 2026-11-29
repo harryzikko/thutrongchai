@@ -3,7 +3,20 @@ node_modules/
 out/
 build/
 dist/
+*.tsbuildinfo
 .env*.local
 *.log
 .DS_Store
 data/*.local.json
+
+# SSH keys & secrets
+id_ed25519*
+*.pem
+*.key
+
+# Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+

@@ -1,0 +1,69 @@
+name: Build iOS (Native & Simulator)
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Build & Verify iOS Native
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup CocoaPods
+        run: sudo gem install cocoapods
+
+      - name: Install mobile dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Expo Prebuild (Generate Native iOS Project)
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Install Pods
+        run: |
+          cd ios
+          pod install
+
+      - name: Build iOS Simulator App (.app)
+        run: |
+          xcodebuild -workspace ios/thutrongchai.xcworkspace \
+            -scheme thutrongchai \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Compress iOS App Artifact
+        run: |
+          cd ios/build/Build/Products/Debug-iphonesimulator
+          zip -r thutrongchai-ios-simulator.zip thutrongchai.app
+
+      - name: Upload iOS Simulator Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: thutrongchai-ios-simulator
+          path: mobile/ios/build/Build/Products/Debug-iphonesimulator/thutrongchai-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -16,8 +16,10 @@ export const SeaAnnouncementBanner: React.FC<SeaAnnouncementBannerProps> = ({ on
     fetch('/api/announcement')
       .then((res) => res.json())
       .then((data) => {
-        if (data.announcement) {
+        if (data.announcement && data.announcement.active !== false) {
           setAnnouncement(data.announcement);
+        } else {
+          setAnnouncement(null);
         }
       })
       .catch(() => {});

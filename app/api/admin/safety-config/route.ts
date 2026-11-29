@@ -6,9 +6,14 @@ import {
   updateSafetyPhrase,
   deleteSafetyPhrase
 } from '@/lib/safety';
+import { verifyAdminRequest } from '@/lib/adminAuth';
 
 export async function GET(req: NextRequest) {
   try {
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const hotlines = getHotlines();
     const phrases = getSafetyPhrases();
 
@@ -26,6 +31,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const body = await req.json();
     const { action, phrase, id } = body;
 

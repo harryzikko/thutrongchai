@@ -978,15 +978,25 @@ class Database {
   }
 
   // --- Sea Announcement & Community Bulletin ---
-  public getActiveSeaAnnouncement(): SeaAnnouncement {
+  public getActiveSeaAnnouncement(): SeaAnnouncement | null {
     if (this.data.seaAnnouncements && this.data.seaAnnouncements.length > 0) {
       const active = this.data.seaAnnouncements.find(a => a.active);
       if (active) return active;
+      // When announcements exist in DB but none is marked active, strictly return null
+      return null;
     }
 
-    // Dynamic real status calculated from real active drifting bottles
+    // Default template if DB was never configured
+    return null;
+  }
+
+  public getLatestSeaAnnouncement(): SeaAnnouncement {
+    if (this.data.seaAnnouncements && this.data.seaAnnouncements.length > 0) {
+      return this.data.seaAnnouncements[0];
+    }
+
     const realDriftCount = this.getActiveDriftBottlesCount();
-    const liveAnnouncement: SeaAnnouncement = {
+    const defaultAnn: SeaAnnouncement = {
       id: 'sea-bulletin-live',
       title: 'Bản tin biển đêm',
       content: realDriftCount > 0
@@ -997,7 +1007,7 @@ class Database {
       active: true,
       createdAt: new Date().toISOString()
     };
-    return liveAnnouncement;
+    return defaultAnn;
   }
 
   public updateSeaAnnouncement(params: {
@@ -1050,7 +1060,7 @@ class Database {
   }
 
   public reactSeaAnnouncement(announcementId: string, reaction: 'heart' | 'wave' | 'sparkle'): { heart: number; wave: number; sparkle: number } {
-    const ann = this.getActiveSeaAnnouncement();
+    const ann = this.data.seaAnnouncements?.find(a => a.id === announcementId) || this.getActiveSeaAnnouncement();
     if (ann && ann.reactions) {
       ann.reactions[reaction] = (ann.reactions[reaction] || 0) + 1;
       this.save();

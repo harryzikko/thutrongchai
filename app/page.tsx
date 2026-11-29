@@ -21,6 +21,7 @@ import { GlobalChatModal } from '@/components/GlobalChatModal';
 import { SeaAnnouncementBanner } from '@/components/SeaAnnouncementBanner';
 import { SupportModal } from '@/components/SupportModal';
 import { NetFishingOverlay } from '@/components/NetFishingOverlay';
+import { AdminLoginModal } from '@/components/AdminLoginModal';
 
 export default function HomePage() {
   const [deviceId, setDeviceId] = useState<string>('');
@@ -52,6 +53,8 @@ export default function HomePage() {
   const [dockedCount, setDockedCount] = useState<number>(0);
   const [isMoodSheetOpen, setIsMoodSheetOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
 
   useEffect(() => {
     const id = getOrCreateDeviceId();
@@ -84,6 +87,30 @@ export default function HomePage() {
         }
       })
       .catch(() => {});
+
+    // Check admin session
+    fetch('/api/admin/auth')
+      .then(res => res.json())
+      .then(data => {
+        if (data.authenticated) setIsAdmin(true);
+      })
+      .catch(() => {});
+
+    // Secret shortcut Ctrl+Shift+A or Cmd+Shift+A
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setIsAdminLoginOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    // Check ?admin=1 query param
+    if (typeof window !== 'undefined' && window.location.search.includes('admin=1')) {
+      setIsAdminLoginOpen(true);
+    }
+
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   // P1(a): Select Daily Mood
@@ -135,7 +162,7 @@ export default function HomePage() {
     setTimeout(() => {
       setIsNetDropping(false);
       setIsFishOpen(true);
-    }, 1800);
+    }, 2350);
   };
 
   const isAnyModalOpen =
@@ -244,15 +271,17 @@ export default function HomePage() {
             <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
           </button>
 
-          {/* 7. Admin Queue Button (Direct on desktop, popover on mobile) */}
-          <button
-            onClick={() => setIsAdminQueueOpen(true)}
-            title="Hàng chờ kiểm duyệt admin & An toàn"
-            aria-label="Hàng chờ admin"
-            className="hidden sm:flex w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md items-center justify-center text-secondary hover:text-primary transition-all active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-          </button>
+          {/* 7. Admin Queue Button (ONLY VISIBLE TO AUTHENTICATED ADMIN) */}
+          {isAdmin && (
+            <button
+              onClick={() => setIsAdminQueueOpen(true)}
+              title="Hàng chờ kiểm duyệt admin & An toàn"
+              aria-label="Hàng chờ admin"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-cyan-400/60 shadow-[0_0_16px_rgba(143,227,240,0.3)] backdrop-blur-md flex items-center justify-center text-[#8fe3f0] hover:text-white transition-all active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[17px] sm:text-[18px]">admin_panel_settings</span>
+            </button>
+          )}
 
           {/* Mobile More Actions Menu Toggle */}
           <div className="relative sm:hidden">
@@ -288,16 +317,18 @@ export default function HomePage() {
                   <span className="material-symbols-outlined text-[16px] text-cyan-300">air</span>
                   <span>Bài tập thở 1 phút</span>
                 </button>
-                <button
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    setIsAdminQueueOpen(true);
-                  }}
-                  className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
-                >
-                  <span className="material-symbols-outlined text-[16px] text-primary">admin_panel_settings</span>
-                  <span>Kiểm duyệt & An toàn</span>
-                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      setIsAdminQueueOpen(true);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-[#8fe3f0] hover:text-white transition-all text-left"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-[#8fe3f0]">admin_panel_settings</span>
+                    <span>Kiểm duyệt & An toàn</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -531,6 +562,15 @@ export default function HomePage() {
         onClose={() => setIsAppealOpen(false)}
         onSubmitted={() => {
           setDeviceLockStatus({ isLocked: false });
+        }}
+      />
+
+      <AdminLoginModal
+        isOpen={isAdminLoginOpen}
+        onClose={() => setIsAdminLoginOpen(false)}
+        onSuccess={() => {
+          setIsAdmin(true);
+          setIsAdminQueueOpen(true);
         }}
       />
     </>

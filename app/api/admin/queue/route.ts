@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAdminRequest } from '@/lib/adminAuth';
 
 export async function GET(req: NextRequest) {
   try {
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const queue = db.getAdminQueue();
     const logs = db.getDecisionLogs();
 
@@ -21,6 +26,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const body = await req.json();
     const { bottleId, adminId, decision, reason } = body;
 

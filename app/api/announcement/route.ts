@@ -1,14 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAdminRequest } from '@/lib/adminAuth';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const all = searchParams.get('all') === 'true';
+    const admin = searchParams.get('admin') === 'true';
 
     if (all) {
       const announcements = db.getAllSeaAnnouncements();
       return NextResponse.json({ announcements });
+    }
+
+    if (admin) {
+      const announcement = db.getLatestSeaAnnouncement();
+      return NextResponse.json({ announcement });
     }
 
     const announcement = db.getActiveSeaAnnouncement();
@@ -33,6 +40,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Admin create or update announcement
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const { title, content, type, active, id, resetReactions } = body;
     if (!title || !content) {
       return NextResponse.json({ error: 'Tiêu đề và nội dung không được để trống' }, { status: 400 });
@@ -55,6 +66,10 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    if (!verifyAdminRequest(req)) {
+      return NextResponse.json({ error: 'Truy cập bị từ chối: Yêu cầu quyền quản trị viên' }, { status: 401 });
+    }
+
     const body = await req.json();
     const { id, title, content, type, active, resetReactions } = body;
 

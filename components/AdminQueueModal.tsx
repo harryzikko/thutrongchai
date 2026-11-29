@@ -66,7 +66,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
 
   const fetchAnnouncement = async () => {
     try {
-      const res = await fetch('/api/announcement');
+      const res = await fetch('/api/announcement?admin=true');
       const data = await res.json();
       if (res.ok && data.announcement) {
         setAnnouncement(data.announcement);
@@ -207,13 +207,27 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
             </p>
           </div>
         </div>
-        <button
-          onClick={onClose}
-          aria-label="Đóng"
-          className="w-10 h-10 flex items-center justify-center rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={async () => {
+              await fetch('/api/admin/auth', { method: 'DELETE' });
+              onClose();
+              if (typeof window !== 'undefined') window.location.href = '/';
+            }}
+            title="Đăng xuất quản trị"
+            className="px-3 py-1.5 rounded-full bg-red-950/70 hover:bg-red-900 border border-red-500/40 text-red-200 text-xs font-serif transition-all flex items-center gap-1 active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[16px]">logout</span>
+            <span className="hidden sm:inline">Đăng xuất</span>
+          </button>
+          <button
+            onClick={onClose}
+            aria-label="Đóng"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
       </header>
 
       {/* Navigation Tabs */}

@@ -1,4 +1,4 @@
-name: Build iOS (Native & Simulator)
+name: Build iOS (IPA & Simulator)
 
 on:
   push:
@@ -10,8 +10,8 @@ on:
 
 jobs:
   build-ios:
-    name: Build & Verify iOS Native
-    runs-on: macos-13
+    name: Build Native iOS IPA & Simulator
+    runs-on: macos-14
     defaults:
       run:
         working-directory: mobile
@@ -43,27 +43,29 @@ jobs:
           cd ios
           pod install
 
-      - name: Build iOS Simulator App (.app)
+      - name: Build iOS Release Package for Device (.app)
         run: |
           cd ios
           xcodebuild -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
-      - name: Compress iOS App Artifact
+      - name: Package .IPA for Testing / Sideloading
         run: |
-          cd ios/build/Build/Products/Debug-iphonesimulator
-          zip -r thutrongchai-ios-simulator.zip thutrongchai.app
+          cd ios/build/Build/Products/Release-iphoneos
+          mkdir -p Payload
+          cp -r thutrongchai.app Payload/
+          zip -r thutrongchai.ipa Payload
 
-      - name: Upload iOS Simulator Build
+      - name: Upload iOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: thutrongchai-ios-simulator
-          path: mobile/ios/build/Build/Products/Debug-iphonesimulator/thutrongchai-ios-simulator.zip
+          name: thutrongchai-ios-ipa
+          path: mobile/ios/build/Build/Products/Release-iphoneos/thutrongchai.ipa
           if-no-files-found: error
           retention-days: 14

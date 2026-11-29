@@ -23,6 +23,7 @@ import {
 } from './types';
 import { COMMUNITY_COUNT_THRESHOLD, GENERIC_MOOD_SENTENCE } from './constants';
 import { evaluateSafety } from './safety';
+import { SAMPLE_INITIAL_BOTTLES } from './sampleBottles';
 
 export function generateRecoveryCode(): string {
   const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -58,7 +59,7 @@ const DB_FILE = path.join(process.cwd(), 'data', 'database.json');
 function getInitialData(): DatabaseSchema {
   return {
     devices: [],
-    bottles: [],
+    bottles: [...SAMPLE_INITIAL_BOTTLES],
     seenBottles: [],
     replies: [],
     moodLogs: [],
@@ -500,6 +501,36 @@ class Database {
     });
 
     if (candidates.length === 0) {
+      // Fallback: If no unseen candidate bottles remain (reader has seen all available drifting bottles),
+      // allow ocean currents to re-drift bottles that were not authored by this device,
+      // so the ocean never feels dead or empty to active readers.
+      const fallbackCandidates = this.data.bottles.filter(b => {
+        if (b.status !== 'drifting') return false;
+        if (b.mode === 'timed') return false;
+        if (b.authorDevice === deviceId) return false;
+        if (repliedBottleIds.has(b.id)) return false;
+        if (b.expiresAt < now) return false;
+        if (topicFilter && topicFilter !== 'Tất cả' && topicFilter !== 'all' && b.topic !== topicFilter) {
+          return false;
+        }
+        if (!optInSensitive && b.isSensitive) return false;
+        return true;
+      });
+
+      if (fallbackCandidates.length > 0) {
+        // Pick one that wasn't the immediately preceding seen bottle if possible
+        const lastSeen = this.data.seenBottles.filter(s => s.deviceId === deviceId).slice(-1)[0];
+        let pool = fallbackCandidates;
+        if (fallbackCandidates.length > 1 && lastSeen) {
+          pool = fallbackCandidates.filter(b => b.id !== lastSeen.bottleId);
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        return {
+          ...chosen,
+          replies: this.getBottleReplies(chosen.id, deviceId)
+        };
+      }
+
       return null;
     }
 

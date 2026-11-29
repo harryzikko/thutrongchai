@@ -1,6 +1,86 @@
 {
-  "devices": [],
-  "bottles": [],
+  "devices": [
+    {
+      "deviceId": "dev-journal-summary-user",
+      "warningScore": 0,
+      "isLocked": false,
+      "createdAt": "2026-11-29T04:42:44.943Z",
+      "lastActive": "2026-11-29T04:42:44.947Z"
+    }
+  ],
+  "bottles": [
+    {
+      "id": "bottle-1795927364949-nmljed",
+      "authorDevice": "dev-journal-summary-user",
+      "text": "Chai 2 đã niêm phong hẹn giờ",
+      "topic": "Bản thân",
+      "mood": "Bình yên",
+      "mode": "timed",
+      "status": "docked",
+      "hopsCount": 0,
+      "allowFar": false,
+      "allowShare": false,
+      "isSensitive": false,
+      "recoveryCode": "F9H2-LRQ4",
+      "openAt": "2026-12-29T04:42:44.949Z",
+      "durationDays": 30,
+      "isOpened": false,
+      "distanceNauticalMiles": 0,
+      "expiresAt": "2027-12-29T04:42:44.949Z",
+      "createdAt": "2026-11-29T04:42:44.949Z",
+      "heartsCount": 0
+    },
+    {
+      "id": "bottle-1795927364946-4mifle",
+      "authorDevice": "dev-journal-summary-user",
+      "text": "Chai 1 đang trôi",
+      "topic": "Công việc",
+      "mood": "Mệt",
+      "mode": "journey",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowFar": true,
+      "allowShare": false,
+      "isSensitive": false,
+      "recoveryCode": null,
+      "openAt": null,
+      "isOpened": false,
+      "distanceNauticalMiles": 3,
+      "expiresAt": "2026-12-06T04:42:44.947Z",
+      "createdAt": "2026-11-29T04:42:44.946Z",
+      "heartsCount": 0
+    },
+    {
+      "id": "test-seed-bottle-1",
+      "authorDevice": "system-seed-1",
+      "text": "Thư mẫu kiểm thử tự động 1",
+      "topic": "Cô đơn",
+      "mood": "Buồn",
+      "mode": "normal",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowShare": true,
+      "isSensitive": false,
+      "expiresAt": "2026-12-06T04:42:44.943Z",
+      "createdAt": "2026-11-29T04:42:44.943Z",
+      "heartsCount": 0
+    },
+    {
+      "id": "test-seed-bottle-2",
+      "authorDevice": "system-seed-2",
+      "text": "Thư mẫu kiểm thử tự động 2",
+      "topic": "Bản thân",
+      "mood": "Bình yên",
+      "mode": "normal",
+      "status": "drifting",
+      "hopsCount": 0,
+      "allowShare": true,
+      "isSensitive": false,
+      "expiresAt": "2026-12-06T04:42:44.943Z",
+      "createdAt": "2026-11-29T04:42:44.943Z",
+      "heartsCount": 0
+    }
+  ],
   "seenBottles": [],
   "replies": [],
   "moodLogs": [],
@@ -9,20 +89,6 @@
   "safetyFlags": [],
   "decisionLogs": [],
   "globalChatMessages": [],
-  "seaAnnouncements": [
-    {
-      "id": "sea-bulletin-live",
-      "title": "Bản tin biển đêm",
-      "content": "Biển đêm tĩnh lặng, chưa có lá thư nào trôi dạt. Hãy là người đầu tiên gửi gắm tâm tình.",
-      "type": "notice",
-      "reactions": {
-        "heart": 0,
-        "wave": 0,
-        "sparkle": 0
-      },
-      "active": true,
-      "createdAt": "2026-11-29T00:00:00.000Z"
-    }
-  ],
+  "seaAnnouncements": [],
   "supportTickets": []
 }

@@ -4,6 +4,17 @@ import React, { useState } from 'react';
 import { TOPICS, MOODS } from '@/lib/constants';
 import { MoodType, TopicType } from '@/lib/types';
 
+const PRESET_DURATIONS = [
+  { id: '1h', label: '1 giờ', ms: 3600000, days: 1 / 24 },
+  { id: '6h', label: '6 giờ', ms: 6 * 3600000, days: 6 / 24 },
+  { id: '12h', label: '12 giờ', ms: 12 * 3600000, days: 12 / 24 },
+  { id: '24h', label: '24 giờ', ms: 24 * 3600000, days: 1 },
+  { id: '7d', label: '7 ngày', ms: 7 * 86400000, days: 7 },
+  { id: '30d', label: '30 ngày', ms: 30 * 86400000, days: 30 },
+  { id: '100d', label: '100 ngày', ms: 100 * 86400000, days: 100 },
+  { id: '365d', label: '365 ngày', ms: 365 * 86400000, days: 365 },
+] as const;
+
 interface WriteBottleModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -28,21 +39,154 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   const [allowFar, setAllowFar] = useState(true);
   const [allowShare, setAllowShare] = useState(false);
   const [mode, setMode] = useState<'drift' | 'timed'>('drift');
-  const [timedDuration, setTimedDuration] = useState('100');
+  const [timedPreset, setTimedPreset] = useState<string>('100d');
+  const [isCustomTime, setIsCustomTime] = useState(false);
+  const [customTimedType, setCustomTimedType] = useState<'duration' | 'datetime'>('duration');
+  const [customValue, setCustomValue] = useState('3');
+  const [customUnit, setCustomUnit] = useState<'hours' | 'days'>('hours');
+  const [customDateTime, setCustomDateTime] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdRecoveryCode, setCreatedRecoveryCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
+  const getMinDateTimeLocal = () => {
+    const d = new Date(Date.now() + 10 * 60000); // Tối thiểu 10 phút sau
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const getTimedOpenTarget = () => {
+    const now = Date.now();
+    if (!isCustomTime) {
+      const preset = PRESET_DURATIONS.find((p) => p.id === timedPreset) || PRESET_DURATIONS[6]; // default 100d
+      const targetDate = new Date(now + preset.ms);
+      return {
+        targetDate,
+        summary: preset.label,
+        durationDays: preset.days,
+        isValid: true,
+        openAtIso: targetDate.toISOString()
+      };
+    }
+
+    // Custom mode
+    if (customTimedType === 'duration') {
+      const num = parseFloat(customValue);
+      if (isNaN(num) || num <= 0) {
+        return {
+          targetDate: new Date(now),
+          summary: '',
+          durationDays: 1,
+          isValid: false,
+          errorMsg: 'Vui lòng nhập một số hợp lệ lớn hơn 0'
+        };
+      }
+      const ms = customUnit === 'hours' ? num * 3600000 : num * 86400000;
+      if (ms < 5 * 60000) {
+        return {
+          targetDate: new Date(now),
+          summary: '',
+          durationDays: 1,
+          isValid: false,
+          errorMsg: 'Thời gian hẹn giờ tối thiểu là 5 phút'
+        };
+      }
+      const targetDate = new Date(now + ms);
+      const unitLabel = customUnit === 'hours' ? `${num} giờ` : `${num} ngày`;
+      const days = customUnit === 'hours' ? num / 24 : num;
+      return {
+        targetDate,
+        summary: unitLabel,
+        durationDays: days,
+        isValid: true,
+        openAtIso: targetDate.toISOString()
+      };
+    } else {
+      // Datetime input
+      if (!customDateTime) {
+        return {
+          targetDate: new Date(now),
+          summary: '',
+          durationDays: 1,
+          isValid: false,
+          errorMsg: 'Vui lòng chọn ngày và giờ muốn mở lại'
+        };
+      }
+      const targetDate = new Date(customDateTime);
+      if (isNaN(targetDate.getTime())) {
+        return {
+          targetDate: new Date(now),
+          summary: '',
+          durationDays: 1,
+          isValid: false,
+          errorMsg: 'Ngày giờ không hợp lệ'
+        };
+      }
+      const diffMs = targetDate.getTime() - now;
+      if (diffMs < 5 * 60000) {
+        return {
+          targetDate: new Date(now),
+          summary: '',
+          durationDays: 1,
+          isValid: false,
+          errorMsg: 'Thời gian mở lại phải sau thời điểm hiện tại ít nhất 5 phút'
+        };
+      }
+      const days = diffMs / 86400000;
+      const hours = Math.round(diffMs / 3600000);
+      const summary = days >= 2 ? `${Math.round(days)} ngày` : `${hours} giờ`;
+      return {
+        targetDate,
+        summary,
+        durationDays: days,
+        isValid: true,
+        openAtIso: targetDate.toISOString()
+      };
+    }
+  };
+
+  const formatOpenAtPreview = (d: Date) => {
+    return d.toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
+  const formatRelativeDiff = (target: Date) => {
+    const diffMs = target.getTime() - Date.now();
+    if (diffMs <= 0) return 'ngay bây giờ';
+    const totalMinutes = Math.floor(diffMs / 60000);
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const mins = totalMinutes % 60;
+
+    const parts = [];
+    if (days > 0) parts.push(`${days} ngày`);
+    if (hours > 0) parts.push(`${hours} giờ`);
+    if (mins > 0 && days === 0) parts.push(`${mins} phút`);
+    return parts.length > 0 ? `sau khoảng ${parts.join(' ')}` : 'sau khoảng 1 phút';
+  };
+
   if (!isOpen) return null;
 
   const charCount = message.length;
+  const currentTimedInfo = mode === 'timed' ? getTimedOpenTarget() : null;
 
   const handleSubmit = async () => {
     if (!message.trim()) {
       setError('Hãy viết điều gì đó đang nằm trong lòng bạn...');
       return;
     }
+
+    if (mode === 'timed' && currentTimedInfo && !currentTimedInfo.isValid) {
+      setError(currentTimedInfo.errorMsg || 'Thời gian hẹn giờ không hợp lệ');
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
 
@@ -59,7 +203,8 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           allowFar: mode === 'drift' ? allowFar : false,
           allowShare,
           mode: mode === 'drift' ? (allowFar ? 'journey' : 'normal') : 'timed',
-          durationDays: mode === 'timed' ? Number(timedDuration) : undefined
+          durationDays: mode === 'timed' && currentTimedInfo ? Number(currentTimedInfo.durationDays.toFixed(2)) : undefined,
+          openAt: mode === 'timed' && currentTimedInfo ? currentTimedInfo.openAtIso : undefined
         })
       });
 
@@ -286,27 +431,175 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           </div>
 
           {mode === 'timed' && (
-            <div className="flex flex-col space-y-2 p-3.5 rounded-xl bg-[#0e243f]/80 border border-[#2b588c]/60 backdrop-blur-md">
-              <span className="text-xs text-cyan-200/80 flex items-center gap-1 font-serif">
-                <span className="material-symbols-outlined text-[14px] text-[#8fe3f0]">alarm</span>
-                Thời gian chai tự trôi về bờ của bạn
-              </span>
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                {['30', '100', '365'].map((days) => (
+            <div className="flex flex-col space-y-3 p-3.5 rounded-2xl bg-[#0a1f3a]/90 border border-cyan-400/40 backdrop-blur-md shadow-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-cyan-200/90 flex items-center gap-1.5 font-serif font-semibold">
+                  <span className="material-symbols-outlined text-[16px] text-[#8fe3f0]">hourglass_top</span>
+                  Thời gian chai tự trôi về bờ của bạn
+                </span>
+                <span className="text-[10px] text-cyan-300/70 font-sans">
+                  {isCustomTime ? 'Tự nhập giờ' : 'Mốc nhanh'}
+                </span>
+              </div>
+
+              {/* Preset buttons */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {PRESET_DURATIONS.map((preset) => (
                   <button
-                    key={days}
+                    key={preset.id}
                     type="button"
-                    onClick={() => setTimedDuration(days)}
-                    className={`py-1.5 rounded-lg text-xs font-serif text-center transition-colors ${
-                      timedDuration === days
-                        ? 'bg-[#8fe3f0]/20 text-[#8fe3f0] border border-[#8fe3f0]/60 shadow-[0_0_10px_rgba(143,227,240,0.2)] font-semibold'
-                        : 'bg-[#152e4e]/70 border border-[#2b588c]/40 text-cyan-200/70 hover:text-white'
+                    onClick={() => {
+                      setIsCustomTime(false);
+                      setTimedPreset(preset.id);
+                    }}
+                    className={`py-1.5 px-1 rounded-lg text-[11px] font-serif text-center transition-all ${
+                      !isCustomTime && timedPreset === preset.id
+                        ? 'bg-[#8fe3f0]/25 text-[#8fe3f0] border border-[#8fe3f0]/70 shadow-[0_0_10px_rgba(143,227,240,0.25)] font-semibold'
+                        : 'bg-[#152e4e]/70 border border-[#2b588c]/40 text-cyan-200/70 hover:text-white hover:bg-[#1b3d68]'
                     }`}
                   >
-                    {days} ngày
+                    {preset.label}
                   </button>
                 ))}
               </div>
+
+              {/* Custom trigger toggle */}
+              <button
+                type="button"
+                onClick={() => setIsCustomTime(!isCustomTime)}
+                className={`w-full py-2 px-3 rounded-xl text-xs font-serif flex items-center justify-center gap-1.5 transition-all border ${
+                  isCustomTime
+                    ? 'bg-gradient-to-r from-cyan-900/60 to-blue-900/60 text-cyan-200 border-cyan-400/60 shadow-[0_0_12px_rgba(95,209,198,0.2)] font-semibold'
+                    : 'bg-[#122847]/60 border-[#2b588c]/50 text-cyan-200/70 hover:text-white hover:border-cyan-400/40'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px] text-cyan-300">edit_calendar</span>
+                <span>Tự nhập giờ hoặc ngày muốn mở lại</span>
+                <span className="material-symbols-outlined text-[15px] ml-auto text-cyan-300 transition-transform duration-200">
+                  {isCustomTime ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
+                </span>
+              </button>
+
+              {/* Custom input fields */}
+              {isCustomTime && (
+                <div className="flex flex-col space-y-2.5 p-3 rounded-xl bg-[#061426]/70 border border-cyan-500/30 animate-fade-in">
+                  {/* Mode tabs: Số giờ/ngày vs Ngày giờ cụ thể */}
+                  <div className="grid grid-cols-2 gap-1.5 bg-[#0a1d35] p-1 rounded-lg border border-[#2b588c]/40">
+                    <button
+                      type="button"
+                      onClick={() => setCustomTimedType('duration')}
+                      className={`py-1 rounded-md text-[11px] font-serif transition-all ${
+                        customTimedType === 'duration'
+                          ? 'bg-[#1b3d68] text-cyan-100 font-semibold shadow-sm'
+                          : 'text-cyan-200/60 hover:text-white'
+                      }`}
+                    >
+                      Nhập số giờ / ngày
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomTimedType('datetime');
+                        if (!customDateTime) {
+                          setCustomDateTime(getMinDateTimeLocal());
+                        }
+                      }}
+                      className={`py-1 rounded-md text-[11px] font-serif transition-all ${
+                        customTimedType === 'datetime'
+                          ? 'bg-[#1b3d68] text-cyan-100 font-semibold shadow-sm'
+                          : 'text-cyan-200/60 hover:text-white'
+                      }`}
+                    >
+                      Chọn ngày & giờ cụ thể
+                    </button>
+                  </div>
+
+                  {customTimedType === 'duration' ? (
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 relative">
+                        <input
+                          type="number"
+                          min="1"
+                          max="9999"
+                          step="1"
+                          value={customValue}
+                          onChange={(e) => setCustomValue(e.target.value)}
+                          placeholder="VD: 3, 12, 45..."
+                          className="w-full px-3 py-2 rounded-xl bg-[#0c1f38] text-cyan-100 text-xs sm:text-sm border border-[#2b588c]/60 focus:border-cyan-400 outline-none font-sans"
+                        />
+                      </div>
+                      <div className="flex rounded-xl bg-[#0c1f38] border border-[#2b588c]/60 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setCustomUnit('hours')}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-serif transition-all ${
+                            customUnit === 'hours'
+                              ? 'bg-[#1b3d68] text-cyan-200 font-semibold'
+                              : 'text-cyan-200/60 hover:text-white'
+                          }`}
+                        >
+                          Giờ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCustomUnit('days')}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-serif transition-all ${
+                            customUnit === 'days'
+                              ? 'bg-[#1b3d68] text-cyan-200 font-semibold'
+                              : 'text-cyan-200/60 hover:text-white'
+                          }`}
+                        >
+                          Ngày
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col space-y-1">
+                      <label className="text-[11px] text-cyan-200/70 font-sans flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[13px] text-cyan-300">event</span>
+                        Thời điểm mở khóa mong muốn:
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={customDateTime}
+                        min={getMinDateTimeLocal()}
+                        onChange={(e) => setCustomDateTime(e.target.value)}
+                        style={{ colorScheme: 'dark' }}
+                        className="w-full px-3 py-2 rounded-xl bg-[#0c1f38] text-cyan-100 text-xs sm:text-sm border border-[#2b588c]/60 focus:border-cyan-400 outline-none font-sans"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Dynamic Live Preview Card */}
+              {(() => {
+                const target = getTimedOpenTarget();
+                if (!target.isValid) {
+                  return (
+                    <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-[11px] text-amber-200 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px] text-amber-400">warning</span>
+                      <span>{target.errorMsg}</span>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="p-2.5 rounded-xl bg-[#0c2444]/90 border border-[#8fe3f0]/30 flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-cyan-200/70 flex items-center gap-1 font-serif">
+                        <span className="material-symbols-outlined text-[14px] text-cyan-300">schedule</span>
+                        Dự kiến mở lại:
+                      </span>
+                      <span className="text-[#8fe3f0] font-semibold font-sans">
+                        {formatRelativeDiff(target.targetDate)}
+                      </span>
+                    </div>
+                    <span className="text-xs text-white font-medium pl-4">
+                      {formatOpenAtPreview(target.targetDate)}
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -412,7 +705,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
               {isSubmitting
                 ? 'Đang niêm phong...'
                 : mode === 'timed'
-                ? `Niêm phong chai (${timedDuration} ngày)`
+                ? `Niêm phong chai (${currentTimedInfo?.summary || 'Hẹn giờ'})`
                 : 'Thả xuống biển'}
             </span>
           </button>
@@ -437,7 +730,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
               Đã niêm phong chai hẹn giờ!
             </h3>
             <p className="text-xs text-cyan-200/70 leading-relaxed font-sans">
-              Chai sẽ mở lại sau {timedDuration} ngày. Hãy lưu lại mã khôi phục 8 ký tự này để mở lại trên thiết bị khác:
+              Chai sẽ mở lại vào <span className="text-cyan-200 font-semibold">{currentTimedInfo ? formatOpenAtPreview(currentTimedInfo.targetDate) : ''}</span> ({currentTimedInfo ? formatRelativeDiff(currentTimedInfo.targetDate) : ''}). Hãy lưu lại mã khôi phục 8 ký tự này để mở lại trên thiết bị khác:
             </p>
             <div className="p-3.5 rounded-xl bg-[#061426]/80 border border-cyan-400/40 flex items-center justify-between">
               <span className="text-base text-cyan-300 font-mono font-bold tracking-widest">

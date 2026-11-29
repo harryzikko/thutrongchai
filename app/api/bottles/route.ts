@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { authorDevice, text, topic, mood, allowFar, allowShare, mode, durationDays, nickname } = body;
+    const { authorDevice, text, topic, mood, allowFar, allowShare, mode, durationDays, nickname, openAt } = body;
 
     if (!authorDevice || !text || !topic || !mood) {
       return NextResponse.json(
@@ -81,6 +81,7 @@ export async function POST(req: NextRequest) {
       allowShare: !!allowShare,
       mode: mode || (allowFar ? 'journey' : 'normal'),
       durationDays: durationDays ? Number(durationDays) : undefined,
+      openAt: openAt ? String(openAt) : undefined,
       nickname: nickname ? String(nickname).slice(0, 20) : undefined
     });
 

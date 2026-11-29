@@ -149,6 +149,7 @@ class Database {
     allowShare?: boolean;
     mode?: 'normal' | 'journey' | 'timed';
     durationDays?: number;
+    openAt?: string;
     allowFar?: boolean;
     nickname?: string;
   }): Bottle {
@@ -186,10 +187,23 @@ class Database {
 
     const isTimed = params.mode === 'timed';
     const isJourney = !isTimed && (params.mode === 'journey' || !!params.allowFar);
-    const duration = isTimed ? (params.durationDays || 100) : undefined;
-    const openAt = isTimed && duration
-      ? new Date(Date.now() + duration * 86400000).toISOString()
-      : undefined;
+    
+    let openAt: string | undefined = undefined;
+    let duration = isTimed ? (params.durationDays || 100) : undefined;
+
+    if (isTimed) {
+      if (params.openAt) {
+        const targetMs = new Date(params.openAt).getTime();
+        if (!isNaN(targetMs) && targetMs > Date.now()) {
+          openAt = new Date(targetMs).toISOString();
+          const diffMs = targetMs - Date.now();
+          duration = Math.max(0.01, Number((diffMs / 86400000).toFixed(3)));
+        }
+      }
+      if (!openAt && duration) {
+        openAt = new Date(Date.now() + duration * 86400000).toISOString();
+      }
+    }
     const recoveryCode = isTimed ? generateRecoveryCode() : undefined;
 
     const bottle: Bottle = {
@@ -213,7 +227,7 @@ class Database {
       isOpened: false,
       distanceNauticalMiles: isJourney ? 3 : 0,
       expiresAt: isTimed
-        ? new Date(Date.now() + (duration! + 365) * 86400000).toISOString()
+        ? new Date(new Date(openAt || now).getTime() + 365 * 86400000).toISOString()
         : new Date(Date.now() + 7 * 86400000).toISOString(),
       createdAt: now,
       heartsCount: 0

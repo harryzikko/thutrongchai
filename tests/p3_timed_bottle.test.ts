@@ -40,6 +40,27 @@ describe('P3: Timed Bottles, Recovery Code & Opening Flow', () => {
         assert.equal(normalized.length, 8, 'Normalized recovery code must be exactly 8 characters');
       });
     });
+
+    test('Creates timed bottle with custom exact openAt timestamp (e.g. 6 hours in future)', () => {
+      const author = 'dev-timed-custom-creator';
+      const sixHoursFuture = new Date(Date.now() + 6 * 3600000).toISOString();
+
+      const bottle = db.createBottle({
+        authorDevice: author,
+        text: 'Thư hẹn mở sau 6 giờ',
+        topic: 'Tâm sự',
+        mood: 'Bình yên',
+        allowShare: false,
+        mode: 'timed',
+        openAt: sixHoursFuture
+      });
+
+      assert.equal(bottle.mode, 'timed');
+      assert.equal(bottle.status, 'docked');
+      assert.equal(bottle.openAt, sixHoursFuture);
+      assert.ok(bottle.durationDays && bottle.durationDays < 1, 'Duration days is fractional for hours');
+      assert.ok(bottle.recoveryCode);
+    });
   });
 
   describe('Privacy & Stranger Isolation', () => {

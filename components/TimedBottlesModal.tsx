@@ -65,21 +65,104 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
     const open = new Date(bottle.openAt || '').getTime();
     const now = Date.now();
 
-    const totalDays = bottle.durationDays || Math.max(1, Math.round((open - created) / 86400000));
-    const passedDays = Math.max(0, Math.min(totalDays, Math.round((now - created) / 86400000)));
-    const remainingDays = Math.max(0, Math.ceil((open - now) / 86400000));
+    const diffMs = Math.max(0, open - now);
+    const totalMs = Math.max(1000, open - created);
+    const passedMs = Math.max(0, Math.min(totalMs, now - created));
     const isDue = now >= open;
 
-    return { totalDays, passedDays, remainingDays, isDue };
+    const remainingDays = Math.max(0, Math.ceil(diffMs / 86400000));
+    const remainingHours = Math.floor(diffMs / 3600000);
+    const remainingMinutes = Math.floor((diffMs % 3600000) / 60000);
+
+    const totalHours = Math.max(1, Math.round(totalMs / 3600000));
+    const passedHours = Math.max(0, Math.min(totalHours, Math.round(passedMs / 3600000)));
+
+    const totalDays = bottle.durationDays || Math.max(1, Math.round(totalMs / 86400000));
+    const passedDays = Math.max(0, Math.min(totalDays, Math.round(passedMs / 86400000)));
+
+    // Formatted label for remaining time
+    let remainingLabel = '';
+    if (isDue) {
+      remainingLabel = 'Đã đến ngày mở!';
+    } else if (remainingDays > 1) {
+      remainingLabel = `Còn ${remainingDays} ngày`;
+    } else if (remainingHours > 0) {
+      remainingLabel = `Còn ${remainingHours} giờ ${remainingMinutes > 0 ? remainingMinutes + 'p' : ''}`;
+    } else {
+      remainingLabel = `Còn ${Math.max(1, remainingMinutes)} phút`;
+    }
+
+    // Formatted headline for remaining note
+    let headlineText = '';
+    if (isDue) {
+      headlineText = 'Lá thư hẹn giờ đã đến ngày trở về với bạn!';
+    } else if (remainingDays > 1) {
+      headlineText = `Còn ${remainingDays} ngày nữa chai này sẽ trở về với bạn.`;
+    } else if (remainingHours > 0) {
+      headlineText = `Còn ${remainingHours} giờ ${remainingMinutes > 0 ? remainingMinutes + ' phút ' : ''}nữa chai này sẽ trở về với bạn.`;
+    } else {
+      headlineText = `Còn ${Math.max(1, remainingMinutes)} phút nữa chai này sẽ trở về với bạn.`;
+    }
+
+    // Duration label
+    let durationLabel = '';
+    if (totalMs < 86400000) {
+      durationLabel = `${totalHours} giờ`;
+    } else {
+      durationLabel = `${Math.round(totalDays)} ngày`;
+    }
+
+    // Badge label
+    const badgeLabel = totalMs < 86400000
+      ? `${passedHours} / ${totalHours} giờ`
+      : `${passedDays} / ${Math.round(totalDays)} ngày`;
+
+    const progressRatio = Math.min(1, Math.max(0, passedMs / totalMs));
+
+    const openDateString = new Date(open).toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    return {
+      totalDays,
+      passedDays,
+      remainingDays,
+      remainingHours,
+      remainingMinutes,
+      remainingLabel,
+      headlineText,
+      durationLabel,
+      badgeLabel,
+      progressRatio,
+      openDateString,
+      isDue
+    };
   };
 
   const activeStats = activeBottle
     ? calculateDays(activeBottle)
-    : { totalDays: 100, passedDays: 0, remainingDays: 100, isDue: false };
+    : {
+        totalDays: 100,
+        passedDays: 0,
+        remainingDays: 100,
+        remainingHours: 2400,
+        remainingMinutes: 0,
+        remainingLabel: 'Còn 100 ngày',
+        headlineText: 'Còn 100 ngày nữa chai này sẽ trở về với bạn.',
+        durationLabel: '100 ngày',
+        badgeLabel: '0 / 100 ngày',
+        progressRatio: 0,
+        openDateString: '',
+        isDue: false
+      };
 
   // Calculate SVG stroke offset for 240px circle (r=110, circumference = 2 * PI * 110 = 691.15)
   const circumference = 691.15;
-  const progressRatio = Math.min(1, Math.max(0, activeStats.passedDays / activeStats.totalDays));
+  const progressRatio = activeStats.progressRatio;
   const strokeDashoffset = circumference - progressRatio * circumference;
 
   const handleCopyCode = (code: string) => {
@@ -279,7 +362,7 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                       hourglass_top
                     </span>
                     <span className="font-serif text-xs text-[#cfe6f5] font-semibold">
-                      {activeStats.passedDays} / {activeStats.totalDays} ngày
+                      {activeStats.badgeLabel}
                     </span>
                   </div>
                 </div>
@@ -287,14 +370,12 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                 {/* Subtitle / Days remaining note */}
                 <div className="flex flex-col items-center text-center mt-3 gap-2 px-2">
                   <h2 className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal">
-                    {activeStats.isDue
-                      ? 'Lá thư hẹn giờ đã đến ngày trở về với bạn!'
-                      : `Còn ${activeStats.remainingDays} ngày nữa chai này sẽ trở về với bạn.`}
+                    {activeStats.headlineText}
                   </h2>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a1d35]/80 backdrop-blur-md shadow-sm border border-[#2b588c]/40 text-xs text-cyan-200/70 font-sans">
                     <span className="material-symbols-outlined text-[14px] text-cyan-300">nights_stay</span>
                     <span>
-                      Niêm phong {activeStats.passedDays} ngày trước • Hẹn mở sau {activeStats.totalDays} ngày
+                      Hẹn mở lúc: {activeStats.openDateString || 'Tương lai'}
                     </span>
                   </div>
                 </div>
@@ -456,14 +537,14 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className="font-serif text-xs sm:text-sm text-[#cfe6f5] truncate">
-                              Chai hẹn {b.durationDays || 100} ngày ({b.topic})
+                              Chai hẹn {stats.durationLabel} ({b.topic})
                             </span>
                             <span className="text-[11px] text-cyan-200/60 font-sans">
                               {b.isOpened
                                 ? 'Đã mở xem'
                                 : stats.isDue
                                 ? 'Đã đến ngày mở!'
-                                : `Còn ${stats.remainingDays} ngày`}
+                                : stats.remainingLabel}
                             </span>
                           </div>
                         </div>

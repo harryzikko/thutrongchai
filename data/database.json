@@ -4,13 +4,13 @@
       "deviceId": "dev-journal-summary-user",
       "warningScore": 0,
       "isLocked": false,
-      "createdAt": "2026-11-29T05:09:30.028Z",
-      "lastActive": "2026-11-29T05:09:30.031Z"
+      "createdAt": "2026-11-29T05:58:00.035Z",
+      "lastActive": "2026-11-29T05:58:00.038Z"
     }
   ],
   "bottles": [
     {
-      "id": "bottle-1795928970032-2jz4ru",
+      "id": "bottle-1795931880040-rn0mtp",
       "authorDevice": "dev-journal-summary-user",
       "text": "Chai 2 đã niêm phong hẹn giờ",
       "topic": "Bản thân",
@@ -21,17 +21,17 @@
       "allowFar": false,
       "allowShare": false,
       "isSensitive": false,
-      "recoveryCode": "GDBW-B56F",
-      "openAt": "2026-12-29T05:09:30.032Z",
+      "recoveryCode": "FJCS-7383",
+      "openAt": "2026-12-29T05:58:00.040Z",
       "durationDays": 30,
       "isOpened": false,
       "distanceNauticalMiles": 0,
-      "expiresAt": "2027-12-29T05:09:30.032Z",
-      "createdAt": "2026-11-29T05:09:30.032Z",
+      "expiresAt": "2027-12-29T05:58:00.040Z",
+      "createdAt": "2026-11-29T05:58:00.040Z",
       "heartsCount": 0
     },
     {
-      "id": "bottle-1795928970030-2j3pw7",
+      "id": "bottle-1795931880037-2jgb77",
       "authorDevice": "dev-journal-summary-user",
       "text": "Chai 1 đang trôi",
       "topic": "Công việc",
@@ -46,8 +46,8 @@
       "openAt": null,
       "isOpened": false,
       "distanceNauticalMiles": 3,
-      "expiresAt": "2026-12-06T05:09:30.031Z",
-      "createdAt": "2026-11-29T05:09:30.030Z",
+      "expiresAt": "2026-12-06T05:58:00.037Z",
+      "createdAt": "2026-11-29T05:58:00.037Z",
       "heartsCount": 0
     },
     {
@@ -61,8 +61,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-06T05:09:30.028Z",
-      "createdAt": "2026-11-29T05:09:30.028Z",
+      "expiresAt": "2026-12-06T05:58:00.034Z",
+      "createdAt": "2026-11-29T05:58:00.034Z",
       "heartsCount": 0
     },
     {
@@ -76,8 +76,8 @@
       "hopsCount": 0,
       "allowShare": true,
       "isSensitive": false,
-      "expiresAt": "2026-12-06T05:09:30.028Z",
-      "createdAt": "2026-11-29T05:09:30.028Z",
+      "expiresAt": "2026-12-06T05:58:00.034Z",
+      "createdAt": "2026-11-29T05:58:00.034Z",
       "heartsCount": 0
     }
   ],
@@ -89,6 +89,20 @@
   "safetyFlags": [],
   "decisionLogs": [],
   "globalChatMessages": [],
-  "seaAnnouncements": [],
+  "seaAnnouncements": [
+    {
+      "id": "test-announcement",
+      "title": "Thông báo thử nghiệm",
+      "content": "Nội dung thử nghiệm",
+      "type": "notice",
+      "reactions": {
+        "heart": 0,
+        "wave": 0,
+        "sparkle": 0
+      },
+      "active": false,
+      "createdAt": "2026-11-29T05:58:00.091Z"
+    }
+  ],
   "supportTickets": []
 }

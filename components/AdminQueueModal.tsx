@@ -190,73 +190,75 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-[#02132c]/98 backdrop-blur-2xl flex flex-col pt-safe pb-safe px-margin overflow-y-auto">
-      <header className="h-16 flex items-center justify-between border-b border-surface-container/60 mb-4 max-w-4xl mx-auto w-full">
+    <div className="fixed inset-0 z-[1000] bg-[#07152b] text-cyan-50 font-sans flex flex-col pt-safe pb-safe px-4 sm:px-6 overflow-y-auto select-auto animate-fade-in">
+      <header className="h-16 flex items-center justify-between border-b border-[#2b588c]/40 mb-4 max-w-4xl mx-auto w-full">
         <div className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-[28px]">
-            admin_panel_settings
-          </span>
+          <div className="w-10 h-10 rounded-full bg-[#152e4e] border border-[#2b588c]/60 flex items-center justify-center text-[#8fe3f0]">
+            <span className="material-symbols-outlined text-[24px]">
+              admin_panel_settings
+            </span>
+          </div>
           <div>
-            <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
+            <h2 className="font-serif text-lg sm:text-xl text-[#cfe6f5] font-normal tracking-wide">
               Hàng chờ ưu tiên & An toàn
             </h2>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">
-              Xem xét nội dung giữ lại (Held) & Nhật ký quyết định
+            <p className="text-xs text-cyan-200/60 font-sans">
+              Xem xét nội dung giữ lại (Held), nhật ký quyết định & phát hành bản tin
             </p>
           </div>
         </div>
         <button
           onClick={onClose}
           aria-label="Đóng"
-          className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="w-10 h-10 flex items-center justify-center rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[22px]">close</span>
+          <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       </header>
 
       {/* Navigation Tabs */}
-      <div className="max-w-4xl mx-auto w-full flex items-center gap-2 mb-6 border-b border-surface-container pb-2">
+      <div className="max-w-4xl mx-auto w-full flex items-center gap-2 mb-6 border-b border-[#2b588c]/40 pb-2 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('queue')}
-          className={`px-4 py-2 rounded-full font-label-md text-label-md transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 rounded-full font-serif text-xs sm:text-sm transition-all flex items-center gap-2 ${
             activeTab === 'queue'
-              ? 'bg-primary-container text-on-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+              : 'text-cyan-200/60 hover:text-white hover:bg-[#152e4e]/50'
           }`}
         >
           <span>Hàng chờ ưu tiên</span>
           {queue.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-error text-surface text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-red-500/80 text-white text-[10px] font-bold">
               {queue.length}
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab('logs')}
-          className={`px-4 py-2 rounded-full font-label-md text-label-md transition-colors ${
+          className={`px-4 py-2 rounded-full font-serif text-xs sm:text-sm transition-all ${
             activeTab === 'logs'
-              ? 'bg-primary-container text-on-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+              : 'text-cyan-200/60 hover:text-white hover:bg-[#152e4e]/50'
           }`}
         >
           Nhật ký quyết định ({logs.length})
         </button>
         <button
           onClick={() => setActiveTab('phrases')}
-          className={`px-4 py-2 rounded-full font-label-md text-label-md transition-colors ${
+          className={`px-4 py-2 rounded-full font-serif text-xs sm:text-sm transition-all ${
             activeTab === 'phrases'
-              ? 'bg-primary-container text-on-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+              : 'text-cyan-200/60 hover:text-white hover:bg-[#152e4e]/50'
           }`}
         >
           Cấu hình cụm từ an toàn ({phrases.length})
         </button>
         <button
           onClick={() => setActiveTab('announcement')}
-          className={`px-4 py-2 rounded-full font-label-md text-label-md transition-colors flex items-center gap-1.5 ${
+          className={`px-4 py-2 rounded-full font-serif text-xs sm:text-sm transition-all flex items-center gap-1.5 ${
             activeTab === 'announcement'
-              ? 'bg-primary-container text-on-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+              : 'text-cyan-200/60 hover:text-white hover:bg-[#152e4e]/50'
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">campaign</span>
@@ -264,21 +266,21 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
         </button>
       </div>
 
-      <div className="max-w-4xl mx-auto w-full flex-1 pb-12">
+      <div className="max-w-4xl mx-auto w-full flex-1 pb-12 select-auto">
         {/* TAB 1: QUEUE */}
         {activeTab === 'queue' && (
           <div className="space-y-4">
             {isLoading ? (
-              <div className="text-center py-12 text-on-surface-variant">Đang tải danh sách...</div>
+              <div className="text-center py-12 font-serif text-cyan-200/60">Đang tải danh sách...</div>
             ) : queue.length === 0 ? (
-              <div className="text-center py-16 bg-surface-container/40 rounded-2xl border border-outline-variant/20">
-                <span className="material-symbols-outlined text-[48px] text-primary/60 mb-2">
+              <div className="text-center py-16 bg-[#0e243f]/80 rounded-2xl border border-[#2b588c]/40">
+                <span className="material-symbols-outlined text-[48px] text-[#8fe3f0]/60 mb-2">
                   verified
                 </span>
-                <p className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                <p className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal">
                   Hàng chờ trống
                 </p>
-                <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                <p className="font-serif italic text-xs text-cyan-200/70 mt-1">
                   Hiện không có chai thư nào đang bị giữ lại cần xem xét.
                 </p>
               </div>
@@ -288,23 +290,23 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                   key={item.bottle.id}
                   className={`p-5 rounded-2xl border backdrop-blur-md transition-all ${
                     item.priority === 1
-                      ? 'bg-surface-container-high/90 border-error/50 shadow-[0_0_20px_rgba(255,180,171,0.08)]'
-                      : 'bg-surface-container/70 border-outline-variant/30'
+                      ? 'bg-red-950/30 border-red-500/50 shadow-[0_0_24px_rgba(239,68,68,0.15)]'
+                      : 'bg-[#0e243f]/80 border-[#2b588c]/50 shadow-lg'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       {item.priority === 1 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold flex items-center gap-1">
+                        <span className="px-2.5 py-1 rounded-full bg-red-950/80 text-red-200 border border-red-500/50 text-xs font-serif flex items-center gap-1 px-3 py-1">
                           <span className="material-symbols-outlined text-[14px]">warning</span>
                           Ưu tiên 1: Nguy cơ cao
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+                        <span className="px-2.5 py-1 rounded-full bg-[#152e4e] text-cyan-200 border border-[#2b588c]/60 text-xs font-serif px-3 py-1">
                           Ưu tiên 2: Báo cáo ({item.reports.length})
                         </span>
                       )}
-                      <span className="text-on-surface-variant font-label-sm text-label-sm">
+                      <span className="text-cyan-200/70 text-xs font-serif">
                         Chủ đề: {item.bottle.topic} • Tâm trạng: {item.bottle.mood}
                       </span>
                     </div>
@@ -320,23 +322,23 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
 
                   {/* Matched Pattern Warning */}
                   {item.matchedPattern && (
-                    <div className="mb-3 p-2.5 rounded-lg bg-surface-container-lowest/80 border border-outline-variant/40 text-on-surface font-body-sm flex items-center gap-2">
-                      <span className="material-symbols-outlined text-secondary-fixed text-[18px]">
+                    <div className="mb-3 p-2.5 rounded-lg bg-[#061426]/70 border border-[#2b588c]/40 text-[#cfe6f5] text-xs font-serif flex items-center gap-2 p-3 rounded-xl">
+                      <span className="material-symbols-outlined text-amber-300 text-[18px]">
                         flag
                       </span>
                       <span>
-                        Cụm từ phát hiện: <strong className="text-secondary-fixed">"{item.matchedPattern}"</strong>
+                        Cụm từ phát hiện: <strong className="text-amber-300">"{item.matchedPattern}"</strong>
                       </span>
                     </div>
                   )}
 
                   {/* Bottle Content */}
-                  <div className="p-4 rounded-xl bg-surface-container-lowest/90 text-on-surface font-body-md leading-relaxed whitespace-pre-wrap mb-4">
+                  <div className="p-4 rounded-xl bg-[#061426]/80 border border-[#2b588c]/40 text-[#cfe6f5] font-serif text-sm leading-relaxed whitespace-pre-wrap mb-4">
                     {item.bottle.text}
                   </div>
 
                   {/* Decision Actions */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-surface-container">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-[#2b588c]/30">
                     <input
                       type="text"
                       placeholder="Lý do ghi nhật ký quyết định (tùy chọn)..."
@@ -345,12 +347,12 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                         setSelectedBottleId(item.bottle.id);
                         setActionReason(e.target.value);
                       }}
-                      className="flex-1 px-3 py-2 rounded-lg bg-surface-container text-on-surface text-body-sm border border-outline-variant/30 focus:border-primary outline-none"
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#061426]/80 text-[#cfe6f5] text-xs font-sans border border-[#2b588c]/50 focus:border-[#8fe3f0]/60 outline-none"
                     />
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleDecision(item.bottle.id, 'approve')}
-                        className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-all flex items-center gap-1"
+                        className="px-4 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_16px_rgba(143,227,240,0.2)] font-semibold transition-all flex items-center gap-1 active:scale-95"
                       >
                         <span className="material-symbols-outlined text-[16px]">check</span>
                         Phê duyệt thả biển
@@ -385,7 +387,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
               logs.map(log => (
                 <div
                   key={log.id}
-                  className="p-4 rounded-xl bg-surface-container/60 border border-outline-variant/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#0e243f]/80 border border-[#2b588c]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                 >
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2 mb-1">
@@ -428,18 +430,18 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
         {activeTab === 'phrases' && (
           <div className="space-y-6">
             {/* Add New Phrase Box */}
-            <div className="p-4 rounded-xl bg-surface-container/80 border border-outline-variant/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="p-4 rounded-2xl bg-[#0e243f]/80 border border-[#2b588c]/50 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <input
                 type="text"
                 placeholder="Thêm cụm từ an toàn mới..."
                 value={newPhraseText}
                 onChange={e => setNewPhraseText(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm border border-outline-variant/30 focus:border-primary outline-none"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#061426]/80 text-[#cfe6f5] font-sans text-xs border border-[#2b588c]/50 focus:border-[#8fe3f0]/60 outline-none"
               />
               <select
                 value={newPhraseTier}
                 onChange={e => setNewPhraseTier(Number(e.target.value) as SafetyTier)}
-                className="px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm border border-outline-variant/30 outline-none"
+                className="px-3 py-2 rounded-xl bg-[#061426]/80 text-[#cfe6f5] font-serif text-xs border border-[#2b588c]/50 outline-none"
               >
                 <option value={1}>Mức 1: Nguy cơ cao (giữ lại)</option>
                 <option value={2}>Mức 2: Kiệt sức (nhạy cảm)</option>
@@ -447,7 +449,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
               </select>
               <button
                 onClick={handleAddPhrase}
-                className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary-container transition-all"
+                className="px-5 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_16px_rgba(143,227,240,0.2)] font-semibold transition-all active:scale-95"
               >
                 Thêm cụm từ
               </button>
@@ -458,7 +460,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
               {phrases.map(p => (
                 <div
                   key={p.id}
-                  className="p-3 rounded-xl bg-surface-container/50 border border-outline-variant/20 flex items-center justify-between"
+                  className="p-3.5 rounded-2xl bg-[#061426]/70 border border-[#2b588c]/40 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-2">
                     <span
@@ -470,7 +472,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                           : 'bg-primary'
                       }`}
                     />
-                    <span className="font-body-sm text-body-sm text-on-surface font-medium">
+                    <span className="font-serif text-xs text-[#cfe6f5] font-medium">
                       {p.phrase}
                     </span>
                     <span className="font-label-sm text-[11px] text-on-surface-variant">
@@ -496,9 +498,9 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
         {/* TAB 4: SEA ANNOUNCEMENT */}
         {activeTab === 'announcement' && (
           <div className="space-y-6">
-            <div className="p-5 rounded-2xl bg-surface-container/60 border border-outline-variant/30 flex flex-col gap-4">
-              <div className="flex items-center justify-between border-b border-surface-container pb-3">
-                <div className="flex items-center gap-2 text-primary font-semibold text-base">
+            <div className="p-5 rounded-2xl bg-[#0e243f]/80 border border-[#2b588c]/50 flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-[#2b588c]/40 pb-3">
+                <div className="flex items-center gap-2 text-[#8fe3f0] font-serif font-medium text-base">
                   <span className="material-symbols-outlined text-[20px]">campaign</span>
                   <span>Chỉnh sửa & Phát hành Bản tin biển đêm</span>
                 </div>
@@ -512,7 +514,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
               {/* Form fields */}
               <div className="flex flex-col gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-on-surface-variant mb-1">
+                  <label className="block text-xs font-serif text-[#cfe6f5]/80 mb-1">
                     Tiêu đề bản tin
                   </label>
                   <input
@@ -520,7 +522,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                     value={annTitle}
                     onChange={(e) => setAnnTitle(e.target.value)}
                     placeholder="VD: Bản tin biển đêm 21:00"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#061426]/80 border border-[#2b588c]/50 text-[#cfe6f5] text-xs sm:text-sm font-sans focus:outline-none focus:border-[#8fe3f0]/60"
                   />
                 </div>
 
@@ -533,7 +535,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                     value={annContent}
                     onChange={(e) => setAnnContent(e.target.value)}
                     placeholder="Nhập thông điệp ấm áp gửi gắm đến người lữ khách..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary resize-none leading-relaxed"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#061426]/80 border border-[#2b588c]/50 text-[#cfe6f5] text-xs sm:text-sm font-sans focus:outline-none focus:border-[#8fe3f0]/60 resize-none leading-relaxed"
                   />
                 </div>
 
@@ -575,7 +577,7 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                       type="button"
                       disabled={isSavingAnn}
                       onClick={() => handleSaveAnnouncement(false)}
-                      className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-semibold text-xs transition-all shadow-md active:scale-98 disabled:opacity-50"
+                      className="px-5 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_16px_rgba(143,227,240,0.2)] font-semibold transition-all active:scale-95 disabled:opacity-40"
                     >
                       {isSavingAnn ? 'Đang lưu...' : 'Lưu & Xuất bản'}
                     </button>

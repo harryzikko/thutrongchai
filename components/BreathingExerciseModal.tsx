@@ -88,17 +88,17 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-[#02132c]/95 backdrop-blur-2xl flex items-center justify-center p-4">
-      <div className="relative w-full max-w-md rounded-2xl bg-surface-container-low/95 border border-primary/20 p-6 shadow-2xl overflow-hidden animate-fade-in flex flex-col justify-between">
+    <div className="fixed inset-0 z-[110] bg-[#07152b]/95 backdrop-blur-2xl flex items-center justify-center p-4">
+      <div className="relative w-full max-w-md rounded-3xl bg-[#0e243f]/95 border border-[#2b588c]/60 p-6 shadow-[0_12px_48px_rgba(0,10,24,0.7)] backdrop-blur-2xl overflow-hidden animate-fade-in flex flex-col justify-between">
         {/* Subtle Ambient Bioluminescent Orbs */}
-        <div className="absolute -top-16 -right-16 w-48 h-48 bg-primary/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-16 -left-16 w-52 h-52 bg-tertiary/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#8fe3f0]/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-16 -left-16 w-52 h-52 bg-[#5fd1c6]/15 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Header Bar */}
-        <div className="flex items-center justify-between pb-2 border-b border-surface-container/60">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2b588c]/40">
           <div className="flex items-center space-x-2">
-            <span className="material-symbols-outlined text-primary text-[22px]">air</span>
-            <h3 className="font-headline-sm text-headline-sm text-secondary-fixed">
+            <span className="material-symbols-outlined text-[#8fe3f0] text-[22px]">air</span>
+            <h3 className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal tracking-wide">
               Bài tập thở 1 phút cùng sóng
             </h3>
           </div>
@@ -106,29 +106,29 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
             <button
               type="button"
               onClick={toggleSound}
-              className={`flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs transition-colors ${
+              className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-serif transition-all ${
                 isSoundOn
-                  ? 'bg-primary/15 text-primary'
-                  : 'bg-surface-container-highest/60 text-on-surface-variant'
+                  ? 'bg-[#8fe3f0]/20 text-[#8fe3f0] border border-[#8fe3f0]/40'
+                  : 'bg-[#152e4e]/80 border border-[#2b588c]/50 text-cyan-200/50'
               }`}
             >
               <span className="material-symbols-outlined text-[15px]">
                 {isSoundOn ? 'volume_up' : 'volume_off'}
               </span>
-              <span className="font-label-sm text-[11px]">Sóng vỗ</span>
+              <span className="text-[11px]">Sóng vỗ</span>
             </button>
             <button
               type="button"
               onClick={handleSkip}
               aria-label="Đóng"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+              className="w-9 h-9 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span className="material-symbols-outlined text-[18px]">close</span>
             </button>
           </div>
         </div>
 
-        <p className="font-body-sm text-body-sm text-on-surface-variant mt-2 text-center">
+        <p className="font-serif italic text-xs sm:text-sm text-cyan-100/80 mt-3 text-center">
           Điều hòa nhịp tim theo nhịp thủy triều đêm dịu mát.
         </p>
 
@@ -138,42 +138,42 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
           <div
             className={`w-56 h-56 rounded-full flex items-center justify-center transition-all duration-1000 ease-in-out ${
               phase === 'inhale' && isActive
-                ? 'bg-primary/10 scale-110 shadow-[0_0_40px_rgba(95,209,198,0.2)]'
-                : 'bg-primary/5 scale-95'
+                ? 'bg-[#8fe3f0]/15 scale-110 shadow-[0_0_40px_rgba(143,227,240,0.25)]'
+                : 'bg-[#8fe3f0]/5 scale-95'
             }`}
           >
             {/* Middle halo */}
             <div
               className={`w-44 h-44 rounded-full flex items-center justify-center transition-all duration-1000 ease-in-out ${
                 phase === 'inhale' && isActive
-                  ? 'bg-primary/20 scale-105'
-                  : 'bg-primary/10 scale-90'
+                  ? 'bg-[#8fe3f0]/25 scale-105'
+                  : 'bg-[#8fe3f0]/10 scale-90'
               }`}
             >
               {/* Core breathing pearl */}
               <div
-                className={`w-32 h-32 rounded-full bg-surface-container-high/90 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(95,209,198,0.25)] text-center p-2 transition-transform duration-1000 ${
+                className={`w-32 h-32 rounded-full bg-[#0a1f44]/90 border border-[#8fe3f0]/40 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(143,227,240,0.3)] text-center p-2 transition-transform duration-1000 ${
                   isDone
-                    ? 'scale-100 ring-2 ring-primary/60'
+                    ? 'scale-100 ring-2 ring-[#8fe3f0]/60'
                     : phase === 'inhale' && isActive
                     ? 'scale-115'
                     : 'scale-90'
                 }`}
               >
-                <span className="material-symbols-outlined text-primary text-[28px] animate-pulse">
+                <span className="material-symbols-outlined text-[#8fe3f0] text-[28px] animate-pulse">
                   waves
                 </span>
-                <span className="font-label-md text-label-md font-semibold text-secondary-fixed mt-1">
+                <span className="font-serif text-sm font-medium text-[#cfe6f5] mt-1">
                   {isDone ? 'An yên 🌊' : phase === 'inhale' ? 'Hít vào...' : 'Thở ra...'}
                 </span>
-                <span className="font-label-sm text-[11px] text-primary tracking-widest mt-0.5">
+                <span className="font-mono text-[11px] text-[#8fe3f0] tracking-widest mt-0.5">
                   {timerFormatted}
                 </span>
               </div>
             </div>
           </div>
 
-          <p className="font-label-sm text-label-sm text-secondary mt-4 italic text-center">
+          <p className="font-serif text-xs text-cyan-200/80 mt-4 italic text-center">
             {isDone
               ? 'Tâm trí bạn giờ đây đã dịu êm như mặt biển phẳng lặng.'
               : phase === 'inhale'
@@ -183,12 +183,12 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
         </div>
 
         {/* Action Row matching design */}
-        <div className="flex items-center justify-between pt-2 border-t border-surface-container/60">
+        <div className="flex items-center justify-between pt-3 border-t border-[#2b588c]/40">
           {/* Always prominent Skip Button */}
           <button
             type="button"
             onClick={handleSkip}
-            className="font-label-md text-label-md text-on-surface-variant hover:text-secondary-fixed px-4 py-2 rounded-full transition-colors font-medium"
+            className="font-serif text-xs sm:text-sm text-cyan-200/70 hover:text-white px-4 py-2 rounded-full transition-colors font-medium"
           >
             Bỏ qua
           </button>
@@ -197,7 +197,7 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 rounded-full bg-primary-container text-on-primary font-semibold font-label-lg text-label-lg shadow-[0_0_20px_rgba(95,209,198,0.35)] active:scale-95 transition-transform"
+              className="py-2.5 px-6 rounded-full font-serif text-sm border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_20px_rgba(143,227,240,0.25)] active:scale-95 transition-all"
             >
               Hoàn tất
             </button>
@@ -205,7 +205,7 @@ export const BreathingExerciseModal: React.FC<BreathingExerciseModalProps> = ({
             <button
               type="button"
               onClick={togglePlayPause}
-              className="px-6 py-2.5 rounded-full bg-primary-container text-on-primary font-semibold font-label-lg text-label-lg shadow-[0_0_20px_rgba(95,209,198,0.35)] flex items-center space-x-2 active:scale-95 transition-transform"
+              className="py-2.5 px-6 rounded-full font-serif text-sm border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_20px_rgba(143,227,240,0.25)] flex items-center space-x-2 active:scale-95 transition-all"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {isActive ? 'pause' : 'play_arrow'}

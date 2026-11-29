@@ -107,66 +107,66 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-[#02132c] flex flex-col justify-between overflow-y-auto pt-safe pb-safe px-margin select-auto">
-      {/* Header bar matching design/write */}
-      <header className="h-16 flex items-center justify-between border-b border-surface-container/60 mb-2">
+    <div className="fixed inset-0 z-[1000] bg-[#07152b]/98 backdrop-blur-2xl flex flex-col justify-between overflow-y-auto pt-safe pb-safe px-4 sm:px-6 select-auto animate-fade-in">
+      {/* Header bar matching oceanic design */}
+      <header className="h-16 flex items-center justify-between border-b border-[#2b588c]/40 mb-3 max-w-lg mx-auto w-full">
         <button
           onClick={onClose}
           aria-label="Quay lại"
-          className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
         <div className="flex flex-col items-center">
-          <span className="font-label-sm text-label-sm text-primary tracking-widest uppercase">
+          <span className="text-[11px] font-sans tracking-widest uppercase text-[#8fe3f0]">
             Thư Trong Chai
           </span>
-          <span className="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">
+          <h2 className="font-serif text-lg sm:text-xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_20px_rgba(143,227,240,0.3)]">
             Viết Chai Của Bạn
-          </span>
+          </h2>
         </div>
         <button
           onClick={onClose}
           aria-label="Đóng"
-          className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[22px]">close</span>
+          <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       </header>
 
       {/* Main body form */}
-      <div className="flex flex-col space-y-5 pb-8 max-w-lg mx-auto w-full">
+      <div className="flex flex-col space-y-4 pb-8 max-w-lg mx-auto w-full">
         {/* Subtitle & prompt */}
         <div className="flex items-center justify-between pt-1">
           <div className="flex items-center space-x-2">
-            <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#5fd1c6] animate-pulse"></span>
-            <p className="font-body-sm text-body-sm text-secondary tracking-wide">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#5fd1c6] animate-pulse"></span>
+            <p className="font-serif italic text-xs sm:text-sm text-cyan-100/80 tracking-wide">
               Đêm nay, biển rất dịu dàng và lắng nghe bạn...
             </p>
           </div>
-          <span className="material-symbols-outlined text-[18px] text-secondary/60">
+          <span className="material-symbols-outlined text-[18px] text-cyan-300/60">
             nights_stay
           </span>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-error-container/30 border border-error/20 text-error text-body-sm">
+          <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs sm:text-sm">
             {error}
           </div>
         )}
 
         {/* Section 1: Topic Selector (P1(b)) */}
-        <div className="flex flex-col space-y-2.5">
+        <div className="flex flex-col space-y-2">
           <div className="flex items-center justify-between">
-            <label className="font-label-lg text-label-lg text-secondary-fixed flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-primary">waves</span>
+            <label className="font-serif text-sm text-[#cfe6f5] flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-cyan-300">waves</span>
               Chọn chủ đề tâm sự
             </label>
-            <span className="font-label-sm text-label-sm text-on-surface-variant">Bắt buộc</span>
+            <span className="text-[11px] text-cyan-300/60">Bắt buộc</span>
           </div>
 
           {/* Chips scroll wrap */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-margin px-margin">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4 sm:-mx-0 sm:px-0">
             {TOPICS.map((topic) => {
               const isSelected = selectedTopic === topic;
               return (
@@ -174,10 +174,10 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
                   key={topic}
                   type="button"
                   onClick={() => setSelectedTopic(topic)}
-                  className={`flex-shrink-0 px-4 py-2 rounded-full font-label-md text-label-md transition-all duration-200 ${
+                  className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-serif transition-all duration-200 ${
                     isSelected
-                      ? 'bg-primary/20 text-secondary-fixed shadow-[0_0_12px_rgba(95,209,198,0.25)] font-semibold'
-                      : 'bg-surface-container-high/60 text-secondary hover:bg-surface-container-highest'
+                      ? 'bg-[#8fe3f0]/25 text-[#8fe3f0] border border-[#8fe3f0] shadow-[0_0_12px_rgba(143,227,240,0.35)] font-semibold scale-105'
+                      : 'bg-[#152e4e]/70 border border-[#2b588c]/50 text-[#cfe6f5]/75 hover:text-white hover:bg-[#1b3d68]'
                   }`}
                 >
                   {topic}
@@ -188,22 +188,22 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
         </div>
 
         {/* Section 2: Large Translucent Bottle Parchment Area */}
-        <div className="relative w-full rounded-2xl bg-surface-container-low/75 backdrop-blur-xl p-5 shadow-[0_16px_36px_-8px_rgba(0,0,0,0.5),0_0_24px_0_rgba(95,209,198,0.08)] flex flex-col justify-between min-h-[250px] transition-all">
-          <div className="flex items-center justify-between pb-3">
+        <div className="relative w-full rounded-2xl bg-[#0e243f]/80 border border-[#2b588c]/60 backdrop-blur-xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(0,10,24,0.6)] flex flex-col justify-between min-h-[250px] transition-all">
+          <div className="flex items-center justify-between pb-3 border-b border-[#2b588c]/40">
             <div className="flex items-center space-x-2">
-              <span className="material-symbols-outlined text-[18px] text-primary/70">
+              <span className="material-symbols-outlined text-[18px] text-[#8fe3f0]">
                 water_bottle
               </span>
-              <span className="font-label-sm text-label-sm text-secondary/70 uppercase tracking-widest">
+              <span className="text-[11px] font-sans text-cyan-200/70 uppercase tracking-widest">
                 Mảnh giấy cuộn tròn
               </span>
             </div>
             {/* Mood tag badge */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container/60 text-secondary">
-              <span className="material-symbols-outlined text-[14px] text-primary">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#152e4e]/80 border border-cyan-400/30 text-xs text-cyan-200">
+              <span className="material-symbols-outlined text-[14px] text-cyan-300">
                 eco
               </span>
-              <span className="font-label-sm text-label-sm">{selectedMood}</span>
+              <span>{selectedMood}</span>
             </div>
           </div>
 
@@ -214,31 +214,31 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
             maxLength={800}
             rows={6}
             placeholder="Điều gì đang nằm trong lòng bạn? Hãy thả lỏng và viết ra thật tự nhiên..."
-            className="w-full bg-transparent text-secondary-fixed placeholder:text-secondary/40 font-body-md text-body-md focus:outline-none resize-none leading-relaxed selection:bg-primary-container selection:text-on-primary"
+            className="w-full bg-transparent text-[#e0f2fe] placeholder:text-cyan-200/40 text-sm sm:text-base focus:outline-none resize-none leading-relaxed selection:bg-cyan-500/30 selection:text-white pt-2 font-sans"
           />
 
           {/* Optional Nickname input */}
-          <div className="pt-2 pb-1 border-t border-surface-container/40 flex items-center gap-2">
-            <span className="material-symbols-outlined text-[15px] text-primary/70">badge</span>
+          <div className="pt-2 pb-1 border-t border-[#2b588c]/40 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[15px] text-[#8fe3f0]/70">badge</span>
             <input
               type="text"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               maxLength={20}
               placeholder="Biệt danh ký tên (tùy chọn, để trống = Ẩn danh)"
-              className="bg-transparent text-secondary-fixed text-xs placeholder:text-secondary/40 focus:outline-none flex-1 font-body-sm"
+              className="bg-transparent text-[#e0f2fe] text-xs placeholder:text-cyan-200/40 focus:outline-none flex-1 font-sans"
             />
           </div>
 
           {/* Card footer */}
-          <div className="flex items-center justify-between pt-2 border-t border-surface-container/30">
-            <div className="flex items-center space-x-1 text-secondary/60">
-              <span className="material-symbols-outlined text-[16px]">fingerprint</span>
-              <span className="font-label-sm text-label-sm">Bảo mật hoàn toàn</span>
+          <div className="flex items-center justify-between pt-2 border-t border-[#2b588c]/30 text-xs text-cyan-200/60">
+            <div className="flex items-center space-x-1">
+              <span className="material-symbols-outlined text-[15px]">fingerprint</span>
+              <span>Bảo mật hoàn toàn</span>
             </div>
             <span
-              className={`font-label-sm text-label-sm tabular-nums ${
-                charCount > 700 ? 'text-primary' : 'text-secondary/70'
+              className={`tabular-nums ${
+                charCount > 700 ? 'text-amber-300 font-semibold' : 'text-cyan-200/70'
               }`}
             >
               {charCount} / 800
@@ -247,48 +247,48 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
         </div>
 
         {/* Section 3: Privacy & Delivery Settings */}
-        <div className="flex flex-col space-y-3.5">
+        <div className="flex flex-col space-y-3 pt-1">
           <div className="flex items-center space-x-2">
-            <span className="material-symbols-outlined text-[18px] text-primary">
+            <span className="material-symbols-outlined text-[18px] text-[#8fe3f0]">
               sailing
             </span>
-            <h3 className="font-label-lg text-label-lg text-secondary-fixed">
+            <h3 className="font-serif text-sm text-[#cfe6f5]">
               Hải trình của chai
             </h3>
           </div>
 
           {/* Segmented Mode: Drift vs Timed */}
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-surface-container-lowest/80 backdrop-blur-md gap-1">
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-[#0a1d35]/90 border border-[#2b588c]/50 backdrop-blur-md gap-1">
             <button
               type="button"
               onClick={() => setMode('drift')}
-              className={`py-2.5 px-3 rounded-lg font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              className={`py-2 px-3 rounded-lg text-xs font-serif flex items-center justify-center gap-1.5 transition-all ${
                 mode === 'drift'
-                  ? 'bg-surface-container-high text-primary shadow-[0_2px_8px_rgba(0,0,0,0.3)]'
-                  : 'text-on-surface-variant hover:text-secondary'
+                  ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                  : 'text-cyan-200/60 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">near_me</span>
+              <span className="material-symbols-outlined text-[16px]">near_me</span>
               Thả ra biển
             </button>
             <button
               type="button"
               onClick={() => setMode('timed')}
-              className={`py-2.5 px-3 rounded-lg font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all ${
+              className={`py-2 px-3 rounded-lg text-xs font-serif flex items-center justify-center gap-1.5 transition-all ${
                 mode === 'timed'
-                  ? 'bg-surface-container-high text-primary shadow-[0_2px_8px_rgba(0,0,0,0.3)] font-semibold'
-                  : 'text-on-surface-variant hover:text-secondary'
+                  ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                  : 'text-cyan-200/60 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+              <span className="material-symbols-outlined text-[16px]">hourglass_top</span>
               Hẹn giờ mở lại
             </button>
           </div>
 
           {mode === 'timed' && (
-            <div className="flex flex-col space-y-2 p-4 rounded-xl bg-surface-container/60 backdrop-blur-md">
-              <span className="font-label-sm text-label-sm text-secondary/80 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px] text-primary">alarm</span>
+            <div className="flex flex-col space-y-2 p-3.5 rounded-xl bg-[#0e243f]/80 border border-[#2b588c]/60 backdrop-blur-md">
+              <span className="text-xs text-cyan-200/80 flex items-center gap-1 font-serif">
+                <span className="material-symbols-outlined text-[14px] text-[#8fe3f0]">alarm</span>
                 Thời gian chai tự trôi về bờ của bạn
               </span>
               <div className="grid grid-cols-3 gap-2 pt-1">
@@ -297,10 +297,10 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
                     key={days}
                     type="button"
                     onClick={() => setTimedDuration(days)}
-                    className={`py-2 rounded-lg font-label-sm text-label-sm text-center transition-colors ${
+                    className={`py-1.5 rounded-lg text-xs font-serif text-center transition-colors ${
                       timedDuration === days
-                        ? 'bg-primary/20 text-secondary-fixed shadow-[0_0_10px_rgba(95,209,198,0.2)] font-semibold'
-                        : 'bg-surface-container-highest text-secondary hover:bg-surface-bright'
+                        ? 'bg-[#8fe3f0]/20 text-[#8fe3f0] border border-[#8fe3f0]/60 shadow-[0_0_10px_rgba(143,227,240,0.2)] font-semibold'
+                        : 'bg-[#152e4e]/70 border border-[#2b588c]/40 text-cyan-200/70 hover:text-white'
                     }`}
                   >
                     {days} ngày
@@ -311,18 +311,18 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           )}
 
           {/* Toggles */}
-          <div className="flex flex-col space-y-2.5 pt-1">
+          <div className="flex flex-col space-y-2 pt-0.5">
             {/* Toggle 1: Cho phép chai đi xa */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low/70 backdrop-blur-md">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#0e243f]/70 border border-[#2b588c]/50 backdrop-blur-md">
               <div className="flex items-start space-x-3 pr-3">
-                <div className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 text-primary">
-                  <span className="material-symbols-outlined text-[18px]">explore</span>
+                <div className="w-8 h-8 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#8fe3f0]">
+                  <span className="material-symbols-outlined text-[17px]">explore</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-label-md text-label-md text-secondary-fixed">
+                  <span className="font-serif text-xs sm:text-sm text-[#cfe6f5]">
                     Cho phép chai đi xa
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                  <span className="text-[11px] text-cyan-200/60 leading-snug">
                     Để sóng biển đưa chai đến những vùng biển xa xôi hơn
                   </span>
                 </div>
@@ -333,30 +333,30 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
                 aria-checked={allowFar}
                 onClick={() => setAllowFar(!allowFar)}
                 className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${
-                  allowFar ? 'bg-primary-container' : 'bg-surface-container-highest'
+                  allowFar ? 'bg-cyan-500' : 'bg-[#152e4e] border border-[#2b588c]/60'
                 }`}
               >
                 <span
                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow ring-0 transition duration-200 ease-in-out mt-0.5 ${
                     allowFar
-                      ? 'translate-x-5 bg-on-primary'
-                      : 'translate-x-0.5 bg-on-surface-variant'
+                      ? 'translate-x-5 bg-white'
+                      : 'translate-x-0.5 bg-cyan-200/60'
                   }`}
                 />
               </button>
             </div>
 
             {/* Toggle 2: Cho phép chia sẻ thẻ (P1(c)) */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low/70 backdrop-blur-md">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#0e243f]/70 border border-[#2b588c]/50 backdrop-blur-md">
               <div className="flex items-start space-x-3 pr-3">
-                <div className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 text-primary">
-                  <span className="material-symbols-outlined text-[18px]">format_quote</span>
+                <div className="w-8 h-8 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#8fe3f0]">
+                  <span className="material-symbols-outlined text-[17px]">format_quote</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-label-md text-label-md text-secondary-fixed">
+                  <span className="font-serif text-xs sm:text-sm text-[#cfe6f5]">
                     Cho phép chia sẻ thẻ
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                  <span className="text-[11px] text-cyan-200/60 leading-snug">
                     Cho phép lưu lại dưới dạng thẻ trích dẫn ẩn danh
                   </span>
                 </div>
@@ -367,14 +367,14 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
                 aria-checked={allowShare}
                 onClick={() => setAllowShare(!allowShare)}
                 className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${
-                  allowShare ? 'bg-primary-container' : 'bg-surface-container-highest'
+                  allowShare ? 'bg-cyan-500' : 'bg-[#152e4e] border border-[#2b588c]/60'
                 }`}
               >
                 <span
                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow ring-0 transition duration-200 ease-in-out mt-0.5 ${
                     allowShare
-                      ? 'translate-x-5 bg-on-primary'
-                      : 'translate-x-0.5 bg-on-surface-variant'
+                      ? 'translate-x-5 bg-white'
+                      : 'translate-x-0.5 bg-cyan-200/60'
                   }`}
                 />
               </button>
@@ -383,29 +383,29 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
         </div>
 
         {/* Reassurance */}
-        <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest/60 p-3.5 flex items-center space-x-3 shadow-inner">
-          <div className="w-9 h-9 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary flex-shrink-0">
-            <span className="material-symbols-outlined text-[20px]">no_accounts</span>
+        <div className="relative overflow-hidden rounded-xl bg-[#0a1d35]/60 border border-[#2b588c]/40 p-3 flex items-center space-x-3">
+          <div className="w-8 h-8 rounded-full bg-[#152e4e] flex items-center justify-center text-[#8fe3f0] flex-shrink-0">
+            <span className="material-symbols-outlined text-[18px]">no_accounts</span>
           </div>
           <div className="flex flex-col">
-            <p className="font-label-md text-label-md text-secondary-fixed font-medium">
+            <p className="font-serif text-xs text-[#cfe6f5]">
               Không tên, không tài khoản
             </p>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
+            <p className="text-[11px] text-cyan-200/60 leading-snug">
               Không ai biết người gửi là ai. Chỉ có những dòng tâm tình được gởi gắm cho đại dương.
             </p>
           </div>
         </div>
 
         {/* Bottom Actions */}
-        <div className="flex flex-col space-y-3 pt-2">
+        <div className="flex flex-col space-y-2.5 pt-2">
           <button
             type="button"
             disabled={isSubmitting}
             onClick={handleSubmit}
-            className="group relative w-full py-4 px-6 rounded-full bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-headline-sm font-semibold flex items-center justify-center space-x-2 shadow-[0_4px_24px_rgba(95,209,198,0.4)] active:scale-[0.98] transition-all"
+            className="btn w-full py-3.5 px-6 rounded-full text-center font-serif text-base border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] backdrop-blur-md shadow-[0_0_24px_rgba(143,227,240,0.25)] hover:bg-[#8fe3f0]/25 hover:shadow-[0_0_30px_rgba(143,227,240,0.4)] active:scale-98 transition-all flex items-center justify-center space-x-2"
           >
-            <span className="material-symbols-outlined text-[22px] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
+            <span className="material-symbols-outlined text-[20px]">
               send
             </span>
             <span>
@@ -419,7 +419,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2 font-label-lg text-label-lg text-secondary/70 hover:text-secondary transition-colors text-center"
+            className="w-full py-1.5 text-xs text-cyan-200/60 hover:text-white transition-colors text-center font-serif"
           >
             Lưu nháp & Huỷ
           </button>
@@ -428,27 +428,27 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
 
       {/* Timed Bottle Recovery Code Confirmation Modal */}
       {createdRecoveryCode && (
-        <div className="fixed inset-0 z-60 bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-surface-container border border-outline-variant/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4 text-center">
-            <div className="w-14 h-14 rounded-full bg-primary/20 text-primary mx-auto flex items-center justify-center">
+        <div className="fixed inset-0 z-[1050] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0e243f]/95 border border-[#2b588c]/70 rounded-3xl p-6 max-w-sm w-full shadow-[0_16px_48px_rgba(0,10,24,0.9)] flex flex-col gap-4 text-center">
+            <div className="w-14 h-14 rounded-full bg-cyan-500/20 text-[#8fe3f0] mx-auto flex items-center justify-center border border-cyan-400/40">
               <span className="material-symbols-outlined text-[32px]">lock_clock</span>
             </div>
-            <h3 className="font-headline-sm text-headline-sm text-secondary-fixed font-semibold">
+            <h3 className="font-serif text-lg text-[#cfe6f5] font-normal">
               Đã niêm phong chai hẹn giờ!
             </h3>
-            <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs text-cyan-200/70 leading-relaxed font-sans">
               Chai sẽ mở lại sau {timedDuration} ngày. Hãy lưu lại mã khôi phục 8 ký tự này để mở lại trên thiết bị khác:
             </p>
-            <div className="p-4 rounded-xl bg-surface-container-lowest border border-primary/40 flex items-center justify-between">
-              <span className="font-headline-sm text-headline-sm text-primary font-mono font-bold tracking-widest">
+            <div className="p-3.5 rounded-xl bg-[#061426]/80 border border-cyan-400/40 flex items-center justify-between">
+              <span className="text-base text-cyan-300 font-mono font-bold tracking-widest">
                 {createdRecoveryCode}
               </span>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-sm font-semibold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-full bg-cyan-500/30 hover:bg-cyan-500/40 text-cyan-100 text-xs font-semibold flex items-center gap-1 border border-cyan-400/40 transition-all active:scale-95"
               >
-                <span className="material-symbols-outlined text-[16px]">
+                <span className="material-symbols-outlined text-[15px]">
                   {copiedCode ? 'check' : 'content_copy'}
                 </span>
                 <span>{copiedCode ? 'Đã chép' : 'Sao chép'}</span>
@@ -460,7 +460,7 @@ export const WriteBottleModal: React.FC<WriteBottleModalProps> = ({
                 setCreatedRecoveryCode(null);
                 onClose();
               }}
-              className="w-full py-3 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-lg font-semibold hover:opacity-90 transition-all mt-2"
+              className="btn w-full py-3 rounded-full font-serif text-sm border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 transition-all mt-1"
             >
               Tôi đã lưu mã này
             </button>

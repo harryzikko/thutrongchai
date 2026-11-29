@@ -119,105 +119,103 @@ export const JournalModal: React.FC<JournalModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#02132c] font-body-md text-body-md text-on-surface flex flex-col min-h-screen overflow-y-auto">
-      {/* Fixed Header matching design/journal */}
-      <header className="fixed top-0 inset-x-0 z-[100] bg-[#02132c]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)] border-b border-surface-container/60">
-        <div className="h-16 px-margin flex items-center justify-between max-w-lg mx-auto">
-          <div className="flex items-center gap-space-sm">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Quay lại"
-              className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors"
-            >
-              <span className="material-symbols-outlined text-[24px]">arrow_back</span>
-            </button>
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-primary tracking-widest uppercase">
-                Thư Trong Chai
-              </span>
-              <span className="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">
-                Nhật Ký & Cảm Xúc
-              </span>
-            </div>
+    <div className="fixed inset-0 z-[1000] bg-[#07152b] font-sans text-cyan-50 flex flex-col min-h-screen overflow-y-auto select-auto animate-fade-in">
+      {/* Fixed Header matching oceanic design */}
+      <header className="fixed top-0 inset-x-0 z-[1000] bg-[#091730]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)] border-b border-[#2b588c]/40">
+        <div className="h-16 px-4 sm:px-6 flex items-center justify-between max-w-lg mx-auto">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Quay lại"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+          </button>
+          <div className="flex flex-col items-center">
+            <span className="text-[11px] font-sans tracking-widest uppercase text-[#8fe3f0]">
+              Thư Trong Chai
+            </span>
+            <h2 className="font-serif text-lg sm:text-xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_20px_rgba(143,227,240,0.3)]">
+              Nhật Ký & Cảm Xúc
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-[22px]">close</span>
+            <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 flex flex-col relative w-full pt-20 pb-safe px-margin bg-surface max-w-lg mx-auto">
+      <main className="flex-1 flex flex-col relative w-full pt-20 pb-safe px-4 sm:px-6 max-w-lg mx-auto">
         {/* Ambient Glows */}
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 w-72 h-44 bg-primary/10 rounded-full blur-[80px] pointer-events-none -z-10"></div>
-        <div className="fixed top-80 right-2 w-48 h-48 bg-tertiary-container/15 rounded-full blur-[70px] pointer-events-none -z-10"></div>
+        <div className="fixed top-12 left-1/2 -translate-x-1/2 w-72 h-44 bg-cyan-500/10 rounded-full blur-[80px] pointer-events-none -z-10"></div>
+        <div className="fixed top-80 right-2 w-48 h-48 bg-blue-500/10 rounded-full blur-[70px] pointer-events-none -z-10"></div>
 
-        <div className="flex flex-col w-full space-y-space-md pb-16">
+        <div className="flex flex-col w-full space-y-4 pb-16">
           {/* Screen Header */}
-          <section className="flex flex-col gap-space-xs pt-space-xs">
+          <section className="flex flex-col gap-1.5 pt-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-space-xs">
-                <span className="inline-flex w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#5fd1c6]"></span>
-                <span className="font-label-md text-label-md text-primary tracking-wider uppercase">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#5fd1c6]"></span>
+                <span className="text-xs font-sans text-cyan-300 tracking-wider uppercase">
                   Hải trình nội tâm
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBreathingOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-xs text-primary hover:bg-surface-container-high transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#152e4e]/85 border border-[#2b588c]/60 text-xs text-cyan-200 hover:text-white transition-all active:scale-95"
               >
-                <span className="material-symbols-outlined text-[15px]">air</span>
+                <span className="material-symbols-outlined text-[15px] text-cyan-300">air</span>
                 <span>Thở 1 phút</span>
               </button>
             </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">
+            <h1 className="font-serif text-2xl sm:text-3xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_24px_rgba(143,227,240,0.35)]">
               Nhật ký của bạn
             </h1>
-            <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs sm:text-sm text-cyan-200/70 leading-relaxed font-sans">
               Những hải trình cảm xúc đã qua và những bức thư gửi vào đại dương.
             </p>
           </section>
 
           {/* Segmented Tab Navigation: Mood Line vs Bottles */}
-          <div className="p-1 rounded-full bg-surface-container-low/90 backdrop-blur-xl flex items-center justify-between shadow-inner">
+          <div className="p-1 rounded-full bg-[#0a1d35]/90 border border-[#2b588c]/50 backdrop-blur-xl flex items-center justify-between shadow-inner">
             <button
               type="button"
               onClick={() => setActiveTab('mood')}
-              className={`flex-1 py-2 text-center rounded-full font-label-md text-label-md transition-all duration-300 flex items-center justify-center space-x-1.5 ${
+              className={`flex-1 py-2 text-center rounded-full font-serif text-xs sm:text-sm transition-all duration-300 flex items-center justify-center space-x-1.5 ${
                 activeTab === 'mood'
-                  ? 'bg-primary-container text-on-primary shadow-[0_0_16px_rgba(95,209,198,0.35)] font-semibold'
-                  : 'text-secondary hover:text-secondary-fixed'
+                  ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-[0_0_12px_rgba(143,227,240,0.25)] font-semibold'
+                  : 'text-cyan-200/60 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">ssid_chart</span>
-              <span>Sóng cảm xúc tuần này</span>
+              <span className="material-symbols-outlined text-[17px]">ssid_chart</span>
+              <span>Sóng cảm xúc tuần</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('bottles')}
-              className={`flex-1 py-2 text-center rounded-full font-label-md text-label-md transition-all duration-300 flex items-center justify-center space-x-1.5 ${
+              className={`flex-1 py-2 text-center rounded-full font-serif text-xs sm:text-sm transition-all duration-300 flex items-center justify-center space-x-1.5 ${
                 activeTab === 'bottles'
-                  ? 'bg-primary-container text-on-primary shadow-[0_0_16px_rgba(95,209,198,0.35)] font-semibold'
-                  : 'text-secondary hover:text-secondary-fixed'
+                  ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-[0_0_12px_rgba(143,227,240,0.25)] font-semibold'
+                  : 'text-cyan-200/60 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">history_edu</span>
+              <span className="material-symbols-outlined text-[17px]">history_edu</span>
               <span>Thư trong rương ({myBottles.length})</span>
             </button>
           </div>
 
-          {/* TAB 1: MOOD WAVE & WARM REPLIES (per design/mood.png) */}
+          {/* TAB 1: MOOD WAVE & WARM REPLIES */}
           {activeTab === 'mood' && (
-            <div className="flex flex-col space-y-space-md animate-fade-in">
+            <div className="flex flex-col space-y-4 animate-fade-in">
               {/* Top Mood Wave Summary Card */}
-              <section className="relative overflow-hidden rounded-xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_12px_32px_-6px_rgba(0,14,36,0.6)]">
+              <section className="relative overflow-hidden rounded-2xl bg-[#0e243f]/80 border border-[#2b588c]/60 backdrop-blur-xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(0,10,24,0.6)]">
                 <div className="absolute -right-10 -bottom-10 w-36 h-36 bg-primary-container/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div className="flex items-start justify-between mb-space-sm">
                   <div className="flex items-center gap-space-sm">
@@ -337,16 +335,16 @@ export const JournalModal: React.FC<JournalModalProps> = ({
               </section>
 
               {/* Breathing Exercise Card Launcher */}
-              <div className="p-4 rounded-xl bg-surface-container-low/80 backdrop-blur-xl border border-primary/20 flex items-center justify-between shadow-sm">
+              <div className="p-4 rounded-2xl bg-[#0e243f]/80 backdrop-blur-xl border border-cyan-400/30 flex items-center justify-between shadow-md">
                 <div className="flex items-center space-x-3">
-                  <div className="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-cyan-500/20 text-[#8fe3f0] flex items-center justify-center border border-cyan-400/30">
                     <span className="material-symbols-outlined text-[20px]">air</span>
                   </div>
                   <div>
-                    <h4 className="font-headline-sm text-headline-sm text-secondary-fixed text-sm font-semibold">
+                    <h4 className="font-serif text-sm text-[#cfe6f5] font-normal">
                       Bài tập thở 1 phút cùng sóng
                     </h4>
-                    <p className="font-body-sm text-xs text-on-surface-variant">
+                    <p className="text-xs text-cyan-200/70 font-sans">
                       Thả lỏng cơ thể theo nhịp thủy triều êm đềm
                     </p>
                   </div>
@@ -354,22 +352,22 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsBreathingOpen(true)}
-                  className="px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary text-xs font-semibold shadow-sm active:scale-95 transition-transform"
+                  className="btn px-4 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 transition-all active:scale-95 shadow-sm"
                 >
                   Bắt đầu
                 </button>
               </div>
 
-              {/* Uplifting Stranger Notes ("Những lời ấm áp bạn đã nhận" per /design/mood.png) */}
-              <div className="flex flex-col space-y-space-md pt-2">
+              {/* Uplifting Stranger Notes ("Những lời ấm áp bạn đã nhận") */}
+              <div className="flex flex-col space-y-3 pt-2">
                 <div className="flex items-center justify-between px-1">
                   <div className="flex items-center space-x-2">
-                    <span className="material-symbols-outlined text-secondary text-[22px]">mark_email_unread</span>
-                    <h3 className="font-headline-sm text-headline-sm text-secondary-fixed">
+                    <span className="material-symbols-outlined text-cyan-300 text-[20px]">mark_email_unread</span>
+                    <h3 className="font-serif text-base text-[#cfe6f5]">
                       Lời ấm áp từ biển xa
                     </h3>
                   </div>
-                  <span className="font-label-sm text-label-sm text-on-surface-variant">
+                  <span className="text-xs text-cyan-200/60 font-sans">
                     {warmReplies.length} lời nhắn vỗ về
                   </span>
                 </div>
@@ -377,43 +375,41 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 {warmReplies.map((reply) => (
                   <div
                     key={reply.id}
-                    className="p-space-lg rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg relative overflow-hidden group border border-outline-variant/30"
+                    className="p-4 sm:p-5 rounded-2xl bg-[#0e243f]/80 backdrop-blur-xl shadow-lg relative overflow-hidden group border border-[#2b588c]/50 hover:border-cyan-400/40 transition-all"
                   >
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
-                    <div className="flex items-center justify-between mb-space-sm">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-400/5 rounded-full blur-2xl pointer-events-none"></div>
+                    <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
-                        <div className="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+                        <div className="w-7 h-7 rounded-full bg-[#152e4e] flex items-center justify-center text-[#8fe3f0]">
                           <span className="material-symbols-outlined text-[15px]">send_and_archive</span>
                         </div>
-                        <span className="font-label-sm text-label-sm text-secondary-fixed font-medium">
+                        <span className="font-serif text-xs sm:text-sm text-[#cfe6f5]">
                           {reply.senderTag}
                         </span>
                       </div>
-                      <span className="font-label-sm text-[11px] text-on-surface-variant">
+                      <span className="text-[11px] text-cyan-200/60 font-sans">
                         {reply.timeAgo}
                       </span>
                     </div>
 
-                    <p className="font-body-md text-body-md text-secondary-fixed italic leading-relaxed">
+                    <p className="font-serif text-sm sm:text-base text-cyan-50/95 italic leading-relaxed pt-1">
                       “{reply.text}”
                     </p>
 
-                    <div className="flex items-center justify-between mt-space-md pt-space-xs border-t border-surface-container/40">
-                      <div className="flex items-center space-x-1 text-primary">
-                        <span className="material-symbols-outlined text-[16px]">favorite</span>
-                        <span className="font-label-sm text-label-sm font-semibold">
+                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#2b588c]/40 text-xs text-cyan-200/70">
+                      <div className="flex items-center space-x-1 text-pink-300">
+                        <span className="material-symbols-outlined text-[15px]">favorite</span>
+                        <span className="font-sans">
                           {reply.heartsCount} người đã ôm lấy lá thư này
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleThankReply(reply.id)}
-                        className="font-label-sm text-[12px] text-secondary hover:text-primary transition-colors flex items-center space-x-0.5 group/btn"
+                        className="px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-200 hover:text-white transition-all text-xs font-serif flex items-center gap-1 active:scale-95"
                       >
                         <span>Cảm ơn</span>
-                        <span className="material-symbols-outlined text-[14px] transition-transform group-hover/btn:translate-x-0.5">
-                          arrow_forward
-                        </span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                       </button>
                     </div>
                   </div>
@@ -422,18 +418,18 @@ export const JournalModal: React.FC<JournalModalProps> = ({
             </div>
           )}
 
-          {/* TAB 2: MY BOTTLES ARCHIVE (per design/journal.png) */}
+          {/* TAB 2: MY BOTTLES ARCHIVE */}
           {activeTab === 'bottles' && (
-            <div className="flex flex-col space-y-space-md animate-fade-in">
-              {/* Filter tabs matching thutrongchai.pages.dev */}
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-surface-container-low text-center">
+            <div className="flex flex-col space-y-4 animate-fade-in">
+              {/* Filter tabs matching home page */}
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0a1d35]/90 border border-[#2b588c]/50 text-center">
                 <button
                   type="button"
                   onClick={() => setBottleFilter('sent')}
-                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-serif transition-all ${
                     bottleFilter === 'sent'
-                      ? 'bg-surface-container-high text-primary shadow-sm'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                      : 'text-cyan-200/60 hover:text-white'
                   }`}
                 >
                   Đã thả ({myBottles.length})
@@ -441,10 +437,10 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setBottleFilter('fished')}
-                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-serif transition-all ${
                     bottleFilter === 'fished'
-                      ? 'bg-surface-container-high text-primary shadow-sm'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                      : 'text-cyan-200/60 hover:text-white'
                   }`}
                 >
                   Đã vớt (0)
@@ -452,10 +448,10 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setBottleFilter('saved')}
-                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-serif transition-all ${
                     bottleFilter === 'saved'
-                      ? 'bg-surface-container-high text-primary shadow-sm'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                      : 'text-cyan-200/60 hover:text-white'
                   }`}
                 >
                   Đã lưu (0)
@@ -463,10 +459,10 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setBottleFilter('support')}
-                  className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`py-1.5 px-1 rounded-lg text-xs font-serif transition-all ${
                     bottleFilter === 'support'
-                      ? 'bg-surface-container-high text-primary shadow-sm'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-[#1b3d68] text-[#cfe6f5] border border-cyan-400/40 shadow-sm font-semibold'
+                      : 'text-cyan-200/60 hover:text-white'
                   }`}
                 >
                   Hỗ trợ ({supportTickets.length})
@@ -477,14 +473,14 @@ export const JournalModal: React.FC<JournalModalProps> = ({
               {bottleFilter === 'support' && (
                 <div className="flex flex-col space-y-3">
                   {supportTickets.length === 0 ? (
-                    <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
-                      <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
+                    <aside className="relative rounded-2xl bg-[#0e243f]/50 border border-[#2b588c]/40 p-6 text-center flex flex-col items-center justify-center space-y-2 py-10">
+                      <div className="w-12 h-12 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center text-[#8fe3f0] mb-1">
                         <span className="material-symbols-outlined text-[26px]">support_agent</span>
                       </div>
-                      <h3 className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                      <h3 className="font-serif text-base text-[#cfe6f5] font-normal">
                         Chưa có yêu cầu hỗ trợ nào
                       </h3>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] leading-relaxed">
+                      <p className="text-xs text-cyan-200/60 max-w-[280px] leading-relaxed font-sans">
                         Nếu bạn gặp sự cố, báo lỗi hoặc có thắc mắc, hãy gửi yêu cầu qua biểu tượng 🛟 ở góc trên.
                       </p>
                     </aside>
@@ -492,16 +488,16 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                     supportTickets.map((t) => (
                       <article
                         key={t.id}
-                        className="relative rounded-xl bg-surface-container/60 backdrop-blur-md p-space-md shadow-md border border-surface-container/70"
+                        className="relative rounded-2xl bg-[#0e243f]/80 backdrop-blur-md p-4 shadow-md border border-[#2b588c]/50"
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-label-sm text-label-sm text-on-surface-variant">
+                          <span className="text-xs text-cyan-200/60 font-sans">
                             {new Date(t.createdAt).toLocaleDateString('vi-VN')} • {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-xs font-medium ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                               t.status === 'resolved'
-                                ? 'bg-primary/20 text-primary border border-primary/40'
+                                ? 'bg-cyan-500/20 text-[#8fe3f0] border border-cyan-400/40'
                                 : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
                             }`}
                           >
@@ -509,10 +505,10 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                             <span>{t.status === 'resolved' ? 'Đã giải quyết' : 'Đang xử lý'}</span>
                           </span>
                         </div>
-                        <div className="text-xs text-primary font-medium mb-1">
+                        <div className="text-xs text-cyan-300 font-medium mb-1 font-serif">
                           Chủ đề: {t.topic}
                         </div>
-                        <p className="font-body-md text-sm text-on-surface leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs sm:text-sm text-cyan-100/90 leading-relaxed whitespace-pre-wrap font-sans">
                           {t.content}
                         </p>
                       </article>
@@ -523,16 +519,16 @@ export const JournalModal: React.FC<JournalModalProps> = ({
 
               {/* Fished / Saved Empty State Tabs */}
               {(bottleFilter === 'fished' || bottleFilter === 'saved') && (
-                <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
-                  <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
+                <aside className="relative rounded-2xl bg-[#0e243f]/50 border border-[#2b588c]/40 p-6 text-center flex flex-col items-center justify-center space-y-2 py-10">
+                  <div className="w-12 h-12 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center text-[#8fe3f0] mb-1">
                     <span className="material-symbols-outlined text-[26px]">
                       {bottleFilter === 'fished' ? 'phishing' : 'bookmark'}
                     </span>
                   </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                  <h3 className="font-serif text-base text-[#cfe6f5] font-normal">
                     {bottleFilter === 'fished' ? 'Chưa vớt được lá thư nào' : 'Chưa có thư nào được lưu'}
                   </h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] leading-relaxed">
+                  <p className="text-xs text-cyan-200/60 max-w-[280px] leading-relaxed font-sans">
                     {bottleFilter === 'fished'
                       ? 'Hãy thử bấm "Vớt một chai" trên mặt biển để khám phá những tâm sự trôi dạt.'
                       : 'Bạn có thể đánh dấu lưu lại những lá thư lay động lòng mình khi đọc.'}
@@ -543,14 +539,14 @@ export const JournalModal: React.FC<JournalModalProps> = ({
               {/* Sent Bottles Tab */}
               {bottleFilter === 'sent' && (
                 myBottles.length === 0 ? (
-                <aside className="relative rounded-xl bg-surface-container/40 p-space-md text-center flex flex-col items-center justify-center space-y-space-xs py-10">
-                  <div className="w-12 h-12 rounded-full bg-surface-container-high/80 flex items-center justify-center text-primary/80 mb-1">
+                <aside className="relative rounded-2xl bg-[#0e243f]/50 border border-[#2b588c]/40 p-6 text-center flex flex-col items-center justify-center space-y-2 py-10">
+                  <div className="w-12 h-12 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center text-[#8fe3f0] mb-1">
                     <span className="material-symbols-outlined text-[26px]">water</span>
                   </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-medium">
+                  <h3 className="font-serif text-base text-[#cfe6f5] font-normal">
                     Mặt biển nơi này đang lặng sóng
                   </h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] leading-relaxed">
+                  <p className="text-xs text-cyan-200/60 max-w-[280px] leading-relaxed font-sans">
                     Khi nào bạn sẵn sàng chia sẻ một tâm tư mới, hãy thả một cánh thư vào dòng hải lưu nhé.
                   </p>
                   {onOpenWrite && (
@@ -560,7 +556,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                         onClose();
                         onOpenWrite();
                       }}
-                      className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold active:scale-95 transition-transform"
+                      className="btn mt-3 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 active:scale-95 transition-all shadow-md"
                     >
                       <span className="material-symbols-outlined text-[16px]">edit_note</span>
                       <span>Thả thư mới vào biển</span>
@@ -582,17 +578,17 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                             onOpenBottle(b);
                           }
                         }}
-                        className="relative rounded-xl bg-surface-container/60 backdrop-blur-md p-space-md shadow-md hover:bg-surface-container/80 transition-all cursor-pointer group"
+                        className="relative rounded-2xl bg-[#0e243f]/80 backdrop-blur-md p-4 shadow-md hover:bg-[#122e4d] border border-[#2b588c]/50 hover:border-cyan-400/40 transition-all cursor-pointer group"
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-label-sm text-label-sm text-on-surface-variant">
+                          <span className="text-xs text-cyan-200/60 font-sans">
                             {new Date(b.createdAt).toLocaleDateString('vi-VN')} • {new Date(b.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-medium ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif ${
                               isDocked
-                                ? 'bg-secondary/15 text-secondary'
-                                : 'bg-primary/15 text-primary shadow-[0_0_10px_rgba(95,209,198,0.2)]'
+                                ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                                : 'bg-cyan-500/20 text-[#8fe3f0] border border-cyan-400/40 shadow-[0_0_10px_rgba(95,209,198,0.2)]'
                             }`}
                           >
                             <span className="material-symbols-outlined text-[13px]">
@@ -603,37 +599,37 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                         </div>
 
                         <div className="flex items-center gap-1.5 mb-2">
-                          <span className="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-xs">
-                            # {b.topic}
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#152e4e] text-cyan-200 border border-[#2b588c]/40 text-xs font-serif">
+                            #{b.topic}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-xs">
-                            # {b.mood}
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#152e4e] text-cyan-200 border border-[#2b588c]/40 text-xs font-serif">
+                            #{b.mood}
                           </span>
                         </div>
 
-                        <blockquote className="font-body-md text-body-md text-on-surface line-clamp-2 italic leading-relaxed mb-3">
+                        <blockquote className="font-serif text-sm text-[#cfe6f5] line-clamp-2 italic leading-relaxed mb-3">
                           “{b.text}”
                         </blockquote>
 
-                        <div className="flex items-center justify-between pt-1 text-on-surface-variant font-label-sm text-xs border-t border-surface-container/40">
+                        <div className="flex items-center justify-between pt-2 text-xs text-cyan-200/70 border-t border-[#2b588c]/40">
                           <div className="flex items-center gap-3">
                             {repliesCount > 0 ? (
-                              <span className="flex items-center gap-1 text-primary font-medium">
+                              <span className="flex items-center gap-1 text-[#8fe3f0] font-medium">
                                 <span className="material-symbols-outlined text-[15px]">chat_bubble</span>
                                 {repliesCount} hồi đáp ấm áp
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1 text-on-surface-variant">
+                              <span className="flex items-center gap-1 text-cyan-200/60">
                                 <span className="material-symbols-outlined text-[15px]">sailing</span>
                                 Đang trôi dạt
                               </span>
                             )}
-                            <span className="flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[15px] text-tertiary">near_me</span>
+                            <span className="flex items-center gap-1 text-cyan-200/60">
+                              <span className="material-symbols-outlined text-[15px] text-[#8fe3f0]">near_me</span>
                               trôi {b.distanceNauticalMiles || 3} hải lý
                             </span>
                           </div>
-                          <span className="material-symbols-outlined text-[18px] text-on-surface-variant/60 group-hover:translate-x-0.5 transition-transform">
+                          <span className="material-symbols-outlined text-[18px] text-cyan-300 group-hover:translate-x-1 transition-transform">
                             arrow_forward
                           </span>
                         </div>

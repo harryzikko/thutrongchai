@@ -140,43 +140,43 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#02132c]/98 backdrop-blur-2xl flex flex-col justify-between overflow-hidden pt-safe pb-safe px-margin">
+    <div className="fixed inset-0 z-[1000] bg-[#07152b] font-sans text-cyan-50 flex flex-col justify-between overflow-hidden pt-safe pb-safe px-4 sm:px-6 select-auto animate-fade-in">
       {/* Top Header */}
-      <header className="h-16 flex items-center justify-between border-b border-surface-container/60 mb-2 max-w-lg mx-auto w-full">
+      <header className="h-16 flex items-center justify-between border-b border-[#2b588c]/40 mb-2 max-w-lg mx-auto w-full">
         <button
           onClick={onClose}
           aria-label="Quay lại"
-          className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
         <div className="flex flex-col items-center">
-          <span className="font-label-sm text-label-sm text-primary tracking-widest uppercase">
+          <span className="text-[11px] font-sans tracking-widest uppercase text-[#8fe3f0]">
             Cộng Đồng Đại Dương
           </span>
-          <span className="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight flex items-center gap-1.5">
+          <h2 className="font-serif text-lg sm:text-xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_20px_rgba(143,227,240,0.3)] flex items-center gap-1.5">
             <span>Trò chuyện trên biển</span>
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          </span>
+          </h2>
         </div>
         <button
           onClick={onClose}
           aria-label="Đóng"
-          className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
         >
-          <span className="material-symbols-outlined text-[22px]">close</span>
+          <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       </header>
 
       {/* Messages Scroll Area */}
       <div className="flex-1 overflow-y-auto max-w-lg mx-auto w-full py-3 space-y-3 pr-1">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-secondary text-sm space-y-2">
-            <span className="material-symbols-outlined text-primary text-[28px] animate-spin">waves</span>
-            <p>Đang kết nối với tiếng thì thầm của biển...</p>
+          <div className="flex flex-col items-center justify-center py-16 text-cyan-200/60 text-sm space-y-2">
+            <span className="material-symbols-outlined text-[#8fe3f0] text-[28px] animate-spin">waves</span>
+            <p className="font-serif">Đang kết nối với tiếng thì thầm của biển...</p>
           </div>
         ) : messages.length === 0 ? (
-          <div className="text-center py-16 text-secondary text-sm">
+          <div className="text-center py-16 text-cyan-200/60 text-xs sm:text-sm font-serif">
             Chưa có tin nhắn nào đêm nay. Hãy là người đầu tiên cất lời!
           </div>
         ) : (
@@ -187,19 +187,19 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
             return (
               <div
                 key={m.id}
-                className={`p-3.5 rounded-2xl transition-all duration-200 border ${
+                className={`p-3.5 rounded-2xl transition-all duration-200 border shadow-md ${
                   isMe
                     ? 'bg-[#122e4d]/90 border-cyan-400/40 ml-4'
-                    : 'bg-surface-container-low/85 border-surface-container/60 mr-4'
+                    : 'bg-[#0e243f]/80 border-[#2b588c]/50 mr-4'
                 }`}
               >
                 {/* Meta */}
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                <div className="flex items-center justify-between text-[11px] mb-1.5 font-sans">
                   <div className="flex items-center gap-1.5 font-medium">
-                    <span className="text-cyan-300">
+                    <span className="text-cyan-300 font-serif">
                       {isMe ? '⭐ Bạn' : `🌊 ${m.nickname || 'Người ẩn danh'}`}
                     </span>
-                    <span className="text-on-surface-variant/60">• {timeStr}</span>
+                    <span className="text-cyan-200/50">• {timeStr}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {/* Heart button */}
@@ -218,7 +218,7 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDelete(m.id)}
-                        className="text-[11px] text-on-surface-variant hover:text-red-400 transition-colors"
+                        className="text-[11px] text-cyan-200/50 hover:text-red-400 transition-colors"
                         title="Xóa tin nhắn"
                       >
                         <span className="material-symbols-outlined text-[14px]">delete</span>
@@ -227,7 +227,7 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleReport(m.id)}
-                        className="text-[11px] text-on-surface-variant hover:text-amber-400 transition-colors"
+                        className="text-[11px] text-cyan-200/50 hover:text-amber-400 transition-colors"
                         title="Báo cáo"
                       >
                         <span className="material-symbols-outlined text-[13px]">flag</span>
@@ -237,7 +237,7 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
                 </div>
 
                 {/* Message Body */}
-                <p className="font-body-md text-sm text-secondary-fixed leading-relaxed whitespace-pre-wrap">
+                <p className="font-serif text-xs sm:text-sm text-[#cfe6f5] leading-relaxed whitespace-pre-wrap">
                   {m.text}
                 </p>
               </div>
@@ -250,10 +250,10 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
       {/* Composer Bottom Area */}
       <div className="max-w-lg mx-auto w-full pt-2 pb-4">
         {errorMsg && (
-          <p className="text-xs text-error mb-2 px-1">{errorMsg}</p>
+          <p className="text-xs text-red-300 mb-2 px-1 font-sans">{errorMsg}</p>
         )}
 
-        <form onSubmit={handleSend} className="flex flex-col gap-2 rounded-2xl bg-surface-container-high/90 p-3 border border-primary/20 shadow-xl">
+        <form onSubmit={handleSend} className="flex flex-col gap-2 rounded-2xl bg-[#0e243f]/90 p-3 border border-[#2b588c]/60 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -261,9 +261,9 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
               onChange={(e) => setNickname(e.target.value)}
               maxLength={20}
               placeholder="Biệt danh (tùy chọn, vd: Gió Biển)"
-              className="px-3 py-1.5 rounded-xl bg-surface-container text-xs text-secondary-fixed placeholder:text-on-surface-variant/40 focus:outline-none flex-1 border border-surface-container-highest"
+              className="px-3 py-1.5 rounded-xl bg-[#061426]/80 text-xs text-[#cfe6f5] placeholder:text-cyan-200/40 focus:outline-none flex-1 border border-[#2b588c]/50 font-sans"
             />
-            <span className="text-[11px] text-on-surface-variant">
+            <span className="text-[11px] text-cyan-200/60 font-sans">
               {text.length}/300
             </span>
           </div>
@@ -275,20 +275,20 @@ export const GlobalChatModal: React.FC<GlobalChatModalProps> = ({
               onChange={(e) => setText(e.target.value)}
               maxLength={300}
               placeholder="Nói vài lời dịu dàng gửi vào biển đêm... (tối đa 300 ký tự)"
-              className="flex-1 bg-surface-container rounded-xl p-2.5 text-xs text-secondary-fixed placeholder:text-on-surface-variant/40 focus:outline-none resize-none leading-relaxed border border-surface-container-highest"
+              className="flex-1 bg-[#061426]/80 rounded-xl p-2.5 text-xs text-[#cfe6f5] placeholder:text-cyan-200/40 focus:outline-none resize-none leading-relaxed border border-[#2b588c]/50 font-sans"
             />
             <button
               type="submit"
-              disabled={!text.trim() || isSending || cooldown > 0}
-              className="w-12 h-12 rounded-xl bg-primary text-[#002b28] flex items-center justify-center font-bold shadow-md hover:scale-105 active:scale-95 disabled:opacity-40 transition-all shrink-0"
-              title={cooldown > 0 ? `Đợi ${cooldown}s` : 'Gửi tin nhắn'}
+              disabled={isSending || cooldown > 0 || !text.trim()}
+              className="btn w-10 h-10 rounded-full border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 flex items-center justify-center shrink-0 transition-all active:scale-95 disabled:opacity-50 shadow-md font-sans text-xs font-semibold"
+              title={cooldown > 0 ? `Đợi ${cooldown}s` : 'Gửi'}
             >
               {cooldown > 0 ? (
-                <span className="text-xs">{cooldown}s</span>
+                <span>{cooldown}s</span>
               ) : isSending ? (
-                <span className="material-symbols-outlined text-[18px] animate-spin">refresh</span>
+                <span className="material-symbols-outlined text-[16px] animate-spin">refresh</span>
               ) : (
-                <span className="material-symbols-outlined text-[20px]">send</span>
+                <span className="material-symbols-outlined text-[18px]">send</span>
               )}
             </button>
           </div>

@@ -209,29 +209,30 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-[#000814]/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[110] bg-[#07152b]/98 backdrop-blur-2xl flex items-center justify-center p-4 overflow-y-auto select-auto animate-fade-in">
       <div className="relative w-full max-w-md my-auto flex flex-col items-center">
         {/* Header toolbar */}
-        <div className="w-full flex items-center justify-between mb-3 text-on-surface">
+        <div className="w-full flex items-center justify-between mb-3 border-b border-[#2b588c]/40 pb-2">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[20px]">
+            <span className="material-symbols-outlined text-[#8fe3f0] text-[20px]">
               share
             </span>
-            <span className="font-label-lg font-semibold text-secondary-fixed">
+            <span className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal tracking-wide">
               Thẻ chia sẻ ẩn danh
             </span>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+            aria-label="Đóng"
+            className="w-9 h-9 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
         {/* Card Preview Container */}
         <div
-          className={`relative w-full overflow-hidden rounded-3xl shadow-2xl flex flex-col justify-between p-6 sm:p-8 select-none transition-all duration-500 ${
+          className={`relative w-full overflow-hidden rounded-3xl shadow-2xl flex flex-col justify-between p-6 sm:p-8 select-none transition-all duration-500 border border-white/10 ${
             themeConfig.bgGradient
           } ${aspectRatio === 'story' ? 'aspect-[9/16]' : 'aspect-square'}`}
         >
@@ -250,11 +251,11 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
                 className="w-1.5 h-1.5 rounded-full animate-pulse"
                 style={{ backgroundColor: themeConfig.accentColor }}
               ></span>
-              <span className="text-[11px] font-medium tracking-wider text-slate-300 uppercase">
+              <span className="text-[11px] font-sans tracking-wider text-slate-300 uppercase">
                 {bottle.topic}
               </span>
             </div>
-            <span className="text-xs text-slate-400 font-light tracking-widest">
+            <span className="text-xs font-serif text-slate-300/80 tracking-widest italic">
               Biển đêm
             </span>
           </div>
@@ -274,19 +275,19 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
             </div>
 
             {/* Glass Quote Card */}
-            <div className="w-full glass-card rounded-2xl p-5 sm:p-6 text-center">
+            <div className="w-full glass-card rounded-2xl p-5 sm:p-6 text-center border border-white/15 backdrop-blur-md">
               <span
                 className="quote-font text-3xl italic block text-left -mb-2"
                 style={{ color: `${themeConfig.accentColor}88` }}
               >
                 “
               </span>
-              <p className="quote-font text-base sm:text-lg font-normal italic leading-relaxed text-slate-100 tracking-wide">
+              <p className="font-serif text-base sm:text-lg font-normal italic leading-relaxed text-slate-100 tracking-wide">
                 {maskedText}
               </p>
               <div className="mt-3 flex items-center justify-center gap-2">
                 <span className="h-px w-6 bg-white/20"></span>
-                <span className="text-[10px] uppercase tracking-widest text-slate-300">
+                <span className="text-[10px] font-sans uppercase tracking-widest text-slate-300">
                   Gửi từ một người lạ
                 </span>
                 <span className="h-px w-6 bg-white/20"></span>
@@ -295,8 +296,8 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           </div>
 
           {/* Footer Branding */}
-          <div className="relative z-10 text-center pt-2 border-t border-white/5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+          <div className="relative z-10 text-center pt-2 border-t border-white/10">
+            <div className="inline-flex items-center gap-1.5 text-xs font-serif text-[#cfe6f5]">
               <span
                 className="material-symbols-outlined text-[16px]"
                 style={{ color: themeConfig.accentColor }}
@@ -305,34 +306,34 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
               </span>
               <span>Thư Trong Chai</span>
             </div>
-            <p className="text-[10px] font-light text-slate-400 tracking-wider">
+            <p className="text-[10px] font-sans text-slate-400 tracking-wider">
               bienxanhchualanh.vercel.app
             </p>
           </div>
         </div>
 
         {/* Toolbar Controls */}
-        <div className="w-full mt-4 p-3.5 rounded-2xl bg-[#091c35]/90 border border-slate-800 backdrop-blur-md flex flex-col gap-3">
+        <div className="w-full mt-4 p-4 rounded-2xl bg-[#0e243f]/90 border border-[#2b588c]/60 backdrop-blur-xl flex flex-col gap-3 shadow-xl">
           {/* Ratio & Themes */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-slate-400 font-medium mr-1">Tỷ lệ:</span>
+              <span className="text-xs font-serif text-[#cfe6f5]/70 mr-1">Tỷ lệ:</span>
               <button
                 onClick={() => setAspectRatio('story')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`px-3 py-1 rounded-full text-xs font-serif transition-all ${
                   aspectRatio === 'story'
-                    ? 'bg-primary-container text-on-primary'
-                    : 'bg-surface-container text-slate-300'
+                    ? 'border border-[#8fe3f0] bg-[#8fe3f0]/25 text-[#8fe3f0] shadow-[0_0_10px_rgba(143,227,240,0.3)] font-semibold'
+                    : 'border border-[#2b588c]/50 bg-[#152e4e]/70 text-[#cfe6f5]/75 hover:text-white'
                 }`}
               >
                 Story 9:16
               </button>
               <button
                 onClick={() => setAspectRatio('square')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`px-3 py-1 rounded-full text-xs font-serif transition-all ${
                   aspectRatio === 'square'
-                    ? 'bg-primary-container text-on-primary'
-                    : 'bg-surface-container text-slate-300'
+                    ? 'border border-[#8fe3f0] bg-[#8fe3f0]/25 text-[#8fe3f0] shadow-[0_0_10px_rgba(143,227,240,0.3)] font-semibold'
+                    : 'border border-[#2b588c]/50 bg-[#152e4e]/70 text-[#cfe6f5]/75 hover:text-white'
                 }`}
               >
                 Vuông 1:1
@@ -344,7 +345,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
               <button
                 onClick={() => setTheme('teal')}
                 className={`w-6 h-6 rounded-full bg-gradient-to-br from-[#02132c] via-[#052243] to-[#5fd1c6] transition-transform ${
-                  theme === 'teal' ? 'ring-2 ring-primary scale-110' : ''
+                  theme === 'teal' ? 'ring-2 ring-[#8fe3f0] scale-110' : ''
                 }`}
                 title="Calm Teal"
               />
@@ -369,9 +370,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           <button
             onClick={handleDownload}
             disabled={isExporting}
-            className="w-full py-2.5 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg font-semibold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-98"
+            className="w-full py-3 rounded-full font-serif text-sm border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_24px_rgba(143,227,240,0.25)] font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
-            <span className="material-symbols-outlined text-[20px]">
+            <span className="material-symbols-outlined text-[20px] text-[#8fe3f0]">
               {isExporting ? 'hourglass_top' : 'download'}
             </span>
             <span>

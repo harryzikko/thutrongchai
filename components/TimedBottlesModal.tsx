@@ -156,63 +156,63 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#02132c] font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen overflow-y-auto selection:bg-primary-container selection:text-on-primary">
-      {/* Header matching design/timed */}
-      <header className="fixed top-0 inset-x-0 z-[100] bg-[#02132c]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-        <div className="h-16 px-margin flex items-center justify-between">
+    <div className="fixed inset-0 z-[1000] bg-[#07152b] font-sans text-cyan-50 flex flex-col min-h-screen overflow-y-auto select-auto animate-fade-in">
+      {/* Header matching oceanic design */}
+      <header className="fixed top-0 inset-x-0 z-[1000] bg-[#091730]/95 backdrop-blur-xl pt-safe shadow-[0_4px_24px_rgba(0,0,0,0.35)] border-b border-[#2b588c]/40">
+        <div className="h-16 px-4 sm:px-6 flex items-center justify-between max-w-lg mx-auto">
           <button
             onClick={onClose}
             aria-label="Quay lại"
-            className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
           </button>
           <div className="flex flex-col items-center">
-            <span className="font-label-sm text-label-sm text-primary tracking-widest uppercase">
+            <span className="text-[11px] font-sans tracking-widest uppercase text-[#8fe3f0]">
               Thư Trong Chai
             </span>
-            <span className="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">
+            <h2 className="font-serif text-lg sm:text-xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_20px_rgba(143,227,240,0.3)]">
               Chai Hẹn Giờ
-            </span>
+            </h2>
           </div>
           <button
             onClick={onClose}
             aria-label="Đóng"
-            className="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 text-cyan-200 hover:text-white transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-[22px]">close</span>
+            <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col relative w-full pt-20 pb-safe px-margin bg-surface max-w-lg mx-auto">
-        <div className="flex flex-col w-full gap-space-lg pb-space-xl">
+      <main className="flex-1 flex flex-col relative w-full pt-20 pb-safe px-4 sm:px-6 max-w-lg mx-auto">
+        <div className="flex flex-col w-full gap-4 pb-16">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-on-surface-variant">
-              <span className="material-symbols-outlined text-primary text-[36px] animate-spin mb-3">
+            <div className="flex flex-col items-center justify-center py-20 text-cyan-200/70">
+              <span className="material-symbols-outlined text-[#8fe3f0] text-[36px] animate-spin mb-3">
                 hourglass_top
               </span>
-              <p>Đang tải danh sách chai hẹn giờ...</p>
+              <p className="font-serif text-sm">Đang tải danh sách chai hẹn giờ...</p>
             </div>
           ) : timedBottles.length === 0 ? (
-            <div className="flex flex-col items-center text-center py-16 px-4 bg-surface-container/40 rounded-2xl border border-outline-variant/20 mt-4">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <div className="flex flex-col items-center text-center py-16 px-4 bg-[#0e243f]/50 rounded-2xl border border-[#2b588c]/40 mt-4">
+              <div className="w-16 h-16 rounded-full bg-[#152e4e] border border-[#2b588c]/50 flex items-center justify-center text-[#8fe3f0] mb-4">
                 <span className="material-symbols-outlined text-[32px]">hourglass_empty</span>
               </div>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
+              <h2 className="font-serif text-lg text-[#cfe6f5] font-normal">
                 Chưa có chai hẹn giờ nào
               </h2>
-              <p className="font-body-md text-body-md text-on-surface-variant mt-2 max-w-xs leading-relaxed">
+              <p className="text-xs text-cyan-200/70 mt-2 max-w-xs leading-relaxed font-sans">
                 Bạn có thể gửi một lá thư bí mật cho chính mình ở tương lai sau 30, 100 hoặc 365 ngày.
               </p>
               <div className="flex items-center gap-3 mt-6">
                 <button
                   type="button"
                   onClick={() => setIsRestoreOpen(true)}
-                  className="px-4 py-2.5 rounded-full bg-surface-container-high text-primary font-label-md text-label-md font-semibold hover:bg-surface-container-highest transition-colors flex items-center gap-1.5"
+                  className="btn px-5 py-2.5 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 transition-all flex items-center gap-1.5 active:scale-95 shadow-md"
                 >
-                  <span className="material-symbols-outlined text-[18px]">key</span>
+                  <span className="material-symbols-outlined text-[16px] text-cyan-300">key</span>
                   Khôi phục bằng mã
                 </button>
               </div>
@@ -271,45 +271,45 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                   </svg>
 
                   {/* Center/Bottom Badge */}
-                  <div className="absolute bottom-2 px-space-md py-space-xs rounded-full bg-surface-container-high/90 backdrop-blur-md shadow-lg flex items-center gap-space-xs border border-outline-variant/30">
+                  <div className="absolute bottom-2 px-3 py-1 rounded-full bg-[#152e4e]/90 backdrop-blur-md shadow-lg flex items-center gap-1.5 border border-cyan-400/40">
                     <span
-                      className="material-symbols-outlined text-[16px] text-primary"
+                      className="material-symbols-outlined text-[15px] text-[#8fe3f0]"
                       style={{ fontVariationSettings: "'FILL' 1" }}
                     >
                       hourglass_top
                     </span>
-                    <span className="font-label-md text-label-md text-secondary-fixed font-semibold">
+                    <span className="font-serif text-xs text-[#cfe6f5] font-semibold">
                       {activeStats.passedDays} / {activeStats.totalDays} ngày
                     </span>
                   </div>
                 </div>
 
                 {/* Subtitle / Days remaining note */}
-                <div className="flex flex-col items-center text-center mt-space-lg gap-space-sm px-space-sm">
-                  <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
+                <div className="flex flex-col items-center text-center mt-3 gap-2 px-2">
+                  <h2 className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal">
                     {activeStats.isDue
                       ? 'Lá thư hẹn giờ đã đến ngày trở về với bạn!'
                       : `Còn ${activeStats.remainingDays} ngày nữa chai này sẽ trở về với bạn.`}
                   </h2>
-                  <div className="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container/75 backdrop-blur-md shadow-sm border border-outline-variant/20">
-                    <span className="material-symbols-outlined text-[14px] text-primary">nights_stay</span>
-                    <span className="font-label-md text-label-md text-on-surface-variant">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a1d35]/80 backdrop-blur-md shadow-sm border border-[#2b588c]/40 text-xs text-cyan-200/70 font-sans">
+                    <span className="material-symbols-outlined text-[14px] text-cyan-300">nights_stay</span>
+                    <span>
                       Niêm phong {activeStats.passedDays} ngày trước • Hẹn mở sau {activeStats.totalDays} ngày
                     </span>
                   </div>
                 </div>
               </section>
 
-              {/* DUE DATE OPENING SECTION (SPEC Line 58-59) */}
+              {/* DUE DATE OPENING SECTION */}
               {activeStats.isDue && !activeBottle?.isOpened && !revealedLetter && (
-                <section className="w-full rounded-2xl bg-surface-container-high/90 backdrop-blur-xl p-space-lg border border-primary/40 shadow-2xl flex flex-col gap-4 animate-fade-in">
-                  <div className="flex items-center gap-2 text-primary">
-                    <span className="material-symbols-outlined text-[24px]">celebration</span>
-                    <h3 className="font-headline-sm text-headline-sm font-semibold">
+                <section className="w-full rounded-2xl bg-[#0e243f]/90 backdrop-blur-xl p-4 sm:p-5 border border-cyan-400/40 shadow-2xl flex flex-col gap-3 animate-fade-in">
+                  <div className="flex items-center gap-2 text-[#8fe3f0]">
+                    <span className="material-symbols-outlined text-[22px]">celebration</span>
+                    <h3 className="font-serif text-base font-normal">
                       Mở lại ký ức
                     </h3>
                   </div>
-                  <p className="font-body-md text-body-md text-secondary-fixed italic leading-relaxed">
+                  <p className="font-serif text-xs sm:text-sm text-cyan-100/90 italic leading-relaxed">
                     &ldquo;Bạn của ngày đó, hôm nay bạn muốn nói gì với họ?&rdquo;
                   </p>
                   <textarea
@@ -317,14 +317,14 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                     placeholder="Viết một lời nhắn dịu dàng cho chính mình ngày trước..."
                     value={reflectionText}
                     onChange={(e) => setReflectionText(e.target.value)}
-                    className="w-full p-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm border border-outline-variant/30 focus:border-primary outline-none resize-none"
+                    className="w-full p-3 rounded-xl bg-[#061426]/80 text-[#cfe6f5] text-xs sm:text-sm border border-[#2b588c]/50 focus:border-cyan-400/70 outline-none resize-none font-sans"
                   />
-                  <div className="flex items-center justify-between gap-3 pt-2">
+                  <div className="flex items-center justify-between gap-3 pt-1">
                     <button
                       type="button"
                       onClick={() => handleOpenTimedBottle(true)}
                       disabled={isSubmittingReflection}
-                      className="px-4 py-2.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-md transition-colors"
+                      className="px-4 py-2 rounded-full text-cyan-200/60 hover:text-white text-xs font-serif transition-colors"
                     >
                       Bỏ qua
                     </button>
@@ -332,10 +332,10 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                       type="button"
                       onClick={() => handleOpenTimedBottle(false)}
                       disabled={isSubmittingReflection}
-                      className="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container transition-all flex items-center gap-2"
+                      className="btn px-5 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 transition-all flex items-center gap-1.5 shadow-md active:scale-95"
                     >
                       <span>Mở thư ngay</span>
-                      <span className="material-symbols-outlined text-[18px]">drafts</span>
+                      <span className="material-symbols-outlined text-[16px]">drafts</span>
                     </button>
                   </div>
                 </section>
@@ -343,24 +343,24 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
 
               {/* REVEALED LETTER VIEW */}
               {activeBottle && (activeBottle.isOpened || revealedLetter?.id === activeBottle.id) && (
-                <section className="w-full rounded-2xl bg-surface-container/90 backdrop-blur-xl p-space-lg border border-primary/30 shadow-xl flex flex-col gap-3">
-                  <div className="flex items-center justify-between border-b border-surface-container pb-2">
-                    <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">
+                <section className="w-full rounded-2xl bg-[#0e243f]/90 backdrop-blur-xl p-4 sm:p-5 border border-cyan-400/40 shadow-xl flex flex-col gap-3">
+                  <div className="flex items-center justify-between border-b border-[#2b588c]/40 pb-2">
+                    <span className="text-xs text-[#8fe3f0] uppercase tracking-wider font-semibold font-sans">
                       Thư gửi ngày {new Date(activeBottle.createdAt).toLocaleDateString('vi-VN')}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-[11px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-[#8fe3f0] border border-cyan-400/40 text-[11px] font-serif font-semibold">
                       Đã mở
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-surface-container-lowest/90 text-secondary-fixed font-body-lg leading-relaxed whitespace-pre-wrap">
+                  <div className="p-4 rounded-xl bg-[#061426]/80 text-[#cfe6f5] font-serif text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                     “{activeBottle.text}”
                   </div>
                   {activeBottle.openedResponse && (
-                    <div className="mt-2 p-3 rounded-xl bg-surface-container-high/70 border border-secondary-fixed/20 text-on-surface">
-                      <span className="font-label-sm text-label-sm text-secondary-fixed block mb-1">
+                    <div className="mt-2 p-3 rounded-xl bg-[#152e4e]/70 border border-[#2b588c]/50 text-cyan-100">
+                      <span className="text-xs text-cyan-300 block mb-1 font-serif">
                         Lời nhắn gửi lại bạn của ngày ấy:
                       </span>
-                      <p className="font-body-sm text-body-sm italic">
+                      <p className="text-xs sm:text-sm italic font-serif">
                         &ldquo;{activeBottle.openedResponse}&rdquo;
                       </p>
                     </div>
@@ -368,17 +368,17 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                 </section>
               )}
 
-              {/* SECTION 2: Recovery Code Card matching design/timed */}
+              {/* SECTION 2: Recovery Code Card */}
               {activeBottle && activeBottle.recoveryCode && (
                 <section className="w-full">
-                  <div className="w-full rounded-xl bg-surface-container/80 backdrop-blur-xl p-space-lg shadow-xl flex flex-col gap-space-sm border border-outline-variant/30">
-                    <div className="flex items-center justify-between gap-space-md">
+                  <div className="w-full rounded-2xl bg-[#0e243f]/80 backdrop-blur-xl p-4 sm:p-5 shadow-lg flex flex-col gap-2 border border-[#2b588c]/50">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="flex flex-col min-w-0">
-                        <span className="font-label-md text-label-md text-on-surface-variant">
+                        <span className="text-xs text-cyan-200/70 font-serif">
                           Mã khôi phục
                         </span>
                         <span
-                          className="font-headline-sm text-headline-sm text-primary tracking-wider mt-space-xs truncate font-mono font-bold"
+                          className="text-base text-cyan-300 tracking-wider mt-1 truncate font-mono font-bold"
                           id="recovery-code"
                         >
                           {activeBottle.recoveryCode}
@@ -387,23 +387,19 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyCode(activeBottle.recoveryCode || '')}
-                        className={`shrink-0 inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full font-label-lg text-label-lg shadow-md active:scale-95 transition-all ${
-                          copiedCode
-                            ? 'bg-secondary-fixed text-on-secondary-fixed'
-                            : 'bg-primary-container text-on-primary-container hover:bg-primary'
-                        }`}
+                        className="btn shrink-0 inline-flex items-center gap-1 px-4 py-2 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-md active:scale-95 transition-all"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
+                        <span className="material-symbols-outlined text-[16px]">
                           {copiedCode ? 'check' : 'content_copy'}
                         </span>
                         <span>{copiedCode ? 'Đã chép' : 'Sao chép'}</span>
                       </button>
                     </div>
-                    <div className="flex items-center gap-space-xs pt-space-xs">
-                      <span className="material-symbols-outlined text-[16px] text-secondary-fixed/80">
+                    <div className="flex items-center gap-1.5 pt-1 text-xs text-cyan-200/60 font-sans">
+                      <span className="material-symbols-outlined text-[15px] text-cyan-300/70">
                         shield_lock
                       </span>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
+                      <p>
                         Hãy lưu mã này nếu bạn đổi thiết bị hoặc xóa dữ liệu trình duyệt.
                       </p>
                     </div>
@@ -412,19 +408,19 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
               )}
 
               {/* SECTION 3: Other Timed Bottles List */}
-              <section className="flex flex-col gap-space-md">
-                <div className="flex items-center justify-between px-space-xs">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
+              <section className="flex flex-col gap-3">
+                <div className="flex items-center justify-between px-1">
+                  <h3 className="font-serif text-base text-[#cfe6f5]">
                     Các chai hẹn giờ khác
                   </h3>
                   <div className="flex items-center gap-2">
-                    <span className="px-space-sm py-space-xs rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#152e4e] text-xs text-[#8fe3f0] border border-[#2b588c]/40 font-serif">
                       {timedBottles.length} chai
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsRestoreOpen(true)}
-                      className="px-2.5 py-1 rounded-full bg-surface-container-highest text-secondary-fixed text-xs hover:text-primary transition-colors flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-full bg-[#152e4e]/80 hover:bg-[#1b3d68] text-cyan-200 text-xs border border-[#2b588c]/40 transition-colors flex items-center gap-1 font-serif"
                     >
                       <span className="material-symbols-outlined text-[14px]">key</span>
                       Nhập mã
@@ -432,7 +428,7 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-space-sm">
+                <div className="flex flex-col gap-2">
                   {timedBottles.map((b) => {
                     const stats = calculateDays(b);
                     const isSelected = activeBottle?.id === b.id;
@@ -440,32 +436,38 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                       <button
                         key={b.id}
                         type="button"
-                        onClick={() => setSelectedBottle(b)}
-                        className={`w-full text-left rounded-xl backdrop-blur-md p-space-md shadow-md flex items-center gap-space-md active:scale-[0.99] transition-all border ${
+                        onClick={() => {
+                          setSelectedBottle(b);
+                          setRevealedLetter(null);
+                        }}
+                        className={`w-full p-3.5 rounded-2xl text-left transition-all duration-200 flex items-center justify-between border ${
                           isSelected
-                            ? 'bg-surface-container-high border-primary/50'
-                            : 'bg-surface-container/70 border-outline-variant/20 hover:bg-surface-container-high/60'
+                            ? 'bg-[#122e4d] border-cyan-400 shadow-[0_0_16px_rgba(95,209,198,0.25)]'
+                            : 'bg-[#0e243f]/75 border-[#2b588c]/50 hover:border-cyan-400/40 hover:bg-[#122e4d]/70'
                         }`}
                       >
-                        <div className="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center shrink-0 text-primary">
-                          <span
-                            className="material-symbols-outlined text-[22px]"
-                            style={{ fontVariationSettings: "'FILL' 1" }}
-                          >
-                            {stats.isDue ? 'drafts' : 'hourglass_bottom'}
-                          </span>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                            isSelected ? 'bg-cyan-500/20 text-[#8fe3f0]' : 'bg-[#152e4e] text-cyan-200/70'
+                          }`}>
+                            <span className="material-symbols-outlined text-[18px]">
+                              {b.isOpened ? 'drafts' : 'hourglass_top'}
+                            </span>
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-serif text-xs sm:text-sm text-[#cfe6f5] truncate">
+                              Chai hẹn {b.durationDays || 100} ngày ({b.topic})
+                            </span>
+                            <span className="text-[11px] text-cyan-200/60 font-sans">
+                              {b.isOpened
+                                ? 'Đã mở xem'
+                                : stats.isDue
+                                ? 'Đã đến ngày mở!'
+                                : `Còn ${stats.remainingDays} ngày`}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-col flex-1 min-w-0">
-                          <span className="font-body-md text-body-md text-on-surface font-semibold truncate">
-                            {b.topic} • {b.mood}
-                          </span>
-                          <span className="font-body-sm text-body-sm text-on-surface-variant truncate">
-                            Mở lại:{' '}
-                            {new Date(b.openAt || '').toLocaleDateString('vi-VN')} •{' '}
-                            {stats.isDue ? 'Đã đến ngày mở' : `Còn ${stats.remainingDays} ngày`}
-                          </span>
-                        </div>
-                        <span className="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0">
+                        <span className="material-symbols-outlined text-[18px] text-cyan-300/70">
                           chevron_right
                         </span>
                       </button>
@@ -480,12 +482,12 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
 
       {/* RESTORE MODAL SHEET */}
       {isRestoreOpen && (
-        <div className="fixed inset-0 z-60 bg-surface-container-lowest/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-surface-container border border-outline-variant/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl relative">
-            <h3 className="font-headline-sm text-headline-sm text-secondary-fixed font-semibold mb-2">
+        <div className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="rounded-3xl bg-[#0e243f]/95 border border-[#2b588c]/60 p-6 max-w-sm w-full shadow-[0_12px_48px_rgba(0,10,24,0.7)] backdrop-blur-2xl relative animate-fade-in">
+            <h3 className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal tracking-wide mb-2">
               Khôi phục chai hẹn giờ
             </h3>
-            <p className="font-body-sm text-body-sm text-on-surface-variant mb-4 leading-relaxed">
+            <p className="font-serif text-xs text-cyan-200/80 mb-4 leading-relaxed">
               Nhập mã khôi phục 8 ký tự (ví dụ: A7K2-9QXM) mà bạn đã lưu khi tạo chai.
             </p>
 
@@ -495,27 +497,27 @@ export const TimedBottlesModal: React.FC<TimedBottlesModalProps> = ({
                 placeholder="A7K2-9QXM"
                 value={restoreInputCode}
                 onChange={(e) => setRestoreInputCode(e.target.value.toUpperCase())}
-                className="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-primary font-mono text-center tracking-widest text-lg font-bold border border-outline-variant/40 focus:border-primary outline-none"
+                className="w-full px-4 py-3 rounded-2xl bg-[#061426]/80 text-[#8fe3f0] font-mono text-center tracking-widest text-lg font-bold border border-[#2b588c]/50 focus:border-[#8fe3f0]/60 outline-none"
               />
 
               {restoreError && (
-                <div className="text-xs text-error text-center">{restoreError}</div>
+                <div className="text-xs text-red-400 font-serif text-center">{restoreError}</div>
               )}
               {restoreSuccess && (
-                <div className="text-xs text-primary text-center font-medium">{restoreSuccess}</div>
+                <div className="text-xs text-[#8fe3f0] font-serif text-center font-medium">{restoreSuccess}</div>
               )}
 
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsRestoreOpen(false)}
-                  className="flex-1 py-2.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-md text-center"
+                  className="flex-1 py-2.5 rounded-full font-serif text-xs border border-[#2b588c]/60 bg-[#152e4e]/80 text-[#cfe6f5] hover:bg-[#1b3d68] active:scale-95 transition-all text-center"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container transition-all"
+                  className="flex-1 py-2.5 rounded-full font-serif text-xs border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_20px_rgba(143,227,240,0.25)] font-semibold active:scale-95 transition-all"
                 >
                   Khôi phục
                 </button>

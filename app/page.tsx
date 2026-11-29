@@ -306,17 +306,17 @@ export default function HomePage() {
 
       {/* Device Lock Alert Banner */}
       {deviceLockStatus.isLocked && (
-        <div className="fixed top-16 inset-x-4 z-50 p-4 rounded-2xl bg-error-container/90 border border-error/50 text-error flex items-start justify-between gap-3 shadow-2xl backdrop-blur-xl max-w-md mx-auto">
-          <div className="flex items-start gap-2">
-            <span className="material-symbols-outlined text-[22px] mt-0.5">lock</span>
-            <div className="flex flex-col text-xs leading-relaxed">
-              <span className="font-bold text-sm">Thiết bị đang bị tạm khóa</span>
-              <span>{deviceLockStatus.reason}</span>
+        <div className="fixed top-16 inset-x-4 z-50 p-4 rounded-2xl bg-red-950/90 border border-red-500/60 text-red-200 flex items-start justify-between gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] backdrop-blur-xl max-w-md mx-auto animate-fade-in">
+          <div className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[22px] mt-0.5 text-red-400">lock</span>
+            <div className="flex flex-col text-xs leading-relaxed font-serif">
+              <span className="font-semibold text-sm text-red-100">Thiết bị đang bị tạm khóa</span>
+              <span className="text-red-200/80">{deviceLockStatus.reason}</span>
             </div>
           </div>
           <button
             onClick={() => setIsAppealOpen(true)}
-            className="px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-semibold shrink-0"
+            className="px-3.5 py-1.5 rounded-full bg-[#152e4e] hover:bg-[#1b3d68] border border-[#2b588c]/60 text-[#cfe6f5] text-xs font-serif shrink-0 transition-all active:scale-95"
           >
             Khiếu nại
           </button>
@@ -325,9 +325,9 @@ export default function HomePage() {
 
       {/* Discreet Audio Toast */}
       {showSoundToast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0a1e36]/90 border border-primary/30 backdrop-blur-lg flex items-center gap-space-xs shadow-xl animate-fade-in pointer-events-none">
-          <span className="material-symbols-outlined text-[16px] text-primary">waves</span>
-          <span className="text-secondary font-label-sm text-xs">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0a1e36]/90 border border-[#8fe3f0]/30 backdrop-blur-lg flex items-center gap-2 shadow-xl animate-fade-in pointer-events-none">
+          <span className="material-symbols-outlined text-[16px] text-[#8fe3f0]">waves</span>
+          <span className="text-[#cfe6f5] font-serif text-xs">
             Đang mở: Tiếng sóng biển & mưa đêm tĩnh lặng
           </span>
         </div>
@@ -352,16 +352,16 @@ export default function HomePage() {
 
       {/* P1(a): Slide-up Mood Check-in Sheet */}
       {isMoodSheetOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end justify-center p-3 sm:p-4 animate-fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-[#0a1f38]/95 border border-primary/30 p-5 shadow-[0_-8px_36px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[#07152b]/85 backdrop-blur-md flex items-end justify-center p-3 sm:p-4 animate-fade-in">
+          <div className="w-full max-w-sm rounded-3xl bg-[#0e243f]/95 border border-[#2b588c]/60 p-5 shadow-[0_-12px_48px_rgba(0,10,24,0.8)] backdrop-blur-2xl flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🌿</span>
-                <span className="font-serif text-lg text-white font-medium">Hôm nay bạn thế nào?</span>
+                <span className="font-serif text-base sm:text-lg text-[#cfe6f5] font-normal">Hôm nay bạn thế nào?</span>
               </div>
               <button
                 onClick={() => setIsMoodSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-surface-container/60 flex items-center justify-center text-secondary hover:text-white"
+                className="w-8 h-8 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -382,16 +382,16 @@ export default function HomePage() {
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => handleMoodSelect(m)}
-                    className={`flex flex-col items-center justify-center py-3 px-2 rounded-xl backdrop-blur-md transition-all duration-200 active:scale-95 text-center ${
+                    className={`flex flex-col items-center justify-center py-3 px-2 rounded-2xl backdrop-blur-md transition-all duration-200 active:scale-95 text-center ${
                       isSelected
-                        ? 'bg-primary/20 shadow-[0_0_16px_rgba(95,209,198,0.3)] ring-1 ring-primary/50'
-                        : 'bg-surface-container/60 hover:bg-surface-container-high'
+                        ? 'bg-[#8fe3f0]/25 text-[#8fe3f0] border border-[#8fe3f0] shadow-[0_0_12px_rgba(143,227,240,0.35)] scale-105 font-semibold'
+                        : 'bg-[#061426]/70 border border-[#2b588c]/40 text-[#cfe6f5]/75 hover:bg-[#152e4e]/70'
                     }`}
                   >
                     <span className="text-lg mb-1">{m.emoji}</span>
                     <span
-                      className={`text-xs transition-colors ${
-                        isSelected ? 'text-primary font-semibold' : 'text-secondary'
+                      className={`text-xs font-serif transition-colors ${
+                        isSelected ? 'text-[#8fe3f0]' : 'text-[#cfe6f5]/80'
                       }`}
                     >
                       {m.label}
@@ -403,17 +403,17 @@ export default function HomePage() {
 
             {/* Community count feedback */}
             {moodCommunityText && (
-              <div className="p-3 rounded-xl bg-surface-container/80 border border-primary/20 text-center flex flex-col items-center gap-1 mb-3">
-                <span className="text-xs text-primary font-medium">{moodCommunityText}</span>
+              <div className="p-3 rounded-2xl bg-[#061426]/80 border border-[#2b588c]/40 text-center flex flex-col items-center gap-1 mb-3">
+                <span className="text-xs text-[#8fe3f0] font-serif font-medium">{moodCommunityText}</span>
                 {moodFeedback && (
-                  <span className="text-[11px] text-secondary/80">{moodFeedback}</span>
+                  <span className="text-[11px] text-cyan-200/70 font-serif italic">{moodFeedback}</span>
                 )}
               </div>
             )}
 
             <button
               onClick={() => setIsMoodSheetOpen(false)}
-              className="w-full py-2.5 rounded-full bg-primary/20 hover:bg-primary/30 text-primary text-xs font-semibold border border-primary/30 transition-all active:scale-98"
+              className="w-full py-2.5 rounded-full font-serif text-sm border border-[#8fe3f0]/45 bg-[#0a1f44]/80 text-[#cfe6f5] hover:bg-[#8fe3f0]/25 shadow-[0_0_20px_rgba(143,227,240,0.25)] font-semibold transition-all active:scale-95"
             >
               Xong
             </button>

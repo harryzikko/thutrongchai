@@ -38,28 +38,41 @@ jobs:
       - name: Expo Prebuild (Generate Native iOS Project)
         run: npx expo prebuild --platform ios --clean --no-install
 
-      - name: Install CocoaPods
+      - name: Configure Pods & Install
         run: |
           cd ios
+          ruby -e '
+          content = File.read("Podfile")
+          hook = "    installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings[\"CODE_SIGNING_ALLOWED\"] = \"NO\"; c.build_settings[\"CODE_SIGNING_REQUIRED\"] = \"NO\" } }\n"
+          if content.include?("post_install do |installer|")
+            content.sub!("post_install do |installer|", "post_install do |installer|\n" + hook)
+          else
+            content += "\npost_install do |installer|\n" + hook + "end\n"
+          end
+          File.write("Podfile", content)
+          '
           pod install
 
       - name: Build iOS Release Package for Device (.app)
         run: |
           cd ios
-          xcodebuild -workspace thutrongchai.xcworkspace \
+          xcodebuild clean build \
+            -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
             -configuration Release \
-            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM=""
 
       - name: Package .IPA for Testing / Sideloading
         run: |
           cd ios/build/Build/Products/Release-iphoneos
           mkdir -p Payload
-          cp -r thutrongchai.app Payload/
+          cp -r *.app Payload/
           zip -r thutrongchai.ipa Payload
 
       - name: Upload iOS IPA Artifact

@@ -43,8 +43,18 @@ jobs:
           cd ios
           pod install
 
-      - name: Configure Xcode SDK for Ad-Hoc / Unsigned Builds
+      - name: Configure Xcode Project and SDK for Unsigned Device Builds
         run: |
+          cd ios
+          # Patch Xcode project to disable automatic signing team requirement
+          if [ -f "thutrongchai.xcodeproj/project.pbxproj" ]; then
+            echo "Patching project.pbxproj to Manual signing and disabling code signing requirements..."
+            sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' thutrongchai.xcodeproj/project.pbxproj || true
+            sed -i '' 's/CODE_SIGNING_REQUIRED = YES;/CODE_SIGNING_REQUIRED = NO;/g' thutrongchai.xcodeproj/project.pbxproj || true
+            sed -i '' 's/CODE_SIGNING_ALLOWED = YES;/CODE_SIGNING_ALLOWED = NO;/g' thutrongchai.xcodeproj/project.pbxproj || true
+          fi
+
+          # Patch iPhoneOS SDK
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           echo "Found iPhoneOS SDK at: $SDK_PATH"
           if [ -f "$SDK_PATH/SDKSettings.plist" ]; then
@@ -54,10 +64,10 @@ jobs:
             sudo sed -i '' 's/<key>ENTITLEMENTS_REQUIRED<\/key>[[:space:]]*<string>YES<\/string>/<key>ENTITLEMENTS_REQUIRED<\/key><string>NO<\/string>/g' "$SDK_PATH/SDKSettings.plist" || true
           fi
 
-      - name: Build iOS Release Package for Physical Devices
+      - name: Build iOS Release Package for Physical Devices (Unsigned)
         run: |
           cd ios
-          echo "=== Building iOS native project for device (Release) ==="
+          echo "=== Building iOS native project for device (Release Unsigned) ==="
           xcodebuild build \
             -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
@@ -65,9 +75,10 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build_device \
             ENABLE_USER_SCRIPT_SANDBOXING=NO \
-            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" > xcode_device_build.log 2>&1 || {
               echo "=== XCODEBUILD DEVICE FAILED. LAST 60 LINES OF LOG: ==="

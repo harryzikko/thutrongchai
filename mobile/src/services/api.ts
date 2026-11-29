@@ -5,6 +5,63 @@ import { Bottle, GlobalChatMessage, SeaAnnouncement, JournalSummary, TopicType, 
 export const API_BASE_URL = 'http://localhost:3000/api';
 const DEVICE_KEY = '@thutrongchai_device_id';
 
+const OFFLINE_BOTTLES: Bottle[] = [
+  {
+    id: 'offline_b1',
+    authorDevice: 'dev_ocean_whisper_01',
+    text: 'Hôm nay đi làm về muộn, ngắm nhìn dòng xe tấp nập dưới mưa tự nhiên thấy lòng chùng xuống. Viết vài dòng thả vào biển, mong ai đó nhặt được cũng sẽ thấy bớt cô đơn tối nay.',
+    topic: 'Cô đơn',
+    mood: 'Cô đơn',
+    mode: 'normal',
+    status: 'drifting',
+    hopsCount: 3,
+    allowShare: true,
+    isSensitive: false,
+    expiresAt: new Date(Date.now() + 86400000).toISOString(),
+    createdAt: new Date().toISOString(),
+    replies: [
+      {
+        id: 'rep_1',
+        bottleId: 'offline_b1',
+        authorDevice: 'stranger_hcm',
+        text: 'Cố lên bạn nhé, uống một cốc trà ấm và ngủ một giấc thật ngon nha.',
+        isHidden: false,
+        createdAt: new Date().toISOString()
+      }
+    ]
+  },
+  {
+    id: 'offline_b2',
+    authorDevice: 'dev_ocean_whisper_02',
+    text: 'Áp lực KPI và những buổi họp dồn dập khiến mình nghẹt thở cả tuần nay. Chỉ ước được ra bờ biển ngồi yên nghe sóng vỗ một buổi chiều.',
+    topic: 'Công việc',
+    mood: 'Mệt',
+    mode: 'normal',
+    status: 'drifting',
+    hopsCount: 1,
+    allowShare: true,
+    isSensitive: false,
+    expiresAt: new Date(Date.now() + 86400000).toISOString(),
+    createdAt: new Date().toISOString(),
+    replies: []
+  },
+  {
+    id: 'offline_b3',
+    authorDevice: 'dev_ocean_whisper_03',
+    text: 'Tình cảm ba năm cuối cùng cũng dừng lại. Không cãi vã, chỉ là khoảng cách ngày một xa. Chúc người ấy luôn hạnh phúc trên con đường phía trước.',
+    topic: 'Tình cảm',
+    mood: 'Buồn',
+    mode: 'normal',
+    status: 'drifting',
+    hopsCount: 5,
+    allowShare: true,
+    isSensitive: false,
+    expiresAt: new Date(Date.now() + 86400000).toISOString(),
+    createdAt: new Date().toISOString(),
+    replies: []
+  }
+];
+
 export class ApiService {
   private static cachedDeviceId: string | null = null;
 
@@ -31,11 +88,18 @@ export class ApiService {
       deviceId,
       ...(topic ? { topic } : {})
     });
-    const res = await fetch(`${API_BASE_URL}/bottles?${query.toString()}`);
-    if (!res.ok) {
-      throw new Error('Không thể vớt chai vào lúc này');
+    try {
+      const res = await fetch(`${API_BASE_URL}/bottles?${query.toString()}`);
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch {
+      // Offline fallback: pull a soothing bottle from local current
     }
-    return res.json();
+
+    const filtered = topic ? OFFLINE_BOTTLES.filter(b => b.topic === topic) : OFFLINE_BOTTLES;
+    const picked = filtered.length > 0 ? filtered[Math.floor(Math.random() * filtered.length)] : OFFLINE_BOTTLES[0];
+    return { bottle: picked };
   }
 
   // --- Create Bottle ---

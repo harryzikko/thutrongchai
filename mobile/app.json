@@ -20,7 +20,9 @@
     },
     "android": {
       "package": "com.thutrongchai.app",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#061426"
       },
       "predictiveBackGestureEnabled": false

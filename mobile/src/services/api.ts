@@ -80,6 +80,20 @@ export class ApiService {
     }
   }
 
+  // --- Drift Count ---
+  public static async getDriftCount(): Promise<number> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/bottles?action=count`);
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.activeCount === 'number') return data.activeCount;
+      }
+    } catch {
+      // Fallback
+    }
+    return 128;
+  }
+
   // --- Fish Bottle ---
   public static async fishBottle(topic?: TopicType): Promise<{ bottle: Bottle | null; message?: string }> {
     const deviceId = await this.getDeviceId();

@@ -5,15 +5,15 @@ import {
   View,
   SafeAreaView,
   Pressable,
-  Animated,
+  TouchableOpacity,
   Dimensions,
-  Alert
+  Alert,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
-import { OceanBackground } from './src/components/OceanBackground';
+import { OceanWorld } from './src/components/OceanWorld';
 import { NetFishingOverlay } from './src/components/NetFishingOverlay';
 import { WriteBottleModal } from './src/components/WriteBottleModal';
 import { OpenBottleModal } from './src/components/OpenBottleModal';
@@ -21,6 +21,7 @@ import { TimedBottlesModal } from './src/components/TimedBottlesModal';
 import { GlobalChatModal } from './src/components/GlobalChatModal';
 import { JournalModal } from './src/components/JournalModal';
 import { LighthouseStoreModal } from './src/components/LighthouseStoreModal';
+import { MoodSheetModal, MoodOption } from './src/components/MoodSheetModal';
 import { SeaAnnouncementBanner } from './src/components/SeaAnnouncementBanner';
 
 import { ApiService } from './src/services/api';
@@ -47,7 +48,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   render() {
     if (this.state.hasError) {
       return (
-        <View style={{ flex: 1, backgroundColor: '#040d1a', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+        <View style={{ flex: 1, backgroundColor: '#030818', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
           <Text style={{ color: '#8fe3f0', fontSize: 18, fontWeight: '700', marginBottom: 12 }}>Đại dương đang tĩnh lặng...</Text>
           <Text style={{ color: 'rgba(207, 230, 245, 0.7)', fontSize: 13, textAlign: 'center', marginBottom: 24 }}>
             Đã có một sự cố nhỏ ngoài khơi xa. Hãy bấm nút bên dưới để khôi phục lại dòng hải lưu.
@@ -56,7 +57,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
             onPress={() => this.setState({ hasError: false, error: null })}
             style={{ backgroundColor: '#8fe3f0', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20 }}
           >
-            <Text style={{ color: '#040d1a', fontWeight: '700' }}>Tải lại</Text>
+            <Text style={{ color: '#030818', fontWeight: '700' }}>Tải lại</Text>
           </Pressable>
         </View>
       );
@@ -67,7 +68,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
 
 function InnerOceanApp() {
   const [fontsLoaded, fontError] = useFonts({
-    ...Ionicons.font
+    ...Ionicons.font,
   });
   const [timeoutPassed, setTimeoutPassed] = useState(false);
 
@@ -93,12 +94,14 @@ function InnerOceanApp() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isStoreOpen, setIsStoreOpen] = useState(false);
+  const [isMoodSheetOpen, setIsMoodSheetOpen] = useState(false);
+
+  // Dynamic ocean stats matching web
+  const [driftCount, setDriftCount] = useState(128);
+  const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
   // Quota state
   const [quota, setQuota] = useState<UserQuota | null>(null);
-
-  // Floating Bottle Bobbing Animation
-  const bobAnim = useRef(new Animated.Value(0)).current;
 
   const refreshQuota = async () => {
     try {
@@ -111,22 +114,12 @@ function InnerOceanApp() {
 
   useEffect(() => {
     refreshQuota();
-
-    // Infinite gentle oceanic bobbing
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(bobAnim, {
-          toValue: 1,
-          duration: 2400,
-          useNativeDriver: true
-        }),
-        Animated.timing(bobAnim, {
-          toValue: 0,
-          duration: 2400,
-          useNativeDriver: true
-        })
-      ])
-    ).start();
+    // Fetch live drift count from backend
+    ApiService.getDriftCount()
+      .then((count) => {
+        if (count && count > 0) setDriftCount(count);
+      })
+      .catch(() => {});
   }, []);
 
   const handleTriggerFish = async () => {
@@ -135,13 +128,12 @@ function InnerOceanApp() {
     // Check Monetization Quota
     const check = await MonetizationService.canFish();
     if (!check.allowed) {
-      // Out of daily quota -> Prompt Lighthouse Store (Watch Ad or VIP)
       Alert.alert(
         'Hết lượt vớt hôm nay',
-        'Mặt biển đã tĩnh lặng. Bạn có thể xem 1 thông điệp ngắn từ ngọn hải đăng để nhận thêm 3 lượt hoặc đăng ký Người Giữ Hải Đăng.',
+        'Mặt biển đã tĩnh lặng. Bạn có thể mở Ngọn Hải Đăng để nhận thêm lượt hoặc đăng ký Người Giữ Hải Đăng.',
         [
           { text: 'Để sau', style: 'cancel' },
-          { text: 'Mở Hải Đăng', onPress: () => setIsStoreOpen(true) }
+          { text: 'Mở Hải Đăng', onPress: () => setIsStoreOpen(true) },
         ]
       );
       return;
@@ -163,155 +155,155 @@ function InnerOceanApp() {
         SoundService.triggerCorkPopHaptic();
         setFishedBottle(res.bottle);
       } else {
-        Alert.alert('Mặt biển tĩnh lặng', res.message || 'Chưa tìm thấy lá thư nào ngoài khơi xa lúc này. Hãy quay lại sau nhé.');
+        Alert.alert(
+          'Mặt biển tĩnh lặng',
+          res.message || 'Chưa tìm thấy lá thư nào ngoài khơi xa lúc này. Hãy quay lại sau nhé.'
+        );
       }
     } catch (err: any) {
       Alert.alert('Lỗi', err.message || 'Không thể vớt chai');
     }
   };
 
-  const bottleTranslateY = bobAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -14]
-  });
-
-  const bottleRotate = bobAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['-3deg', '4deg']
-  });
+  const handleMoodSelect = (mood: MoodOption) => {
+    setSelectedMood(mood.label);
+    setIsMoodSheetOpen(false);
+  };
 
   if (!isReady) {
-    return <View style={{ flex: 1, backgroundColor: '#040d1a' }} />;
+    return <View style={{ flex: 1, backgroundColor: '#030818' }} />;
   }
 
   return (
-    <OceanBackground>
+    <OceanWorld>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea}>
-        {/* Top App Bar */}
+        {/* Top Floating Actions Bar matching Web */}
         <View style={styles.topBar}>
+          {/* Brand Beacon Dot & Label */}
           <View style={styles.brandContainer}>
             <View style={styles.beaconDot} />
             <Text style={styles.brandTitle}>Thư Trong Chai</Text>
           </View>
 
-          {/* Quota & Store Button */}
-          <Pressable
-            style={styles.quotaPill}
-            onPress={() => {
-              SoundService.triggerGentleTap();
-              setIsStoreOpen(true);
-            }}
-          >
-            <Ionicons
-              name={quota?.isLighthouseKeeper ? 'sparkles' : 'hourglass-outline'}
-              size={13}
-              color={quota?.isLighthouseKeeper ? '#fbbf24' : '#8fe3f0'}
-            />
-            <Text style={[styles.quotaPillText, quota?.isLighthouseKeeper && { color: '#fbbf24' }]}>
-              {quota?.isLighthouseKeeper ? 'Vô tận' : `${quota?.freeFishesRemaining || 0} lượt`}
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Sea Announcement Banner (active only) */}
-        <SeaAnnouncementBanner />
-
-        {/* Center Oceanic View with Floating Luminescent Bottle */}
-        <View style={styles.oceanCenter}>
-          <Animated.View
-            style={[
-              styles.floatingBottleContainer,
-              {
-                transform: [
-                  { translateY: bottleTranslateY },
-                  { rotate: bottleRotate }
-                ]
-              }
-            ]}
-          >
-            <View style={styles.bottleAura} />
-            <View style={styles.bottleCore}>
-              <Ionicons
-                name="wine-outline"
-                size={84}
-                color="#8fe3f0"
-                style={styles.bottleIcon}
-              />
-              <View style={styles.waxSealDot} />
-            </View>
-          </Animated.View>
-
-          <Text style={styles.centerGreeting}>Gửi gắm nỗi lòng vào đại dương</Text>
-          <Text style={styles.centerSub}>Mỗi lá thư là một mảnh hồn người lạ ngoài khơi xa</Text>
-
-          {/* Main Action Buttons */}
-          <View style={styles.mainActionsRow}>
-            {/* Vớt Chai */}
-            <Pressable style={styles.fishBtn} onPress={handleTriggerFish}>
-              <Ionicons name="git-pull-request-outline" size={18} color="#040d1a" />
-              <Text style={styles.fishBtnText}>Vớt Chai</Text>
-            </Pressable>
-
-            {/* Thả Thư */}
-            <Pressable
-              style={styles.writeBtn}
+          {/* Floating Glassmorphism Circular Action Buttons */}
+          <View style={styles.topRightActions}>
+            {/* 1. Global Chat (Biển đêm) */}
+            <TouchableOpacity
+              style={styles.circleBtn}
               onPress={() => {
                 SoundService.triggerGentleTap();
-                setIsWriteOpen(true);
+                setIsChatOpen(true);
               }}
+              activeOpacity={0.8}
             >
-              <Ionicons name="pencil" size={16} color="#8fe3f0" />
-              <Text style={styles.writeBtnText}>Thả Thư</Text>
-            </Pressable>
+              <Ionicons name="chatbubbles-outline" size={17} color="#8fe3f0" />
+              <View style={styles.unreadDot} />
+            </TouchableOpacity>
+
+            {/* 2. Journal & Chest (Nhật ký) */}
+            <TouchableOpacity
+              style={styles.circleBtn}
+              onPress={() => {
+                SoundService.triggerGentleTap();
+                setIsJournalOpen(true);
+              }}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="book-outline" size={17} color="#fef08a" />
+              <View style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>1</Text>
+              </View>
+            </TouchableOpacity>
+
+            {/* 3. Timed Bottles (Hẹn giờ) */}
+            <TouchableOpacity
+              style={styles.circleBtn}
+              onPress={() => {
+                SoundService.triggerGentleTap();
+                setIsTimedOpen(true);
+              }}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="hourglass-outline" size={17} color="#cfe6f5" />
+            </TouchableOpacity>
+
+            {/* 4. Lighthouse Store & VIP Quota */}
+            <TouchableOpacity
+              style={[styles.circleBtn, quota?.isLighthouseKeeper && styles.circleBtnVip]}
+              onPress={() => {
+                SoundService.triggerGentleTap();
+                setIsStoreOpen(true);
+              }}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={quota?.isLighthouseKeeper ? 'sparkles' : 'flash-outline'}
+                size={16}
+                color={quota?.isLighthouseKeeper ? '#fbbf24' : '#8fe3f0'}
+              />
+              <View style={styles.quotaBadge}>
+                <Text style={styles.quotaBadgeText}>
+                  {quota?.isLighthouseKeeper ? '∞' : (quota?.freeFishesRemaining ?? 5)}
+                </Text>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Bottom Floating Navigation Dock */}
-        <View style={styles.bottomDock}>
-          <Pressable
-            style={styles.dockItem}
-            onPress={() => {
-              SoundService.triggerGentleTap();
-              setIsTimedOpen(true);
-            }}
-          >
-            <Ionicons name="hourglass-outline" size={20} color="#cfe6f5" />
-            <Text style={styles.dockLabel}>Hẹn giờ</Text>
-          </Pressable>
+        {/* Poetic Center Header matching Web */}
+        <View style={styles.centerHeaderContainer} pointerEvents="box-none">
+          <Text style={styles.mainTitle}>Thư Trong Chai</Text>
+          <Text style={styles.mainSubtitle}>Nói với biển cả. Sẽ không ai biết là bạn.</Text>
 
-          <Pressable
-            style={styles.dockItem}
-            onPress={() => {
-              SoundService.triggerGentleTap();
-              setIsChatOpen(true);
-            }}
-          >
-            <Ionicons name="chatbubbles-outline" size={20} color="#cfe6f5" />
-            <Text style={styles.dockLabel}>Biển đêm</Text>
-          </Pressable>
+          {/* Live Drift Status Pill */}
+          <View style={styles.driftPill}>
+            <Text style={{ fontSize: 13 }}>🌊</Text>
+            <Text style={styles.driftPillText}>{driftCount} chai đang trôi</Text>
+          </View>
 
-          <Pressable
-            style={styles.dockItem}
+          {/* Mood Check-in Pill */}
+          <TouchableOpacity
+            style={styles.moodPill}
             onPress={() => {
               SoundService.triggerGentleTap();
-              setIsJournalOpen(true);
+              setIsMoodSheetOpen(true);
             }}
+            activeOpacity={0.85}
           >
-            <Ionicons name="book-outline" size={20} color="#cfe6f5" />
-            <Text style={styles.dockLabel}>Nhật ký</Text>
-          </Pressable>
+            <Text style={{ fontSize: 13 }}>🌿</Text>
+            <Text style={styles.moodPillText}>
+              {selectedMood ? `Tâm trạng: ${selectedMood}` : 'Hôm nay bạn thế nào?'}
+            </Text>
+            <Ionicons name="chevron-down" size={12} color="#8fe3f0" style={{ opacity: 0.7 }} />
+          </TouchableOpacity>
 
-          <Pressable
-            style={styles.dockItem}
+          {/* Sea Announcement Banner (active only) */}
+          <SeaAnnouncementBanner />
+        </View>
+
+        {/* Bottom Grand Action Buttons matching Web */}
+        <View style={styles.bottomControls}>
+          {/* Thả xuống biển */}
+          <TouchableOpacity
+            style={styles.mainActionBtn}
             onPress={() => {
               SoundService.triggerGentleTap();
-              setIsStoreOpen(true);
+              setIsWriteOpen(true);
             }}
+            activeOpacity={0.85}
           >
-            <Ionicons name="sparkles-outline" size={20} color="#f59e0b" />
-            <Text style={[styles.dockLabel, { color: '#f59e0b' }]}>Hải đăng</Text>
-          </Pressable>
+            <Text style={styles.mainActionBtnText}>Thả xuống biển</Text>
+          </TouchableOpacity>
+
+          {/* Vớt một chai */}
+          <TouchableOpacity
+            style={styles.mainActionBtn}
+            onPress={handleTriggerFish}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.mainActionBtnText}>Vớt một chai</Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
 
@@ -325,7 +317,10 @@ function InnerOceanApp() {
       <WriteBottleModal
         visible={isWriteOpen}
         onClose={() => setIsWriteOpen(false)}
-        onSuccess={refreshQuota}
+        onSuccess={() => {
+          refreshQuota();
+          setDriftCount((prev) => prev + 1);
+        }}
       />
 
       {/* Open Bottle Modal */}
@@ -359,7 +354,15 @@ function InnerOceanApp() {
         onClose={() => setIsStoreOpen(false)}
         onQuotaUpdated={refreshQuota}
       />
-      </OceanBackground>
+
+      {/* Mood Selection Bottom Sheet Modal */}
+      <MoodSheetModal
+        visible={isMoodSheetOpen}
+        selectedMood={selectedMood}
+        onSelectMood={handleMoodSelect}
+        onClose={() => setIsMoodSheetOpen(false)}
+      />
+    </OceanWorld>
   );
 }
 
@@ -380,19 +383,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 8,
+    zIndex: 20,
   },
   brandContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   beaconDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#8fe3f0',
     shadowColor: '#8fe3f0',
     shadowOffset: { width: 0, height: 0 },
@@ -401,138 +404,171 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     color: '#cfe6f5',
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+    opacity: 0.85,
   },
-  quotaPill: {
+  topRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(14, 36, 63, 0.85)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    gap: 9,
+  },
+  circleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(21, 46, 78, 0.82)',
     borderWidth: 1,
-    borderColor: 'rgba(143, 227, 240, 0.35)',
-  },
-  quotaPillText: {
-    color: '#8fe3f0',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  oceanCenter: {
-    flex: 1,
+    borderColor: 'rgba(43, 88, 140, 0.65)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    shadowColor: '#000c1c',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  floatingBottleContainer: {
-    width: 140,
-    height: 140,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
+  circleBtnVip: {
+    borderColor: 'rgba(251, 191, 36, 0.65)',
+    backgroundColor: 'rgba(40, 30, 15, 0.85)',
   },
-  bottleAura: {
+  unreadDot: {
     position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(143, 227, 240, 0.12)',
-  },
-  bottleCore: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  bottleIcon: {
-    shadowColor: '#8fe3f0',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 16,
-  },
-  waxSealDot: {
-    position: 'absolute',
+    top: -2,
+    right: -2,
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#e11d48',
-    bottom: 24,
+    backgroundColor: '#00e5ff',
+    borderWidth: 1.5,
+    borderColor: '#091730',
   },
-  centerGreeting: {
-    color: '#f0f9ff',
-    fontSize: 18,
+  countBadge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#29b6f6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
+  countBadgeText: {
+    color: '#ffffff',
+    fontSize: 9,
     fontWeight: '700',
+  },
+  quotaBadge: {
+    position: 'absolute',
+    top: -3,
+    right: -4,
+    minWidth: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#0ea5e9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
+  quotaBadgeText: {
+    color: '#ffffff',
+    fontSize: 8,
+    fontWeight: '700',
+  },
+  centerHeaderContainer: {
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    zIndex: 10,
+  },
+  mainTitle: {
+    fontFamily: 'serif',
+    fontSize: 32,
+    fontWeight: '400',
+    color: '#cfe6f5',
+    letterSpacing: 1.2,
+    textAlign: 'center',
+    textShadowColor: 'rgba(143, 227, 240, 0.45)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
+  },
+  mainSubtitle: {
+    fontSize: 13,
+    color: '#cfe6f5',
+    fontWeight: '300',
+    letterSpacing: 0.5,
+    opacity: 0.75,
+    marginTop: 4,
     textAlign: 'center',
   },
-  centerSub: {
-    color: 'rgba(207, 230, 245, 0.65)',
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 24,
-  },
-  mainActionsRow: {
+  driftPill: {
     flexDirection: 'row',
-    gap: 14,
-    width: '100%',
-    maxWidth: 320,
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: 'rgba(10, 31, 68, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(143, 227, 240, 0.35)',
+    marginTop: 12,
   },
-  fishBtn: {
-    flex: 1,
+  driftPillText: {
+    color: '#cfe6f5',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  moodPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 5,
+    borderRadius: 18,
+    backgroundColor: 'rgba(10, 31, 68, 0.55)',
+    borderWidth: 1,
+    borderColor: 'rgba(143, 227, 240, 0.25)',
+    marginTop: 8,
+  },
+  moodPillText: {
+    color: '#8fe3f0',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  bottomControls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#8fe3f0',
-    borderRadius: 24,
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingBottom: 22,
+    zIndex: 20,
+  },
+  mainActionBtn: {
+    flex: 1,
+    maxWidth: 180,
     paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 30,
+    backgroundColor: 'rgba(10, 31, 68, 0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(143, 227, 240, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
     shadowColor: '#8fe3f0',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    elevation: 8,
   },
-  fishBtnText: {
-    color: '#040d1a',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  writeBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#0e243f',
-    borderRadius: 24,
-    paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(143, 227, 240, 0.4)',
-  },
-  writeBtnText: {
-    color: '#8fe3f0',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  bottomDock: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 29, 53, 0.95)',
-    marginHorizontal: 16,
-    marginBottom: 10,
-    paddingVertical: 10,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(43, 88, 140, 0.4)',
-  },
-  dockItem: {
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-  },
-  dockLabel: {
-    color: 'rgba(207, 230, 245, 0.7)',
-    fontSize: 10,
+  mainActionBtnText: {
+    fontFamily: 'serif',
+    color: '#cfe6f5',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });

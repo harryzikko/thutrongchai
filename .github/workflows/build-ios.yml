@@ -56,19 +56,29 @@ jobs:
             ENABLE_USER_SCRIPT_SANDBOXING=NO \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=YES 2>&1 | tee xcodebuild.log || (echo "=== XCODEBUILD ERROR LOG ===" && grep -C 3 -i "error:" xcodebuild.log | head -n 60 && exit 1)
+            CODE_SIGNING_ALLOWED=YES
 
       - name: Package .IPA for Testing / Sideloading
         run: |
-          cd ios/build/Build/Products/Debug-iphoneos
+          cd ios
+          echo "=== Locating compiled .app bundle ==="
+          APP_PATH=$(find build -name "*.app" -type d | head -n 1)
+          echo "Found app at: $APP_PATH"
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: No .app bundle found!"
+            find build -maxdepth 5
+            exit 1
+          fi
           mkdir -p Payload
-          cp -r *.app Payload/
+          cp -r "$APP_PATH" Payload/
           zip -r thutrongchai.ipa Payload
+          mkdir -p output
+          mv thutrongchai.ipa output/
 
       - name: Upload iOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: thutrongchai-ios-ipa
-          path: mobile/ios/build/Build/Products/Debug-iphoneos/thutrongchai.ipa
+          path: mobile/ios/output/thutrongchai.ipa
           if-no-files-found: error
           retention-days: 14

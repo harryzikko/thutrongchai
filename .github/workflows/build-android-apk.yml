@@ -53,6 +53,11 @@ jobs:
       - name: Expo Prebuild (Generate Native Android Project)
         run: npx expo prebuild --platform android --clean --no-install
 
+      - name: Copy Vector Icon Fonts to Android Assets
+        run: |
+          mkdir -p android/app/src/main/assets/fonts
+          find node_modules -name "*.ttf" -exec cp {} android/app/src/main/assets/fonts/ \; 2>/dev/null || true
+
       - name: Make Gradle executable
         run: chmod +x android/gradlew
 

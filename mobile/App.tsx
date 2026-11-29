@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Component, ErrorInfo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -10,6 +10,7 @@ import {
   Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { Ionicons } from '@expo/vector-icons';
 import { OceanBackground } from './src/components/OceanBackground';
 import { NetFishingOverlay } from './src/components/NetFishingOverlay';
@@ -28,7 +29,43 @@ import { Bottle, UserQuota } from './src/types';
 
 const { width } = Dimensions.get('window');
 
+class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean; error: Error | null }> {
+  state = { hasError: false, error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.warn('App crashed:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={{ flex: 1, backgroundColor: '#040d1a', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+          <Text style={{ color: '#8fe3f0', fontSize: 18, fontWeight: '700', marginBottom: 12 }}>Đại dương đang tĩnh lặng...</Text>
+          <Text style={{ color: 'rgba(207, 230, 245, 0.7)', fontSize: 13, textAlign: 'center', marginBottom: 24 }}>
+            Đã có một sự cố nhỏ ngoài khơi xa. Hãy bấm nút bên dưới để khôi phục lại dòng hải lưu.
+          </Text>
+          <Pressable
+            onPress={() => this.setState({ hasError: false, error: null })}
+            style={{ backgroundColor: '#8fe3f0', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20 }}
+          >
+            <Text style={{ color: '#040d1a', fontWeight: '700' }}>Tải lại</Text>
+          </Pressable>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    ...Ionicons.font
+  });
+
   // Modal Visibility State
   const [isWriteOpen, setIsWriteOpen] = useState(false);
   const [isFishingActive, setIsFishingActive] = useState(false);
@@ -120,8 +157,13 @@ export default function App() {
     outputRange: ['-3deg', '4deg']
   });
 
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: '#040d1a' }} />;
+  }
+
   return (
-    <OceanBackground>
+    <ErrorBoundary>
+      <OceanBackground>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea}>
         {/* Top App Bar */}
@@ -295,7 +337,8 @@ export default function App() {
         onClose={() => setIsStoreOpen(false)}
         onQuotaUpdated={refreshQuota}
       />
-    </OceanBackground>
+      </OceanBackground>
+    </ErrorBoundary>
   );
 }
 

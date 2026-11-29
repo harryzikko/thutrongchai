@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Thư Trong Chai",
+    "slug": "thutrongchai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#061426",
+    "splash": {
+      "backgroundColor": "#061426",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.thutrongchai.app"
+    },
+    "android": {
+      "package": "com.thutrongchai.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#061426"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

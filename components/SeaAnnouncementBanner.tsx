@@ -23,7 +23,9 @@ export const SeaAnnouncementBanner: React.FC<SeaAnnouncementBannerProps> = ({ on
       .catch(() => {});
   }, []);
 
-  if (!isVisible || !announcement) return null;
+  if (!isVisible || !announcement || announcement.active === false) return null;
+
+  const reactions = announcement.reactions || { heart: 0, wave: 0, sparkle: 0 };
 
   const handleReact = async (reaction: 'heart' | 'wave' | 'sparkle') => {
     if (reacted[reaction]) return;
@@ -89,7 +91,7 @@ export const SeaAnnouncementBanner: React.FC<SeaAnnouncementBannerProps> = ({ on
             }`}
           >
             <span>❤️</span>
-            <span className="font-mono text-[11px]">{announcement.reactions.heart}</span>
+            <span className="font-mono text-[11px]">{reactions.heart}</span>
           </button>
 
           <button
@@ -102,7 +104,7 @@ export const SeaAnnouncementBanner: React.FC<SeaAnnouncementBannerProps> = ({ on
             }`}
           >
             <span>🌊</span>
-            <span className="font-mono text-[11px]">{announcement.reactions.wave}</span>
+            <span className="font-mono text-[11px]">{reactions.wave}</span>
           </button>
 
           <button
@@ -115,7 +117,7 @@ export const SeaAnnouncementBanner: React.FC<SeaAnnouncementBannerProps> = ({ on
             }`}
           >
             <span>✨</span>
-            <span className="font-mono text-[11px]">{announcement.reactions.sparkle}</span>
+            <span className="font-mono text-[11px]">{reactions.sparkle}</span>
           </button>
         </div>
       </div>

@@ -160,149 +160,149 @@ export default function HomePage() {
     <>
       <div className="relative w-full h-[100dvh] overflow-hidden bg-[#091730] flex flex-col justify-between select-none">
       {/* Top Right Floating Actions Row matching mobile & desktop layout */}
-      <div
-        className={`fixed top-3 right-3 sm:top-4 sm:right-6 z-40 flex items-center gap-1.5 sm:gap-2.5 transition-opacity duration-300 ${
-          isAnyModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        {/* 1. Global Chat ("Trò chuyện trên biển") with unread indicator badge */}
-        <button
-          onClick={() => setIsGlobalChatOpen(true)}
-          title="Trò chuyện trên biển (Cộng đồng ẩn danh)"
-          aria-label="Trò chuyện trên biển"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
+      {!isAnyModalOpen && (
+        <div
+          className="fixed top-3 right-3 sm:top-4 sm:right-6 z-40 flex items-center gap-1.5 sm:gap-2.5 transition-opacity duration-300"
         >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">forum</span>
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#00e5ff] text-[#002228] text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs animate-pulse">
-            ●
-          </span>
-        </button>
-
-        {/* 2. Scroll note button (Nhật ký & Rương thư) */}
-        <button
-          onClick={() => setIsJournalOpen(true)}
-          title="Nhật ký & Rương thư"
-          aria-label="Nhật ký"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-amber-200 hover:text-white transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">article</span>
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#29b6f6] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
-            1
-          </span>
-        </button>
-
-        {/* 3. Journey chain button (Chai hải trình 5 chặng) */}
-        <button
-          onClick={() => setIsJourneyOpen(true)}
-          title="Chai hải trình trôi dạt"
-          aria-label="Chai hải trình"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">explore</span>
-          {dockedCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#ff5722] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
-              {dockedCount}
-            </span>
-          )}
-        </button>
-
-        {/* 4. Soundscape toggle button (Waves & Rain) */}
-        <button
-          onClick={handleAudioToggle}
-          title={isAudioPlaying ? 'Tắt tiếng sóng biển' : 'Bật tiếng sóng biển & mưa đêm'}
-          aria-label="Tiếng sóng biển"
-          className={`relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center transition-all active:scale-95 ${
-            isAudioPlaying
-              ? 'bg-primary/25 border-primary text-primary'
-              : 'bg-[#152e4e]/85 hover:bg-[#1b3d68] border-[#2b588c]/60 text-pink-200 hover:text-white'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">
-            {isAudioPlaying ? 'waves' : 'volume_up'}
-          </span>
-          {isAudioPlaying && (
-            <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping pointer-events-none"></span>
-          )}
-        </button>
-
-        {/* 5. Support & Guidance Modal (Matching thutrongchai.pages.dev) */}
-        <button
-          onClick={() => setIsSupportOpen(true)}
-          title="Hỗ trợ & Hướng dẫn đại dương"
-          aria-label="Hỗ trợ & Hướng dẫn"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-cyan-400/50 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[17px] sm:text-[19px]">help_center</span>
-        </button>
-
-        {/* 6. Timed Bottles / Capsule Button (Direct on desktop, popover on mobile) */}
-        <button
-          onClick={() => setIsTimedOpen(true)}
-          title="Chai hẹn giờ tương lai"
-          aria-label="Chai hẹn giờ"
-          className="hidden sm:flex w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md items-center justify-center text-secondary hover:text-white transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
-        </button>
-
-        {/* 7. Admin Queue Button (Direct on desktop, popover on mobile) */}
-        <button
-          onClick={() => setIsAdminQueueOpen(true)}
-          title="Hàng chờ kiểm duyệt admin & An toàn"
-          aria-label="Hàng chờ admin"
-          className="hidden sm:flex w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md items-center justify-center text-secondary hover:text-primary transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-        </button>
-
-        {/* Mobile More Actions Menu Toggle */}
-        <div className="relative sm:hidden">
+          {/* 1. Global Chat ("Trò chuyện trên biển") with unread indicator badge */}
           <button
-            onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-            title="Tùy chọn khác"
-            aria-label="Tùy chọn khác"
-            className="w-8 h-8 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 transition-all active:scale-95"
+            onClick={() => setIsGlobalChatOpen(true)}
+            title="Trò chuyện trên biển (Cộng đồng ẩn danh)"
+            aria-label="Trò chuyện trên biển"
+            className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-[17px]">more_horiz</span>
+            <span className="material-symbols-outlined text-[17px] sm:text-[19px]">forum</span>
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#00e5ff] text-[#002228] text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs animate-pulse">
+              ●
+            </span>
           </button>
 
-          {/* Discreet Mobile Floating Popover */}
-          {isMoreMenuOpen && (
-            <div className="absolute right-0 top-10 w-48 rounded-2xl bg-[#0e243f]/95 border border-[#2b588c]/60 shadow-[0_8px_32px_rgba(0,0,0,0.8)] backdrop-blur-xl p-1.5 flex flex-col gap-1 z-50 animate-fade-in">
-              <button
-                onClick={() => {
-                  setIsMoreMenuOpen(false);
-                  setIsTimedOpen(true);
-                }}
-                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
-              >
-                <span className="material-symbols-outlined text-[16px] text-amber-200">hourglass_top</span>
-                <span>Chai hẹn giờ tương lai</span>
-              </button>
-              <button
-                onClick={() => {
-                  setIsMoreMenuOpen(false);
-                  setIsBreathingOpen(true);
-                }}
-                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
-              >
-                <span className="material-symbols-outlined text-[16px] text-cyan-300">air</span>
-                <span>Bài tập thở 1 phút</span>
-              </button>
-              <button
-                onClick={() => {
-                  setIsMoreMenuOpen(false);
-                  setIsAdminQueueOpen(true);
-                }}
-                className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
-              >
-                <span className="material-symbols-outlined text-[16px] text-primary">admin_panel_settings</span>
-                <span>Kiểm duyệt & An toàn</span>
-              </button>
-            </div>
-          )}
+          {/* 2. Scroll note button (Nhật ký & Rương thư) */}
+          <button
+            onClick={() => setIsJournalOpen(true)}
+            title="Nhật ký & Rương thư"
+            aria-label="Nhật ký"
+            className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-amber-200 hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[17px] sm:text-[19px]">article</span>
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#29b6f6] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
+              1
+            </span>
+          </button>
+
+          {/* 3. Journey chain button (Chai hải trình 5 chặng) */}
+          <button
+            onClick={() => setIsJourneyOpen(true)}
+            title="Chai hải trình trôi dạt"
+            aria-label="Chai hải trình"
+            className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[17px] sm:text-[19px]">explore</span>
+            {dockedCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#ff5722] text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shadow-xs">
+                {dockedCount}
+              </span>
+            )}
+          </button>
+
+          {/* 4. Soundscape toggle button (Waves & Rain) */}
+          <button
+            onClick={handleAudioToggle}
+            title={isAudioPlaying ? 'Tắt tiếng sóng biển' : 'Bật tiếng sóng biển & mưa đêm'}
+            aria-label="Tiếng sóng biển"
+            className={`relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center transition-all active:scale-95 ${
+              isAudioPlaying
+                ? 'bg-primary/25 border-primary text-primary'
+                : 'bg-[#152e4e]/85 hover:bg-[#1b3d68] border-[#2b588c]/60 text-pink-200 hover:text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[17px] sm:text-[19px]">
+              {isAudioPlaying ? 'waves' : 'volume_up'}
+            </span>
+            {isAudioPlaying && (
+              <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping pointer-events-none"></span>
+            )}
+          </button>
+
+          {/* 5. Support & Guidance Modal (Matching thutrongchai.pages.dev) */}
+          <button
+            onClick={() => setIsSupportOpen(true)}
+            title="Hỗ trợ & Hướng dẫn đại dương"
+            aria-label="Hỗ trợ & Hướng dẫn"
+            className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-cyan-400/50 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[17px] sm:text-[19px]">help_center</span>
+          </button>
+
+          {/* 6. Timed Bottles / Capsule Button (Direct on desktop, popover on mobile) */}
+          <button
+            onClick={() => setIsTimedOpen(true)}
+            title="Chai hẹn giờ tương lai"
+            aria-label="Chai hẹn giờ"
+            className="hidden sm:flex w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md items-center justify-center text-secondary hover:text-white transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+          </button>
+
+          {/* 7. Admin Queue Button (Direct on desktop, popover on mobile) */}
+          <button
+            onClick={() => setIsAdminQueueOpen(true)}
+            title="Hàng chờ kiểm duyệt admin & An toàn"
+            aria-label="Hàng chờ admin"
+            className="hidden sm:flex w-10 h-10 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md items-center justify-center text-secondary hover:text-primary transition-all active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          </button>
+
+          {/* Mobile More Actions Menu Toggle */}
+          <div className="relative sm:hidden">
+            <button
+              onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
+              title="Tùy chọn khác"
+              aria-label="Tùy chọn khác"
+              className="w-8 h-8 rounded-full bg-[#152e4e]/85 hover:bg-[#1b3d68] border border-[#2b588c]/60 shadow-[0_4px_16px_rgba(0,12,28,0.5)] backdrop-blur-md flex items-center justify-center text-cyan-200 transition-all active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[17px]">more_horiz</span>
+            </button>
+
+            {/* Discreet Mobile Floating Popover */}
+            {isMoreMenuOpen && (
+              <div className="absolute right-0 top-10 w-48 rounded-2xl bg-[#0e243f]/95 border border-[#2b588c]/60 shadow-[0_8px_32px_rgba(0,0,0,0.8)] backdrop-blur-xl p-1.5 flex flex-col gap-1 z-50 animate-fade-in">
+                <button
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    setIsTimedOpen(true);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-amber-200">hourglass_top</span>
+                  <span>Chai hẹn giờ tương lai</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    setIsBreathingOpen(true);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-cyan-300">air</span>
+                  <span>Bài tập thở 1 phút</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    setIsAdminQueueOpen(true);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-[#18395f] flex items-center gap-2 text-xs text-secondary hover:text-white transition-all text-left"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-primary">admin_panel_settings</span>
+                  <span>Kiểm duyệt & An toàn</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Device Lock Alert Banner */}
       {deviceLockStatus.isLocked && (

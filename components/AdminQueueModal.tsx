@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bottle, DecisionLog, Report, SafetyPhrase, SafetyTier } from '@/lib/types';
+import { Bottle, DecisionLog, Report, SafetyPhrase, SafetyTier, SeaAnnouncement } from '@/lib/types';
 
 interface QueueItem {
   bottle: Bottle;
@@ -17,7 +17,7 @@ interface AdminQueueModalProps {
 }
 
 export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'queue' | 'logs' | 'phrases'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'logs' | 'phrases' | 'announcement'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [logs, setLogs] = useState<DecisionLog[]>([]);
   const [phrases, setPhrases] = useState<SafetyPhrase[]>([]);
@@ -26,6 +26,15 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
   const [selectedBottleId, setSelectedBottleId] = useState<string | null>(null);
   const [newPhraseText, setNewPhraseText] = useState('');
   const [newPhraseTier, setNewPhraseTier] = useState<SafetyTier>(1);
+
+  // Announcement state
+  const [announcement, setAnnouncement] = useState<SeaAnnouncement | null>(null);
+  const [annTitle, setAnnTitle] = useState('');
+  const [annContent, setAnnContent] = useState('');
+  const [annType, setAnnType] = useState<'notice' | 'poll'>('notice');
+  const [annActive, setAnnActive] = useState(true);
+  const [annSuccessMsg, setAnnSuccessMsg] = useState('');
+  const [isSavingAnn, setIsSavingAnn] = useState(false);
 
   const fetchQueueData = async () => {
     setIsLoading(true);
@@ -55,10 +64,57 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
     }
   };
 
+  const fetchAnnouncement = async () => {
+    try {
+      const res = await fetch('/api/announcement');
+      const data = await res.json();
+      if (res.ok && data.announcement) {
+        setAnnouncement(data.announcement);
+        setAnnTitle(data.announcement.title || '');
+        setAnnContent(data.announcement.content || '');
+        setAnnType(data.announcement.type || 'notice');
+        setAnnActive(data.announcement.active !== false);
+      }
+    } catch (err) {
+      console.error('Lỗi tải bản tin biển:', err);
+    }
+  };
+
+  const handleSaveAnnouncement = async (resetReactions = false) => {
+    if (!annTitle.trim() || !annContent.trim()) return;
+    setIsSavingAnn(true);
+    setAnnSuccessMsg('');
+    try {
+      const res = await fetch('/api/announcement', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: announcement?.id,
+          title: annTitle.trim(),
+          content: annContent.trim(),
+          type: annType,
+          active: annActive,
+          resetReactions
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.announcement) {
+        setAnnouncement(data.announcement);
+        setAnnSuccessMsg('Đã lưu và xuất bản bản tin biển thành công!');
+        setTimeout(() => setAnnSuccessMsg(''), 3000);
+      }
+    } catch (err) {
+      console.error('Lỗi lưu bản tin:', err);
+    } finally {
+      setIsSavingAnn(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       fetchQueueData();
       fetchPhrases();
+      fetchAnnouncement();
     }
   }, [isOpen]);
 
@@ -194,6 +250,17 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
           }`}
         >
           Cấu hình cụm từ an toàn ({phrases.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('announcement')}
+          className={`px-4 py-2 rounded-full font-label-md text-label-md transition-colors flex items-center gap-1.5 ${
+            activeTab === 'announcement'
+              ? 'bg-primary-container text-on-primary font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[16px]">campaign</span>
+          <span>Bảng tin biển cả</span>
         </button>
       </div>
 
@@ -422,6 +489,125 @@ export const AdminQueueModal: React.FC<AdminQueueModalProps> = ({ isOpen, onClos
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: SEA ANNOUNCEMENT */}
+        {activeTab === 'announcement' && (
+          <div className="space-y-6">
+            <div className="p-5 rounded-2xl bg-surface-container/60 border border-outline-variant/30 flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-surface-container pb-3">
+                <div className="flex items-center gap-2 text-primary font-semibold text-base">
+                  <span className="material-symbols-outlined text-[20px]">campaign</span>
+                  <span>Chỉnh sửa & Phát hành Bản tin biển đêm</span>
+                </div>
+                {annSuccessMsg && (
+                  <span className="text-xs text-primary font-medium animate-fade-in bg-primary/20 px-3 py-1 rounded-full border border-primary/30">
+                    {annSuccessMsg}
+                  </span>
+                )}
+              </div>
+
+              {/* Form fields */}
+              <div className="flex flex-col gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface-variant mb-1">
+                    Tiêu đề bản tin
+                  </label>
+                  <input
+                    type="text"
+                    value={annTitle}
+                    onChange={(e) => setAnnTitle(e.target.value)}
+                    placeholder="VD: Bản tin biển đêm 21:00"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface-variant mb-1">
+                    Nội dung thông báo (Hiển thị tới mọi người trên biển)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={annContent}
+                    onChange={(e) => setAnnContent(e.target.value)}
+                    placeholder="Nhập thông điệp ấm áp gửi gắm đến người lữ khách..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-on-surface text-sm focus:outline-none focus:border-primary resize-none leading-relaxed"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs text-on-surface">
+                      <input
+                        type="checkbox"
+                        checked={annActive}
+                        onChange={(e) => setAnnActive(e.target.checked)}
+                        className="w-4 h-4 accent-primary rounded"
+                      />
+                      <span>Kích hoạt bản tin (Hiển thị trên mặt biển)</span>
+                    </label>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-on-surface-variant">Phân loại:</span>
+                      <select
+                        value={annType}
+                        onChange={(e) => setAnnType(e.target.value as any)}
+                        className="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface text-xs border border-outline-variant/40 focus:outline-none"
+                      >
+                        <option value="notice">Thông báo chung (Notice)</option>
+                        <option value="poll">Thăm dò ý kiến (Poll)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAnnouncement(true)}
+                      title="Đặt lại lượt thả tim, sóng biển, lấp lánh về 0"
+                      className="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-highest text-on-surface-variant text-xs border border-outline-variant/30 transition-all"
+                    >
+                      Đặt lại cảm xúc (0)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSavingAnn}
+                      onClick={() => handleSaveAnnouncement(false)}
+                      className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-semibold text-xs transition-all shadow-md active:scale-98 disabled:opacity-50"
+                    >
+                      {isSavingAnn ? 'Đang lưu...' : 'Lưu & Xuất bản'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Preview */}
+              <div className="mt-4 pt-4 border-t border-surface-container">
+                <span className="text-xs font-semibold text-on-surface-variant block mb-2">
+                  Xem trước trực tiếp trên giao diện:
+                </span>
+                <div className="max-w-md mx-auto rounded-2xl bg-[#0a233f]/92 border border-cyan-400/35 p-3.5 shadow-xl text-left">
+                  <div className="flex items-center gap-1.5 text-xs text-cyan-300 font-semibold mb-1">
+                    <span className="material-symbols-outlined text-[16px] text-cyan-400">campaign</span>
+                    <span>{annTitle || 'Tiêu đề bản tin'}</span>
+                    {!annActive && (
+                      <span className="ml-auto text-[10px] text-error px-2 py-0.5 rounded-full bg-error-container">
+                        Đang ẩn
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12px] text-cyan-50/90 leading-relaxed font-light mb-2">
+                    {annContent || 'Nội dung bản tin sẽ hiển thị ở đây...'}
+                  </p>
+                  <div className="flex items-center gap-2 pt-1.5 border-t border-cyan-400/15">
+                    <span className="text-xs text-pink-200">❤️ {announcement?.reactions?.heart || 0}</span>
+                    <span className="text-xs text-cyan-200">🌊 {announcement?.reactions?.wave || 0}</span>
+                    <span className="text-xs text-amber-200">✨ {announcement?.reactions?.sparkle || 0}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}

@@ -56,63 +56,19 @@ interface DatabaseSchema {
 const DB_FILE = path.join(process.cwd(), 'data', 'database.json');
 
 function getInitialData(): DatabaseSchema {
-  const now = new Date().toISOString();
   return {
     devices: [],
-    bottles: [
-      {
-        id: 'seed-bottle-1',
-        authorDevice: 'system-seed-1',
-        text: 'Đêm nay thành phố mưa to lắm. Mình vừa kết thúc một ngày dài kiệt sức và cảm thấy dường như không ai hiểu những gì mình đang chịu đựng. Đôi khi chỉ ước có một nơi để thốt ra tiếng thở dài mà không sợ bị phán xét. Nếu bạn cũng đang thức muộn như mình, mong bạn đừng quá khắt khe với bản thân...',
-        topic: 'Cô đơn',
-        mood: 'Buồn',
-        mode: 'normal',
-        status: 'drifting',
-        hopsCount: 0,
-        allowShare: true,
-        isSensitive: false,
-        expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
-        createdAt: now,
-        heartsCount: 24
-      },
-      {
-        id: 'seed-bottle-2',
-        authorDevice: 'system-seed-2',
-        text: 'Mọi chuyện rồi sẽ nhẹ nhõm như bọt sóng, đêm nay bạn cứ yên tâm ngủ ngon nhé. Ngày mai sẽ là một ngày dịu dàng hơn.',
-        topic: 'Bản thân',
-        mood: 'Bình yên',
-        mode: 'normal',
-        status: 'drifting',
-        hopsCount: 0,
-        allowShare: true,
-        isSensitive: false,
-        expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
-        createdAt: now,
-        heartsCount: 42
-      },
-      {
-        id: 'seed-bottle-3',
-        authorDevice: 'system-seed-3',
-        text: 'Sợ những kỳ vọng và áp lực công việc đang đè nặng lên vai. Thả một chút bấp bênh này vào biển để mai thức dậy lòng thanh thản hơn.',
-        topic: 'Công việc',
-        mood: 'Mệt',
-        mode: 'normal',
-        status: 'drifting',
-        hopsCount: 0,
-        allowShare: false,
-        isSensitive: false,
-        expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
-        createdAt: now,
-        heartsCount: 15
-      }
-    ],
+    bottles: [],
     seenBottles: [],
     replies: [],
     moodLogs: [],
     reports: [],
     appeals: [],
     safetyFlags: [],
-    decisionLogs: []
+    decisionLogs: [],
+    globalChatMessages: [],
+    seaAnnouncements: [],
+    supportTickets: []
   };
 }
 
@@ -951,35 +907,8 @@ class Database {
 
   // --- Global Chat Operations (Trò chuyện trên biển) ---
   public getGlobalChatMessages(limit = 40): GlobalChatMessage[] {
-    if (!this.data.globalChatMessages || this.data.globalChatMessages.length === 0) {
-      // Seed sample comforting community chats
-      const now = Date.now();
-      this.data.globalChatMessages = [
-        {
-          id: 'chat-seed-1',
-          authorDevice: 'system-1',
-          nickname: 'Gió Biển',
-          text: 'Chào cả nhà, đêm nay biển êm và bầu trời đầy sao. Chúc ai đó đang buồn sẽ sớm tìm lại bình yên.',
-          createdAt: new Date(now - 3600000).toISOString(),
-          heartsCount: 18
-        },
-        {
-          id: 'chat-seed-2',
-          authorDevice: 'system-2',
-          nickname: 'Người Qua Đường',
-          text: 'Vừa vớt được một lá thư tâm sự rất chân thành. Gửi ngàn cái ôm đến người bạn phương xa.',
-          createdAt: new Date(now - 1800000).toISOString(),
-          heartsCount: 29
-        },
-        {
-          id: 'chat-seed-3',
-          authorDevice: 'system-3',
-          nickname: 'Trăng Đêm',
-          text: 'Dù hôm nay có mệt mỏi thế nào, bạn cũng đã làm rất tốt rồi. Ngủ một giấc thật ngon nhé.',
-          createdAt: new Date(now - 600000).toISOString(),
-          heartsCount: 42
-        }
-      ];
+    if (!this.data.globalChatMessages) {
+      this.data.globalChatMessages = [];
       this.save();
     }
 
@@ -1050,22 +979,74 @@ class Database {
 
   // --- Sea Announcement & Community Bulletin ---
   public getActiveSeaAnnouncement(): SeaAnnouncement {
-    const defaultAnnouncement: SeaAnnouncement = {
-      id: 'sea-bulletin-today',
-      title: 'Bản tin biển đêm 21:00',
-      content: 'Đêm nay đại dương đón nhận hơn 7,580 bức thư trôi dạt. Chúc bạn tìm thấy một chốn bình yên.',
+    if (this.data.seaAnnouncements && this.data.seaAnnouncements.length > 0) {
+      const active = this.data.seaAnnouncements.find(a => a.active);
+      if (active) return active;
+    }
+
+    // Dynamic real status calculated from real active drifting bottles
+    const realDriftCount = this.getActiveDriftBottlesCount();
+    const liveAnnouncement: SeaAnnouncement = {
+      id: 'sea-bulletin-live',
+      title: 'Bản tin biển đêm',
+      content: realDriftCount > 0
+        ? `Đêm nay đại dương đang chở ${realDriftCount} bức thư trôi dạt. Chúc bạn tìm thấy một chốn bình yên.`
+        : 'Biển đêm tĩnh lặng, chưa có lá thư nào trôi dạt. Hãy là người đầu tiên gửi gắm tâm tình.',
       type: 'notice',
-      reactions: { heart: 246, wave: 182, sparkle: 310 },
+      reactions: { heart: 0, wave: 0, sparkle: 0 },
       active: true,
       createdAt: new Date().toISOString()
     };
+    return liveAnnouncement;
+  }
 
-    if (!this.data.seaAnnouncements || this.data.seaAnnouncements.length === 0) {
-      this.data.seaAnnouncements = [defaultAnnouncement];
-      this.save();
-      return defaultAnnouncement;
+  public updateSeaAnnouncement(params: {
+    id?: string;
+    title: string;
+    content: string;
+    type?: 'notice' | 'poll';
+    active?: boolean;
+    resetReactions?: boolean;
+  }): SeaAnnouncement {
+    if (!this.data.seaAnnouncements) {
+      this.data.seaAnnouncements = [];
     }
-    return this.data.seaAnnouncements.find(a => a.active) || defaultAnnouncement;
+
+    const annId = params.id || 'sea-bulletin-' + Date.now();
+    let existing = this.data.seaAnnouncements.find(a => a.id === annId);
+
+    if (existing) {
+      existing.title = params.title.trim();
+      existing.content = params.content.trim();
+      if (params.type) existing.type = params.type;
+      if (params.active !== undefined) existing.active = params.active;
+      if (params.resetReactions) {
+        existing.reactions = { heart: 0, wave: 0, sparkle: 0 };
+      }
+    } else {
+      if (params.active) {
+        this.data.seaAnnouncements.forEach(a => {
+          a.active = false;
+        });
+      }
+      existing = {
+        id: annId,
+        title: params.title.trim(),
+        content: params.content.trim(),
+        type: params.type || 'notice',
+        reactions: { heart: 0, wave: 0, sparkle: 0 },
+        active: params.active !== undefined ? params.active : true,
+        createdAt: new Date().toISOString()
+      };
+      this.data.seaAnnouncements.unshift(existing);
+    }
+
+    this.save();
+    return existing;
+  }
+
+  public getAllSeaAnnouncements(): SeaAnnouncement[] {
+    return this.data.seaAnnouncements || [];
   }
 
   public reactSeaAnnouncement(announcementId: string, reaction: 'heart' | 'wave' | 'sparkle'): { heart: number; wave: number; sparkle: number } {
@@ -1128,6 +1109,40 @@ class Database {
   // For testing: reset to seed
   public resetToSeed() {
     this.data = getInitialData();
+    // Seed candidate bottles specifically for automated test suites
+    const now = new Date().toISOString();
+    this.data.bottles = [
+      {
+        id: 'test-seed-bottle-1',
+        authorDevice: 'system-seed-1',
+        text: 'Thư mẫu kiểm thử tự động 1',
+        topic: 'Cô đơn',
+        mood: 'Buồn',
+        mode: 'normal',
+        status: 'drifting',
+        hopsCount: 0,
+        allowShare: true,
+        isSensitive: false,
+        expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+        createdAt: now,
+        heartsCount: 0
+      },
+      {
+        id: 'test-seed-bottle-2',
+        authorDevice: 'system-seed-2',
+        text: 'Thư mẫu kiểm thử tự động 2',
+        topic: 'Bản thân',
+        mood: 'Bình yên',
+        mode: 'normal',
+        status: 'drifting',
+        hopsCount: 0,
+        allowShare: true,
+        isSensitive: false,
+        expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+        createdAt: now,
+        heartsCount: 0
+      }
+    ];
     this.save();
   }
 }

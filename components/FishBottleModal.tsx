@@ -248,7 +248,7 @@ export const FishBottleModal: React.FC<FishBottleModalProps> = ({
   ];
 
   return (
-    <div className="card-stage" style={{ zIndex: 85 }}>
+    <div className="card-stage" style={{ zIndex: 1000 }}>
       {/* Dim Backdrop that closes on outside tap */}
       <div
         onClick={handleThrowBack}

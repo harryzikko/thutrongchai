@@ -1,106 +1,28 @@
 {
-  "devices": [
-    {
-      "deviceId": "dev-journal-summary-user",
-      "warningScore": 0,
-      "isLocked": false,
-      "createdAt": "2026-11-28T19:12:13.345Z",
-      "lastActive": "2026-11-28T19:12:13.347Z"
-    }
-  ],
-  "bottles": [
-    {
-      "id": "bottle-1795893133353-jh7rd3",
-      "authorDevice": "dev-journal-summary-user",
-      "text": "Chai 2 đã niêm phong hẹn giờ",
-      "topic": "Bản thân",
-      "mood": "Bình yên",
-      "mode": "timed",
-      "status": "docked",
-      "hopsCount": 0,
-      "allowFar": false,
-      "allowShare": false,
-      "isSensitive": false,
-      "recoveryCode": "ER2S-EWMX",
-      "openAt": "2026-12-28T19:12:13.353Z",
-      "durationDays": 30,
-      "isOpened": false,
-      "distanceNauticalMiles": 0,
-      "expiresAt": "2027-12-28T19:12:13.353Z",
-      "createdAt": "2026-11-28T19:12:13.353Z",
-      "heartsCount": 0
-    },
-    {
-      "id": "bottle-1795893133346-g95n2h",
-      "authorDevice": "dev-journal-summary-user",
-      "text": "Chai 1 đang trôi",
-      "topic": "Công việc",
-      "mood": "Mệt",
-      "mode": "journey",
-      "status": "drifting",
-      "hopsCount": 0,
-      "allowFar": true,
-      "allowShare": false,
-      "isSensitive": false,
-      "recoveryCode": null,
-      "openAt": null,
-      "isOpened": false,
-      "distanceNauticalMiles": 3,
-      "expiresAt": "2026-12-05T19:12:13.346Z",
-      "createdAt": "2026-11-28T19:12:13.346Z",
-      "heartsCount": 0
-    },
-    {
-      "id": "seed-bottle-1",
-      "authorDevice": "system-seed-1",
-      "text": "Đêm nay thành phố mưa to lắm. Mình vừa kết thúc một ngày dài kiệt sức và cảm thấy dường như không ai hiểu những gì mình đang chịu đựng. Đôi khi chỉ ước có một nơi để thốt ra tiếng thở dài mà không sợ bị phán xét. Nếu bạn cũng đang thức muộn như mình, mong bạn đừng quá khắt khe với bản thân...",
-      "topic": "Cô đơn",
-      "mood": "Buồn",
-      "mode": "normal",
-      "status": "drifting",
-      "hopsCount": 0,
-      "allowShare": true,
-      "isSensitive": false,
-      "expiresAt": "2026-12-05T19:12:13.344Z",
-      "createdAt": "2026-11-28T19:12:13.344Z",
-      "heartsCount": 24
-    },
-    {
-      "id": "seed-bottle-2",
-      "authorDevice": "system-seed-2",
-      "text": "Mọi chuyện rồi sẽ nhẹ nhõm như bọt sóng, đêm nay bạn cứ yên tâm ngủ ngon nhé. Ngày mai sẽ là một ngày dịu dàng hơn.",
-      "topic": "Bản thân",
-      "mood": "Bình yên",
-      "mode": "normal",
-      "status": "drifting",
-      "hopsCount": 0,
-      "allowShare": true,
-      "isSensitive": false,
-      "expiresAt": "2026-12-05T19:12:13.344Z",
-      "createdAt": "2026-11-28T19:12:13.344Z",
-      "heartsCount": 42
-    },
-    {
-      "id": "seed-bottle-3",
-      "authorDevice": "system-seed-3",
-      "text": "Sợ những kỳ vọng và áp lực công việc đang đè nặng lên vai. Thả một chút bấp bênh này vào biển để mai thức dậy lòng thanh thản hơn.",
-      "topic": "Công việc",
-      "mood": "Mệt",
-      "mode": "normal",
-      "status": "drifting",
-      "hopsCount": 0,
-      "allowShare": false,
-      "isSensitive": false,
-      "expiresAt": "2026-12-05T19:12:13.344Z",
-      "createdAt": "2026-11-28T19:12:13.344Z",
-      "heartsCount": 15
-    }
-  ],
+  "devices": [],
+  "bottles": [],
   "seenBottles": [],
   "replies": [],
   "moodLogs": [],
   "reports": [],
   "appeals": [],
   "safetyFlags": [],
-  "decisionLogs": []
+  "decisionLogs": [],
+  "globalChatMessages": [],
+  "seaAnnouncements": [
+    {
+      "id": "sea-bulletin-live",
+      "title": "Bản tin biển đêm",
+      "content": "Biển đêm tĩnh lặng, chưa có lá thư nào trôi dạt. Hãy là người đầu tiên gửi gắm tâm tình.",
+      "type": "notice",
+      "reactions": {
+        "heart": 0,
+        "wave": 0,
+        "sparkle": 0
+      },
+      "active": true,
+      "createdAt": "2026-11-29T00:00:00.000Z"
+    }
+  ],
+  "supportTickets": []
 }

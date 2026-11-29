@@ -356,75 +356,75 @@ export const OceanWorld: React.FC<OceanWorldProps> = ({
       </div>
 
       {/* 5. Poetic App Header */}
-      <div
-        className={`fixed top-0 inset-x-0 pt-7 px-4 flex flex-col items-center text-center pointer-events-none transition-all duration-300 ${
-          isModalOpen ? 'opacity-0 pointer-events-none invisible' : 'opacity-100'
-        }`}
-        style={{ zIndex: 10 }}
-      >
-        <h1 className="font-serif text-3xl sm:text-4xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_30px_rgba(143,227,240,0.35)]">
-          Thư Trong Chai
-        </h1>
-        <p className="text-sm sm:text-base text-[#cfe6f5] mt-1 font-light tracking-wide max-w-sm opacity-75">
-          Nói với biển cả. Sẽ không ai biết là bạn.
-        </p>
+      {!isModalOpen && (
+        <div
+          className="fixed top-0 inset-x-0 pt-7 px-4 flex flex-col items-center text-center pointer-events-none transition-all duration-300"
+          style={{ zIndex: 10 }}
+        >
+          <h1 className="font-serif text-3xl sm:text-4xl text-[#cfe6f5] font-normal tracking-wide drop-shadow-[0_0_30px_rgba(143,227,240,0.35)]">
+            Thư Trong Chai
+          </h1>
+          <p className="text-sm sm:text-base text-[#cfe6f5] mt-1 font-light tracking-wide max-w-sm opacity-75">
+            Nói với biển cả. Sẽ không ai biết là bạn.
+          </p>
 
-        {/* Live Drift Status Pill */}
-        <div className="mt-3 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0a1f44]/65 border border-[#8fe3f0]/35 shadow-md backdrop-blur-md pointer-events-auto text-[#cfe6f5] text-xs sm:text-sm">
-          <span>🌊</span>
-          <span>{driftCount} chai đang trôi</span>
+          {/* Live Drift Status Pill */}
+          <div className="mt-3 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0a1f44]/65 border border-[#8fe3f0]/35 shadow-md backdrop-blur-md pointer-events-auto text-[#cfe6f5] text-xs sm:text-sm">
+            <span>🌊</span>
+            <span>{driftCount} chai đang trôi</span>
+          </div>
+
+          {/* Mood Check-in Pill */}
+          {onOpenMoodSheet && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenMoodSheet();
+              }}
+              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a1f44]/60 hover:bg-[#0a1f44]/90 border border-[#8fe3f0]/25 text-xs text-[#8fe3f0] shadow-sm backdrop-blur-md transition-all active:scale-95 pointer-events-auto"
+            >
+              <span>🌿</span>
+              <span>{selectedMoodLabel ? `Tâm trạng: ${selectedMoodLabel}` : 'Hôm nay bạn thế nào?'}</span>
+              <span className="material-symbols-outlined text-[13px] opacity-75">expand_more</span>
+            </button>
+          )}
+
+          {/* Announcement Banner */}
+          {announcementBanner && (
+            <div className="mt-2 w-full flex justify-center pointer-events-auto">
+              {announcementBanner}
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Mood Check-in Pill */}
-        {onOpenMoodSheet && (
+      {/* 6. Bottom Controls Group */}
+      {!isModalOpen && (
+        <div
+          className="fixed bottom-0 inset-x-0 pb-7 sm:pb-9 pt-3 flex items-center justify-center gap-3 px-4 transition-all duration-300"
+          style={{ zIndex: 10 }}
+        >
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onOpenMoodSheet();
+              onWriteBottle();
             }}
-            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a1f44]/60 hover:bg-[#0a1f44]/90 border border-[#8fe3f0]/25 text-xs text-[#8fe3f0] shadow-sm backdrop-blur-md transition-all active:scale-95 pointer-events-auto"
+            className="btn flex-1 max-w-[200px] py-3.5 px-5 rounded-full text-center font-serif text-base sm:text-lg border border-[#8fe3f0]/45 bg-[#0a1f44]/65 text-[#cfe6f5] backdrop-blur-md shadow-[0_0_24px_rgba(143,227,240,0.15)] hover:bg-[#8fe3f0]/20 hover:shadow-[0_0_30px_rgba(143,227,240,0.35)] active:scale-95 transition-all"
           >
-            <span>🌿</span>
-            <span>{selectedMoodLabel ? `Tâm trạng: ${selectedMoodLabel}` : 'Hôm nay bạn thế nào?'}</span>
-            <span className="material-symbols-outlined text-[13px] opacity-75">expand_more</span>
+            Thả xuống biển
           </button>
-        )}
 
-        {/* Announcement Banner */}
-        {announcementBanner && (
-          <div className="mt-2 w-full flex justify-center pointer-events-auto">
-            {announcementBanner}
-          </div>
-        )}
-      </div>
-
-      {/* 6. Bottom Controls Group */}
-      <div
-        className={`fixed bottom-0 inset-x-0 pb-7 sm:pb-9 pt-3 flex items-center justify-center gap-3 px-4 transition-all duration-300 ${
-          isModalOpen ? 'opacity-0 pointer-events-none invisible' : 'opacity-100'
-        }`}
-        style={{ zIndex: 10 }}
-      >
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onWriteBottle();
-          }}
-          className="btn flex-1 max-w-[200px] py-3.5 px-5 rounded-full text-center font-serif text-base sm:text-lg border border-[#8fe3f0]/45 bg-[#0a1f44]/65 text-[#cfe6f5] backdrop-blur-md shadow-[0_0_24px_rgba(143,227,240,0.15)] hover:bg-[#8fe3f0]/20 hover:shadow-[0_0_30px_rgba(143,227,240,0.35)] active:scale-95 transition-all"
-        >
-          Thả xuống biển
-        </button>
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onFishBottle();
-          }}
-          className="btn flex-1 max-w-[200px] py-3.5 px-5 rounded-full text-center font-serif text-base sm:text-lg border border-[#8fe3f0]/45 bg-[#0a1f44]/65 text-[#cfe6f5] backdrop-blur-md shadow-[0_0_24px_rgba(143,227,240,0.15)] hover:bg-[#8fe3f0]/20 hover:shadow-[0_0_30px_rgba(143,227,240,0.35)] active:scale-95 transition-all"
-        >
-          Vớt một chai
-        </button>
-      </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onFishBottle();
+            }}
+            className="btn flex-1 max-w-[200px] py-3.5 px-5 rounded-full text-center font-serif text-base sm:text-lg border border-[#8fe3f0]/45 bg-[#0a1f44]/65 text-[#cfe6f5] backdrop-blur-md shadow-[0_0_24px_rgba(143,227,240,0.15)] hover:bg-[#8fe3f0]/20 hover:shadow-[0_0_30px_rgba(143,227,240,0.35)] active:scale-95 transition-all"
+          >
+            Vớt một chai
+          </button>
+        </div>
+      )}
     </div>
   );
 };

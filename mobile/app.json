@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Thư Trong Chai",
+    "name": "thutrongchai",
     "slug": "thutrongchai",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.thutrongchai.app"
+      "bundleIdentifier": "com.thutrongchai.app",
+      "infoPlist": {
+        "CFBundleDisplayName": "Thư Trong Chai"
+      }
     },
     "android": {
       "package": "com.thutrongchai.app",

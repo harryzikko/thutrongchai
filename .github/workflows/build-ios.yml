@@ -20,33 +20,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
-      - name: Setup CocoaPods
-        run: sudo gem install cocoapods
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+          cache-dependency-path: 'mobile/pnpm-lock.yaml'
 
       - name: Install mobile dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Expo Prebuild (Generate Native iOS Project)
-        run: npx expo prebuild --platform ios --clean
+        run: npx expo prebuild --platform ios --clean --no-install
 
-      - name: Install Pods
+      - name: Install CocoaPods
         run: |
           cd ios
           pod install
 
       - name: Build iOS Simulator App (.app)
         run: |
-          xcodebuild -workspace ios/thutrongchai.xcworkspace \
+          cd ios
+          xcodebuild -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \

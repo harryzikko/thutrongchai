@@ -46,15 +46,17 @@ jobs:
       - name: Build iOS Package for Device (.app with Ad-Hoc Signature)
         run: |
           cd ios
+          xcodebuild -list -workspace thutrongchai.xcworkspace
           xcodebuild \
             -workspace thutrongchai.xcworkspace \
             -scheme thutrongchai \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=YES
+            CODE_SIGNING_ALLOWED=YES 2>&1 | tee xcodebuild.log || (echo "=== XCODEBUILD ERROR LOG ===" && grep -C 3 -i "error:" xcodebuild.log | head -n 60 && exit 1)
 
       - name: Package .IPA for Testing / Sideloading
         run: |
